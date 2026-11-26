@@ -2764,10 +2764,42 @@ export async function exportOfficeDataToGoogleSheets(
       throw new Error("لم يتم تكوين ربط Google Sheets لهذا المكتب بعد.");
     }
 
-    const { sheets, spreadsheetId } = creds;
+    const { sheets, spreadsheetId, sheetName: rawSheetName } = creds;
+    const sheetName = rawSheetName || "Sessions";
 
-    // Export Sessions
-    const sessionRows = sessions.map((s) => [
+    // 1. Ensure the sheet tab and header row exist
+    const { ensureSheetReady } = await import("./googleSheets.service");
+    await ensureSheetReady(officeId).catch(() => {});
+
+    // 2. Fetch existing rows from Google Sheets to deduplicate and preserve non-duplicate external rows
+    let existingRows: string[][] = [];
+    try {
+      const getRes = await sheets.spreadsheets.values.get({
+        spreadsheetId,
+        range: `'${sheetName}'!A2:Q`,
+      });
+      existingRows = (getRes.data.values as string[][]) || [];
+    } catch (readErr) {
+      logger.warn({ readErr, officeId }, "Could not read existing sheet rows before sync; proceeding with DB rows");
+    }
+
+    // Helper to generate normalized composite key for a session row
+    const getRowKey = (row: (string | undefined | null)[]): string => {
+      const caseNumber = String(row[0] || "").trim().toLowerCase();
+      const plaintiff = String(row[1] || "").trim().toLowerCase();
+      const defendant = String(row[2] || "").trim().toLowerCase();
+      const court = String(row[3] || "").trim().toLowerCase();
+      const sessionDate = String(row[7] || "").trim().toLowerCase();
+      const sessionTime = String(row[9] || "").trim().toLowerCase();
+
+      if (caseNumber) {
+        return `${caseNumber}|${sessionDate}|${sessionTime}|${court}`;
+      }
+      return `${plaintiff}|${defendant}|${court}|${sessionDate}|${sessionTime}`;
+    };
+
+    // 3. Format current database sessions
+    const dbSessionRows = sessions.map((s) => [
       s.caseNumber || "",
       s.plaintiff || "",
       s.defendant || "",
@@ -2787,12 +2819,44 @@ export async function exportOfficeDataToGoogleSheets(
       "",
     ]);
 
-    if (sessionRows.length > 0) {
-      await sheets.spreadsheets.values.append({
+    // 4. Merge & Deduplicate:
+    // Database sessions are authoritative and prioritized
+    const seenKeys = new Set<string>();
+    const finalRows: string[][] = [];
+
+    for (const row of dbSessionRows) {
+      const key = getRowKey(row);
+      if (key && !seenKeys.has(key)) {
+        seenKeys.add(key);
+        finalRows.push(row);
+      }
+    }
+
+    // Preserve any existing sheet rows that are non-empty and not in the database / not duplicates
+    for (const row of existingRows) {
+      if (!row || row.length === 0 || row.every((c) => !c || String(c).trim() === "")) {
+        continue;
+      }
+      const key = getRowKey(row);
+      if (key && !seenKeys.has(key)) {
+        seenKeys.add(key);
+        finalRows.push(row);
+      }
+    }
+
+    // 5. Clear existing session range to purge duplicate / stale rows
+    await sheets.spreadsheets.values.clear({
+      spreadsheetId,
+      range: `'${sheetName}'!A2:Q`,
+    });
+
+    // 6. Write back clean, deduplicated rows starting from A2
+    if (finalRows.length > 0) {
+      await sheets.spreadsheets.values.update({
         spreadsheetId,
-        range: "Sessions!A2",
+        range: `'${sheetName}'!A2`,
         valueInputOption: "USER_ENTERED",
-        requestBody: { values: sessionRows },
+        requestBody: { values: finalRows },
       });
     }
 

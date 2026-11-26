@@ -48,7 +48,22 @@ import {
   UserCheck,
   Gauge,
   Coins,
+  MessageSquare,
+  MessageSquareText,
+  Send,
+  Radio,
+  Smartphone,
+  BellRing,
+  CheckCheck,
+  Megaphone,
+  History,
   PlusCircle,
+  QrCode,
+  Key,
+  Wifi,
+  WifiOff,
+  ShieldCheck,
+  ExternalLink,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -461,6 +476,30 @@ function renderAuditDetails(details?: Record<string, any>): string {
   }
 }
 
+interface SuperAdminMessageTemplate {
+  id: string;
+  name: string;
+  category: 'onboarding' | 'subscriptions' | 'payments' | 'usage' | 'announcements';
+  categoryArabic: string;
+  title: string;
+  body: string;
+  channels: { in_app: boolean; whatsapp: boolean };
+  placeholders: string[];
+}
+
+interface SuperAdminMessageLog {
+  id: string;
+  sent_at: string;
+  title: string;
+  body: string;
+  target_type: string;
+  target_office_name?: string;
+  recipients_count: number;
+  channels: { in_app: boolean; whatsapp: boolean };
+  template_id?: string;
+  status: 'sent' | 'failed';
+}
+
 export default function SuperAdminPage() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -469,11 +508,125 @@ export default function SuperAdminPage() {
   const logoutMutation = useLogout();
   const { theme, setTheme } = useTheme();
 
-  // Sidebar section state (7 reference sections + audit)
+  // Sidebar section state (9 reference sections + audit + google_sheets)
   const [currentSection, setCurrentSection] = useState<
-    'overview' | 'offices' | 'users' | 'subscriptions' | 'payments' | 'reports' | 'settings' | 'audit'
+    'overview' | 'offices' | 'users' | 'subscriptions' | 'payments' | 'messages' | 'google_sheets' | 'reports' | 'settings' | 'audit'
   >('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Google Sheets Super Admin state
+  const [googleSheetsSettings, setGoogleSheetsSettings] = useState<{
+    spreadsheetId: string;
+    sheetName: string;
+    clientEmail: string;
+    hasServiceAccount: boolean;
+    hasCustomServiceAccount?: boolean;
+    lastSyncAt: string | null;
+  }>({
+    spreadsheetId: '',
+    sheetName: 'مكاتب المحاماة والاشتراكات',
+    clientEmail: '',
+    hasServiceAccount: false,
+    hasCustomServiceAccount: false,
+    lastSyncAt: null,
+  });
+  const [spreadsheetIdInput, setSpreadsheetIdInput] = useState('');
+  const [sheetNameInput, setSheetNameInput] = useState('مكاتب المحاماة والاشتراكات');
+  const [customServiceAccountInput, setCustomServiceAccountInput] = useState('');
+  const [showCustomSa, setShowCustomSa] = useState(false);
+  const [isLoadingSheetsSettings, setIsLoadingSheetsSettings] = useState(false);
+  const [isSavingSheetsSettings, setIsSavingSheetsSettings] = useState(false);
+  const [isTestingSheets, setIsTestingSheets] = useState(false);
+  const [sheetsTestResult, setSheetsTestResult] = useState<{
+    success: boolean;
+    message: string;
+    title?: string;
+    sheets?: string[];
+    url?: string;
+  } | null>(null);
+  const [isSyncingSheets, setIsSyncingSheets] = useState(false);
+  const [sheetsSyncResult, setSheetsSyncResult] = useState<{
+    success: boolean;
+    message: string;
+    syncedCount?: number;
+    sheetUrl?: string;
+  } | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [isEditingGreenApi, setIsEditingGreenApi] = useState(false);
+  const [isEditingSheets, setIsEditingSheets] = useState(false);
+  const [copiedInstanceId, setCopiedInstanceId] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
+  const [copiedSheetId, setCopiedSheetId] = useState(false);
+
+  // Messages Control section state
+  const [superAdminTemplates, setSuperAdminTemplates] = useState<SuperAdminMessageTemplate[]>([]);
+  const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
+  const [messagesHistory, setMessagesHistory] = useState<SuperAdminMessageLog[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [activeMessagesTab, setActiveMessagesTab] = useState<'dispatch' | 'templates' | 'green_api' | 'history'>('dispatch');
+  const [dispatchTarget, setDispatchTarget] = useState<'all' | 'active' | 'expiring' | 'expired' | 'specific'>('all');
+  const [dispatchOfficeId, setDispatchOfficeId] = useState<string>('');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('welcome_office');
+  const [messageTitle, setMessageTitle] = useState<string>('مرحباً بكم في منصة رَسَند القضائية');
+  const [messageBody, setMessageBody] = useState<string>(
+    'أهلاً بكم أستاذ {{adminName}} ومكتب {{officeName}} في منصة رَسَند لإدارة المكاتب القانونية. تم تفعيل اشتراككم في باقة {{planName}} بنجاح. نتمنى لكم تجربة عمل استثنائية ونحن دوماً في خدمتكم عبر الدعم الفني: {{supportPhone}}.'
+  );
+  const [dispatchChannels, setDispatchChannels] = useState<{ in_app: boolean; whatsapp: boolean }>({
+    in_app: true,
+    whatsapp: true,
+  });
+  const [customAmount, setCustomAmount] = useState<string>('1,500');
+  const [customAnnouncement, setCustomAnnouncement] = useState<string>('');
+  const [isSendingMessage, setIsSendingMessage] = useState(false);
+  const [isEditTemplateModalOpen, setIsEditTemplateModalOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<SuperAdminMessageTemplate | null>(null);
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
+  const [previewOfficeId, setPreviewOfficeId] = useState<string>('');
+
+  // Green API Gateway state
+  const [greenApiSettings, setGreenApiSettings] = useState<{
+    instanceId: string;
+    apiUrl: string;
+    tokenMasked: string;
+    hasToken: boolean;
+    whatsappNumber: string;
+    connected: boolean;
+  }>({
+    instanceId: '',
+    apiUrl: 'https://api.green-api.com',
+    tokenMasked: '',
+    hasToken: false,
+    whatsappNumber: '',
+    connected: false,
+  });
+  const [greenApiTokenInput, setGreenApiTokenInput] = useState('');
+  const [showGreenApiToken, setShowGreenApiToken] = useState(false);
+  const [isLoadingGreenApi, setIsLoadingGreenApi] = useState(false);
+  const [isTestingGreenApi, setIsTestingGreenApi] = useState(false);
+  const [isSavingGreenApi, setIsSavingGreenApi] = useState(false);
+  const [greenApiTestResult, setGreenApiTestResult] = useState<{
+    success: boolean;
+    connected: boolean;
+    stateInstance?: string;
+    phone?: string;
+    deviceId?: string;
+    message?: string;
+  } | null>(null);
+
+  // QR Modal
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [isLoadingQr, setIsLoadingQr] = useState(false);
+  const [qrData, setQrData] = useState<{
+    type?: string;
+    message?: string;
+    phone?: string;
+  } | null>(null);
+
+  // Test Message
+  const [testMsgPhone, setTestMsgPhone] = useState('');
+  const [testMsgContent, setTestMsgContent] = useState('رسالة اختبار من منصة رَسَند القضائية عبر بوابة Green API.');
+  const [isSendingTestMsg, setIsSendingTestMsg] = useState(false);
+  const [testMsgResult, setTestMsgResult] = useState<{ success: boolean; message: string } | null>(null);
 
   // Sub-tabs for Offices section (plans moved to top-level subscriptions section)
   const [activeTab, setActiveTab] = useState<'admins' | 'unlinked'>('admins');
@@ -959,6 +1112,563 @@ export default function SuperAdminPage() {
     }
   };
 
+  const fetchMessageTemplates = async () => {
+    setIsLoadingTemplates(true);
+    try {
+      const res = await fetch('/api/super-admin/messages/templates');
+      if (res.ok) {
+        const data = await res.json();
+        setSuperAdminTemplates(data);
+        if (data.length > 0 && (!messageTitle || messageTitle === 'مرحباً بكم في منصة رَسَند القضائية')) {
+          setSelectedTemplateId(data[0].id);
+          setMessageTitle(data[0].title);
+          setMessageBody(data[0].body);
+          setDispatchChannels(data[0].channels);
+        }
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsLoadingTemplates(false);
+    }
+  };
+
+  const fetchMessagesHistory = async () => {
+    setIsLoadingHistory(true);
+    try {
+      const res = await fetch('/api/super-admin/messages/history');
+      if (res.ok) {
+        const data = await res.json();
+        setMessagesHistory(data);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
+
+  const applyTemplateToDispatch = (template: SuperAdminMessageTemplate) => {
+    setSelectedTemplateId(template.id);
+    setMessageTitle(template.title);
+    setMessageBody(template.body);
+    setDispatchChannels(template.channels);
+    setActiveMessagesTab('dispatch');
+    toast({
+      title: 'تم تحميل القالب',
+      description: `تم إدراج قالب "${template.name}" في محرر الإرسال.`,
+    });
+  };
+
+  const resolvePlaceholders = (text: string, targetOffice?: OfficeAdmin): string => {
+    const officeName = targetOffice?.office_name || targetOffice?.username || 'مكتب العدالة للمحاماة';
+    const adminName = targetOffice?.display_name || targetOffice?.username || 'أ. عبد الرحمن السعدي';
+    const planName = targetOffice?.plan_slug || 'الباقة المتقدمة';
+    const expiryDate = targetOffice?.subscription_expires_at
+      ? new Date(targetOffice.subscription_expires_at).toISOString().slice(0, 10)
+      : '2027-01-01';
+    const daysRemaining = targetOffice?.subscription_expires_at
+      ? Math.max(0, Math.ceil((new Date(targetOffice.subscription_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      : 28;
+    const supportPhone = settingsForm.support_contact_phone || '+966500000000';
+
+    return text
+      .replace(/{{officeName}}/g, officeName)
+      .replace(/{{adminName}}/g, adminName)
+      .replace(/{{planName}}/g, planName)
+      .replace(/{{expiryDate}}/g, expiryDate)
+      .replace(/{{daysRemaining}}/g, String(daysRemaining))
+      .replace(/{{amount}}/g, customAmount || '1,500')
+      .replace(/{{currency}}/g, 'ر.س')
+      .replace(/{{announcementContent}}/g, customAnnouncement || text)
+      .replace(/{{supportPhone}}/g, supportPhone);
+  };
+
+  const handleSendMessage = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!messageTitle.trim() || !messageBody.trim()) {
+      toast({
+        title: 'تنبيه',
+        description: 'يرجى كتابة عنوان الرسالة ونصها قبل المتابعة.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    if (dispatchTarget === 'specific' && !dispatchOfficeId) {
+      toast({
+        title: 'تنبيه',
+        description: 'يرجى اختيار مكتب المحاماة المستهدف.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsSendingMessage(true);
+    try {
+      const res = await fetch('/api/super-admin/messages/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          targetType: dispatchTarget,
+          officeId: dispatchTarget === 'specific' ? dispatchOfficeId : undefined,
+          templateId: selectedTemplateId,
+          title: messageTitle,
+          body: messageBody,
+          channels: dispatchChannels,
+          customPlaceholders: {
+            amount: customAmount,
+            announcementContent: customAnnouncement || messageBody,
+          },
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        toast({
+          title: 'تم إرسال الرسالة بنجاح ✓',
+          description: `تم إيصال الإشعار إلى (${data.recipientsCount}) مكتب محاماة.`,
+        });
+        fetchMessagesHistory();
+        setActiveMessagesTab('history');
+      } else {
+        const err = await res.json();
+        toast({
+          title: 'فشل الإرسال',
+          description: err.error || 'حدث خطأ أثناء إرسال الرسالة.',
+          variant: 'destructive',
+        });
+      }
+    } catch {
+      toast({
+        title: 'خطأ في الاتصال',
+        description: 'تعذر الاتصال بالخادم.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSendingMessage(false);
+    }
+  };
+
+  const handleWhatsAppDirectSend = () => {
+    const targetOffice = admins.find((a) => a.id === dispatchOfficeId || a.username === dispatchOfficeId) || admins[0];
+    const phone = targetOffice?.phone?.replace(/[^0-9]/g, '') || '';
+    if (!phone) {
+      toast({
+        title: 'تنبيه رقم الهاتف',
+        description: 'المكتب المحدد لا يحتوي على رقم هاتف مسجل. يرجى إدخال الهاتف في بيانات المكتب.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    const resolvedBody = resolvePlaceholders(messageBody, targetOffice);
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(resolvedBody)}`;
+    window.open(url, '_blank');
+  };
+
+  const handleSaveEditedTemplate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTemplate) return;
+    setIsSavingTemplate(true);
+    try {
+      const res = await fetch(`/api/super-admin/messages/templates/${editingTemplate.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: editingTemplate.title,
+          body: editingTemplate.body,
+          channels: editingTemplate.channels,
+        }),
+      });
+      if (res.ok) {
+        toast({
+          title: 'تم حفظ القالب بنجاح',
+          description: 'تم تحديث نص وإعدادات القالب للمنصة.',
+        });
+        setIsEditTemplateModalOpen(false);
+        fetchMessageTemplates();
+      } else {
+        throw new Error('فشل حفظ القالب');
+      }
+    } catch {
+      toast({
+        title: 'خطأ',
+        description: 'تعذر حفظ تعديلات القالب.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSavingTemplate(false);
+    }
+  };
+
+  const fetchGreenApiSettings = async () => {
+    setIsLoadingGreenApi(true);
+    try {
+      const res = await fetch('/api/super-admin/green-api/settings');
+      if (res.ok) {
+        const data = await res.json();
+        setGreenApiSettings(data);
+        if (data.whatsappNumber && !testMsgPhone) {
+          setTestMsgPhone(data.whatsappNumber);
+        }
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsLoadingGreenApi(false);
+    }
+  };
+
+  const handleSaveGreenApi = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingGreenApi(true);
+    try {
+      const res = await fetch('/api/super-admin/green-api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instanceId: greenApiSettings.instanceId,
+          apiUrl: greenApiSettings.apiUrl,
+          token: greenApiTokenInput || undefined,
+          whatsappNumber: greenApiSettings.whatsappNumber,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setGreenApiSettings(data.settings);
+        setGreenApiTokenInput('');
+        if (data.settings?.connected) {
+          setIsEditingGreenApi(false);
+        }
+        toast({
+          title: 'تم حفظ إعدادات Green API بنجاح ✓',
+          description: 'تم تحديث بيانات الاعتماد ورابط بوابة الواتساب.',
+        });
+      } else {
+        const err = await res.json();
+        throw new Error(err.error || 'فشل حفظ الإعدادات');
+      }
+    } catch (err: any) {
+      toast({
+        title: 'خطأ',
+        description: err.message || 'تعذر حفظ إعدادات Green API.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSavingGreenApi(false);
+    }
+  };
+
+  const handleTestGreenApi = async () => {
+    setIsTestingGreenApi(true);
+    setGreenApiTestResult(null);
+    try {
+      const res = await fetch('/api/super-admin/green-api/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instanceId: greenApiSettings.instanceId,
+          apiUrl: greenApiSettings.apiUrl,
+          token: greenApiTokenInput || undefined,
+        }),
+      });
+      const data = await res.json();
+      setGreenApiTestResult(data);
+      if (data.connected) {
+        setGreenApiSettings((prev) => ({
+          ...prev,
+          connected: true,
+          whatsappNumber: data.phone || prev.whatsappNumber,
+        }));
+        toast({
+          title: 'الاتصال سليم بنجاح ✓',
+          description: data.message || 'بوابة Green API متصلة ومقترنة مع الواتساب.',
+        });
+      } else {
+        setGreenApiSettings((prev) => ({ ...prev, connected: false }));
+        toast({
+          title: 'المثيل غير مقترن',
+          description: data.message || 'يرجى مسح رمز QR لربط الحساب.',
+          variant: 'destructive',
+        });
+      }
+    } catch (err: any) {
+      setGreenApiTestResult({
+        success: false,
+        connected: false,
+        message: err.message || 'تعذر الاتصال بخادم Green API.',
+      });
+      toast({
+        title: 'فشل الفحص',
+        description: err.message || 'تعذر الاتصال بمزود Green API.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsTestingGreenApi(false);
+    }
+  };
+
+  const handleFetchQr = async () => {
+    setIsLoadingQr(true);
+    setIsQrModalOpen(true);
+    setQrData(null);
+    try {
+      const res = await fetch('/api/super-admin/green-api/qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instanceId: greenApiSettings.instanceId,
+          apiUrl: greenApiSettings.apiUrl,
+          token: greenApiTokenInput || undefined,
+        }),
+      });
+      const data = await res.json();
+      setQrData(data);
+      if (data.type === 'alreadyLogged') {
+        setGreenApiSettings((prev) => ({
+          ...prev,
+          connected: true,
+          whatsappNumber: data.phone || prev.whatsappNumber,
+        }));
+      }
+    } catch (err: any) {
+      setQrData({ message: err.message || 'فشل جلب رمز QR من خادم Green API' });
+    } finally {
+      setIsLoadingQr(false);
+    }
+  };
+
+  const handleSendTestMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!testMsgPhone || !testMsgContent) {
+      toast({
+        title: 'تنبيه',
+        description: 'يرجى إدخال رقم الهاتف ونص الرسالة التجريبية.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setIsSendingTestMsg(true);
+    setTestMsgResult(null);
+    try {
+      const res = await fetch('/api/super-admin/green-api/send-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: testMsgPhone,
+          message: testMsgContent,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setTestMsgResult({
+          success: true,
+          message: `تم إرسال الرسالة بنجاح عبر Green API (معرّف الرسالة: ${data.messageId || 'OK'})`,
+        });
+        toast({
+          title: 'نجاح الإرسال ✓',
+          description: `تم إيصال الرسالة إلى ${testMsgPhone} بنجاح.`,
+        });
+      } else {
+        setTestMsgResult({
+          success: false,
+          message: data.error || 'فشل إرسال الرسالة عبر مزود الخدمة.',
+        });
+        toast({
+          title: 'فشل الإرسال',
+          description: data.error || 'حدث خطأ من Green API.',
+          variant: 'destructive',
+        });
+      }
+    } catch (err: any) {
+      setTestMsgResult({
+        success: false,
+        message: err.message || 'تعذر إرسال رسالة الاختبار.',
+      });
+    } finally {
+      setIsSendingTestMsg(false);
+    }
+  };
+
+  const fetchGoogleSheetsSettings = async () => {
+    setIsLoadingSheetsSettings(true);
+    try {
+      const res = await fetch('/api/super-admin/google-sheets/settings');
+      if (res.ok) {
+        const data = await res.json();
+        setGoogleSheetsSettings(data);
+        setSpreadsheetIdInput(data.spreadsheetId || '');
+        setSheetNameInput(data.sheetName || 'مكاتب المحاماة والاشتراكات');
+      }
+    } catch {
+      // ignore
+    } finally {
+      setIsLoadingSheetsSettings(false);
+    }
+  };
+
+  const handleSaveGoogleSheetsSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!spreadsheetIdInput.trim()) {
+      toast({
+        title: 'تنبيه',
+        description: 'يرجى إدخال معرّف جدول البيانات (Spreadsheet ID) أو رابطه.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    try {
+      setIsSavingSheetsSettings(true);
+      const res = await fetch('/api/super-admin/google-sheets/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          spreadsheetId: spreadsheetIdInput.trim(),
+          sheetName: sheetNameInput.trim() || 'مكاتب المحاماة والاشتراكات',
+          serviceAccountJson: customServiceAccountInput.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setGoogleSheetsSettings((prev) => ({
+          ...prev,
+          spreadsheetId: data.spreadsheetId,
+          sheetName: data.sheetName,
+        }));
+        setSpreadsheetIdInput(data.spreadsheetId);
+        setIsEditingSheets(false);
+        toast({
+          title: 'تم الحفظ بنجاح ✓',
+          description: 'تم تحديث إعدادات جدول Google Sheets المركزي بنجاح.',
+        });
+      } else {
+        toast({
+          title: 'خطأ',
+          description: data.error || 'تعذر حفظ إعدادات Google Sheets.',
+          variant: 'destructive',
+        });
+      }
+    } catch (err: any) {
+      toast({
+        title: 'خطأ',
+        description: err.message || 'فشل حفظ الإعدادات.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSavingSheetsSettings(false);
+    }
+  };
+
+  const handleTestGoogleSheetsConnection = async () => {
+    if (!spreadsheetIdInput.trim() && !googleSheetsSettings.spreadsheetId) {
+      toast({
+        title: 'تنبيه',
+        description: 'يرجى إدخال معرّف الجدول أو رابطه أولاً.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setIsTestingSheets(true);
+    setSheetsTestResult(null);
+    try {
+      const res = await fetch('/api/super-admin/google-sheets/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          spreadsheetId: spreadsheetIdInput.trim() || googleSheetsSettings.spreadsheetId,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setSheetsTestResult({
+          success: true,
+          message: data.message,
+          title: data.title,
+          sheets: data.sheets,
+          url: data.url,
+        });
+        toast({
+          title: 'نجح الاتصال ✓',
+          description: `تم الاتصال بنجاح بجدول: ${data.title}`,
+        });
+      } else {
+        setSheetsTestResult({
+          success: false,
+          message: data.error || 'فشل الاتصال بجدول البيانات.',
+        });
+        toast({
+          title: 'فشل الاتصال',
+          description: data.error || 'تعذر الوصول إلى الجدول.',
+          variant: 'destructive',
+        });
+      }
+    } catch (err: any) {
+      setSheetsTestResult({
+        success: false,
+        message: err.message || 'تعذر إجراء فحص الاتصال.',
+      });
+    } finally {
+      setIsTestingSheets(false);
+    }
+  };
+
+  const handleSyncGoogleSheets = async () => {
+    const targetId = spreadsheetIdInput.trim() || googleSheetsSettings.spreadsheetId;
+    if (!targetId) {
+      toast({
+        title: 'تنبيه',
+        description: 'يرجى إدخال وحفظ معرّف جدول البيانات أولاً قبل بدء المزامنة.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setIsSyncingSheets(true);
+    setSheetsSyncResult(null);
+    try {
+      const res = await fetch('/api/super-admin/google-sheets/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          spreadsheetId: targetId,
+          sheetName: sheetNameInput.trim() || googleSheetsSettings.sheetName || 'مكاتب المحاماة والاشتراكات',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setSheetsSyncResult({
+          success: true,
+          message: data.message,
+          syncedCount: data.syncedCount,
+          sheetUrl: data.sheetUrl,
+        });
+        setGoogleSheetsSettings((prev) => ({
+          ...prev,
+          lastSyncAt: data.lastSyncAt,
+        }));
+        toast({
+          title: 'تمت المزامنة بنجاح ⚡',
+          description: `تم تصدير وتحديث بيانات ${data.syncedCount} مكتب محاماة فورياً دون تكرار.`,
+        });
+      } else {
+        setSheetsSyncResult({
+          success: false,
+          message: data.error || 'فشلت عملية المزامنة مع Google Sheets.',
+        });
+        toast({
+          title: 'فشل المزامنة',
+          description: data.error || 'تعذر تصدير البيانات إلى الجدول.',
+          variant: 'destructive',
+        });
+      }
+    } catch (err: any) {
+      setSheetsSyncResult({
+        success: false,
+        message: err.message || 'حدث خطأ أثناء المزامنة.',
+      });
+    } finally {
+      setIsSyncingSheets(false);
+    }
+  };
+
   useEffect(() => {
     fetchAdmins();
     fetchPlans();
@@ -966,6 +1676,10 @@ export default function SuperAdminPage() {
     fetchOverview();
     fetchUsers();
     fetchPayments();
+    fetchMessageTemplates();
+    fetchMessagesHistory();
+    fetchGreenApiSettings();
+    fetchGoogleSheetsSettings();
   }, []);
 
   useEffect(() => {
@@ -983,6 +1697,16 @@ export default function SuperAdminPage() {
     } else if (currentSection === 'payments') {
       fetchPayments();
       fetchAdmins();
+    } else if (currentSection === 'messages') {
+      fetchMessageTemplates();
+      fetchMessagesHistory();
+      fetchGreenApiSettings();
+      fetchAdmins();
+      fetchPlans();
+    } else if (currentSection === 'google_sheets') {
+      fetchGoogleSheetsSettings();
+      fetchAdmins();
+      fetchPayments();
     } else if (currentSection === 'reports') {
       fetchReports();
     } else if (currentSection === 'audit') {
@@ -1558,6 +2282,17 @@ export default function SuperAdminPage() {
       badge: pendingPaymentsCount > 0 ? pendingPaymentsCount : undefined,
     },
     {
+      id: 'messages' as const,
+      name: 'التحكم بالرسائل للمكاتب',
+      icon: MessageSquareText,
+      badge: superAdminTemplates.length > 0 ? superAdminTemplates.length : undefined,
+    },
+    {
+      id: 'google_sheets' as const,
+      name: 'ربط Google Sheets المركزي',
+      icon: FileSpreadsheet,
+    },
+    {
       id: 'reports' as const,
       name: 'التقارير العامة',
       icon: TrendingUp,
@@ -1575,28 +2310,26 @@ export default function SuperAdminPage() {
   ];
 
   const renderSidebarContent = (onNav?: () => void) => (
-    <div
-      className="flex flex-col h-full text-white relative overflow-hidden select-none"
-      style={{
-        background: `linear-gradient(180deg, ${THEME_COLORS.primaryNavy} 0%, ${THEME_COLORS.deepNavy} 70%, #041222 100%)`,
-        borderInlineStart: '1px solid rgba(255,255,255,0.08)',
-      }}
-    >
+    <div className="flex flex-col h-full bg-white text-[#0b1c30] select-none relative overflow-hidden border-l border-[#e5eeff]">
       {/* Brand Header */}
-      <div className="p-4 sm:p-5 flex flex-col items-center text-center border-b border-white/10 relative z-10">
-        <ScalesLogoGraphic className="w-12 h-12 mb-2" />
-        <h1 className="text-base font-bold text-white leading-tight">
-          رَسَند
-        </h1>
-        <p className="text-[11px] font-semibold text-[#E8C477] mt-0.5">
-          إدارة القضايا والجلسات
-        </p>
+      <div className="p-4 sm:p-5 flex items-center gap-3 border-b border-[#e5eeff]">
+        <div className="w-9 h-9 rounded-xl bg-[#00236f] flex items-center justify-center text-white shrink-0 shadow-xs">
+          <Crown className="w-5 h-5 text-white" />
+        </div>
+        <div className="flex flex-col min-w-0 text-right">
+          <h1 className="text-sm font-bold text-[#00236f] leading-tight truncate">
+            رَسَند القضائي
+          </h1>
+          <span className="text-[11px] font-semibold text-[#757682] mt-0.5 truncate">
+            لوحة الإشراف العام • Super Admin
+          </span>
+        </div>
       </div>
 
       {/* Navigation List */}
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto sidebar-scrollbar relative z-10">
-        <p className="text-[10px] font-bold uppercase tracking-wider px-3 py-2 text-[#64748B]">
-          لوحة الإشراف العام
+      <nav className="flex-1 p-3 space-y-1 overflow-y-auto sidebar-scrollbar">
+        <p className="text-[10px] font-bold uppercase tracking-wider px-3 py-2 text-[#757682]">
+          أقسام الإدارة المركزية
         </p>
 
         {navItems.map((item) => {
@@ -1610,37 +2343,26 @@ export default function SuperAdminPage() {
                 setCurrentSection(item.id);
                 onNav?.();
               }}
-              className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 cursor-pointer ${
+              className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg text-xs transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-l from-[#C99732]/15 via-white/[0.06] to-white/[0.02] text-white font-semibold shadow-xs border border-[#C99732]/30'
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.05] border border-transparent font-medium'
+                  ? 'bg-[#00236f] text-white font-semibold shadow-xs'
+                  : 'text-[#444651] hover:bg-[#eff4ff] hover:text-[#00236f] font-medium'
               }`}
             >
-              {/* Refined Edge Accent Pill (Right edge in RTL) */}
-              {isActive && (
-                <span
-                  className="absolute -right-[1px] top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-l-full bg-gradient-to-b from-[#F2D794] via-[#C99732] to-[#996F19] shadow-[0_0_10px_rgba(232,196,119,0.8)]"
-                  aria-hidden="true"
-                />
-              )}
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                    isActive
-                      ? 'bg-[#C99732]/25 text-[#F2D794] border border-[#C99732]/40 shadow-xs'
-                      : 'text-slate-400 group-hover:text-slate-100 group-hover:bg-white/[0.04]'
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    isActive ? 'text-white' : 'text-[#757682]'
                   }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                </div>
-                <span className="truncate text-start">{item.name}</span>
+                />
+                <span className="truncate text-right">{item.name}</span>
               </div>
               {item.badge !== undefined && (
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                     isActive
-                      ? 'bg-[#C99732]/30 text-[#F2D794] border border-[#C99732]/40'
-                      : 'bg-white/10 text-white/90'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-[#eff4ff] text-[#00236f]'
                   }`}
                 >
                   {item.badge}
@@ -1652,32 +2374,27 @@ export default function SuperAdminPage() {
       </nav>
 
       {/* Super Admin Crown Card */}
-      <div className="px-3 py-2 relative z-10">
-        <div className="p-3 rounded-xl bg-white/5 border border-[#C99732]/30 flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#C99732]/20 border border-[#C99732]/50 flex items-center justify-center shrink-0">
-            <Crown className="w-4 h-4 text-[#E8C477]" />
+      <div className="px-3 py-2">
+        <div className="p-3 rounded-xl bg-[#eff4ff] border border-[#dce1ff] flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#00236f] flex items-center justify-center text-white shrink-0 shadow-xs">
+            <Crown className="w-4 h-4 text-white" />
           </div>
-          <div className="min-w-0">
-            <div className="text-xs font-bold text-white">Super Admin</div>
-            <div className="text-[10px] text-[#E8C477]">صلاحيات كاملة</div>
+          <div className="min-w-0 text-right">
+            <div className="text-xs font-bold text-[#00236f]">Super Admin</div>
+            <div className="text-[10px] text-[#757682]">صلاحيات الإدارة الشاملة</div>
           </div>
         </div>
       </div>
 
-      {/* Background Watermark: Classical Courthouse & Wave (no layout space) */}
-      <div className="absolute bottom-0 right-0 left-0 pointer-events-none select-none opacity-30 z-0 overflow-hidden">
-        <CourthouseSidebarGraphic />
-      </div>
-
       {/* Footer Actions */}
-      <div className="p-3 border-t border-white/10 relative z-10 space-y-1 bg-[#041222]/50 backdrop-blur-xs">
+      <div className="p-3 border-t border-[#e5eeff] bg-white">
         <button
           onClick={handleLogout}
           disabled={logoutMutation.isPending}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/20 hover:text-rose-100 transition-colors cursor-pointer disabled:opacity-40"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-40"
         >
-          <LogOut className="w-4 h-4 shrink-0 text-rose-400" />
-          <span className="flex-1 text-start">
+          <LogOut className="w-4 h-4 shrink-0 text-rose-500" />
+          <span className="flex-1 text-right">
             {logoutMutation.isPending ? 'جارٍ الخروج...' : 'تسجيل الخروج'}
           </span>
         </button>
@@ -1686,191 +2403,247 @@ export default function SuperAdminPage() {
   );
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-[#F5F7FB] dark:bg-background text-foreground font-sans" dir="rtl">
+    <div className="flex h-[100dvh] overflow-hidden bg-[#f8f9ff] text-[#0b1c30] font-sans" dir="rtl">
       {/* Desktop Sidebar */}
-      <aside className="w-64 flex-shrink-0 hidden md:block h-full">
+      <aside className="w-64 flex-shrink-0 hidden md:block h-full border-l border-[#e5eeff] bg-white">
         {renderSidebarContent()}
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
+      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0 bg-[#f8f9ff]">
         {/* Desktop Top Header Bar */}
         <div className="hidden md:block shrink-0">
           <TopHeader />
         </div>
 
         {/* Mobile Top Header */}
-        <div className="md:hidden flex items-center justify-between p-3 border-b border-[#071D34] bg-[#0B2A4A] text-white shrink-0 gap-2">
+        <div className="md:hidden flex items-center justify-between p-3 border-b bg-white border-slate-200 text-slate-800 shrink-0 gap-2">
           <div className="flex items-center gap-2.5">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <button
-                  className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center text-white hover:bg-white/20 shrink-0 cursor-pointer"
+                  className="w-9 h-9 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
                   aria-label="فتح القائمة"
                 >
                   <Menu className="w-5 h-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" className="p-0 w-72 border-none bg-transparent shadow-2xl">
+              <SheetContent side="right" className="p-0 w-72 border-none bg-white shadow-2xl">
                 {renderSidebarContent(() => setMobileMenuOpen(false))}
               </SheetContent>
             </Sheet>
 
             <div className="flex items-center gap-2">
-              <div
-                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-[#C99732]"
-              >
-                <Crown className="w-4 h-4 text-white" />
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-[#00236f] text-white shadow-xs">
+                <Crown className="w-4 h-4" />
               </div>
-              <span className="font-bold text-xs">رَسَند - Super Admin</span>
+              <span className="font-bold text-xs text-slate-900">رَسَند - Super Admin</span>
             </div>
           </div>
 
-          <Badge className="bg-[#C99732] text-white text-[10px] px-2">المشرف العام</Badge>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#dce1ff] text-[#00164e]">
+            المشرف العام
+          </span>
         </div>
 
         {/* Scrollable Main Body */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#F5F7FB] dark:bg-background">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#f8f9ff]">
           <div className="max-w-7xl mx-auto space-y-6">
 
             {/* SECTION 1: OVERVIEW */}
             {currentSection === 'overview' && (
               <div className="space-y-6 animate-in fade-in duration-200" dir="rtl">
-                {/* Header matching Image 5 */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-[#C4933F]">
-                      <Gauge className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-[#10233F] flex items-center gap-2">
-                        <span>لوحة تحكم Super Admin</span>
+                {/* Executive Welcome & Overview Header */}
+                <div className="bg-white rounded-xl shadow-xs p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
+                  <div className="flex flex-col gap-2 text-right">
+                    <div className="flex items-center flex-wrap gap-2.5">
+                      <h1 className="text-2xl font-bold text-[#00236f]">
+                        لوحة تحكم المشرف العام (Super Admin)
                       </h1>
-                      <p className="text-xs text-[#64748B] mt-0.5">
-                        إدارة شاملة للمكاتب والمستخدمين والاشتراكات في النظام
-                      </p>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#dce1ff] text-[#00164e]">
+                        إدارة المنصة المركزية
+                      </span>
                     </div>
+                    <p className="text-xs text-[#757682]">
+                      مراقبة حية وشاملة لجميع المكاتب، المؤسسات، الكوادر القانونية، وحركات الاشتراكات والمدفوعات
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      onClick={() => {
+                        resetForm();
+                        setIsAddModalOpen(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-[#00236f] hover:bg-[#15388c] text-white transition-all text-xs font-bold cursor-pointer shadow-xs"
+                    >
+                      <UserPlus className="w-4 h-4" />
+                      <span>إضافة مكتب جديد</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        resetPlanForm();
+                        setIsAddPlanModalOpen(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0b1c30] transition-colors text-xs font-semibold cursor-pointer border border-slate-200/60"
+                    >
+                      <Crown className="w-4 h-4 text-[#00236f]" />
+                      <span>إضافة باقة</span>
+                    </button>
                   </div>
                 </div>
 
-                {/* 4 KPI Cards matching Image 5 */}
+                {/* 4 KPI Primary Metrics Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Card 1: إجمالي المؤسسات */}
-                  <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-[#64748B] font-bold block mb-1">إجمالي المؤسسات</span>
-                      <span className="text-3xl font-bold text-[#10233F] font-mono">
-                        {overviewData?.totalOffices ?? admins.length ?? 24}
-                      </span>
-                      <div className="mt-2">
-                        <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-flex items-center gap-0.5">
-                          ↑ %14+
+                  <div className="bg-white rounded-xl p-4 shadow-xs border border-[#e5eeff] flex flex-col justify-between">
+                    <div className="flex items-start justify-between">
+                      <div className="flex flex-col text-right">
+                        <span className="text-xs font-medium text-[#757682]">
+                          إجمالي المؤسسات والمكاتب
                         </span>
+                        <div className="flex items-baseline gap-2 mt-1">
+                          <span className="text-2xl font-bold text-[#0b1c30]">
+                            {overviewData?.totalOffices ?? admins.length ?? 24}
+                          </span>
+                          <span className="text-xs text-[#757682]">مكتب معتمد</span>
+                        </div>
+                      </div>
+                      <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f]">
+                        <Building2 className="w-5 h-5" />
                       </div>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0">
-                      <Building2 className="w-6 h-6" />
+                    <div className="mt-4 pt-3 flex items-center justify-between bg-[#eff4ff] px-2.5 py-1.5 rounded-lg">
+                      <span className="text-xs text-[#444651]">المكاتب المسجلة بالمنصة</span>
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        ↑ %14+ هذا الشهر
+                      </span>
                     </div>
                   </div>
 
                   {/* Card 2: إجمالي المستخدمين */}
-                  <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-[#64748B] font-bold block mb-1">إجمالي المستخدمين</span>
-                      <span className="text-3xl font-bold text-[#10233F] font-mono">
-                        {usersList.length > 0 ? usersList.length : 186}
-                      </span>
-                      <div className="mt-2">
-                        <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-flex items-center gap-0.5">
-                          ↑ %22+
+                  <div className="bg-white rounded-xl p-4 shadow-xs border border-[#e5eeff] flex flex-col justify-between">
+                    <div className="flex items-start justify-between">
+                      <div className="flex flex-col text-right">
+                        <span className="text-xs font-medium text-[#757682]">
+                          إجمالي مستخدمي المنظومة
                         </span>
+                        <div className="flex items-baseline gap-2 mt-1">
+                          <span className="text-2xl font-bold text-[#0b1c30]">
+                            {usersList.length > 0 ? usersList.length : 186}
+                          </span>
+                          <span className="text-xs text-[#757682]">حساب نشط</span>
+                        </div>
+                      </div>
+                      <div className="w-10 h-10 rounded-lg bg-[#dce9ff] flex items-center justify-center text-[#00236f]">
+                        <Users className="w-5 h-5" />
                       </div>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
-                      <Users className="w-6 h-6" />
+                    <div className="mt-4 pt-3 flex items-center justify-between bg-[#eff4ff] px-2.5 py-1.5 rounded-lg">
+                      <span className="text-xs text-[#444651]">محامين وكوادر قانونية</span>
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        ↑ %22+ هذا الشهر
+                      </span>
                     </div>
                   </div>
 
                   {/* Card 3: الاشتراكات النشطة */}
-                  <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-[#64748B] font-bold block mb-1">الاشتراكات النشطة</span>
-                      <span className="text-3xl font-bold text-[#10233F] font-mono">
-                        {overviewData?.activeSubscriptions ?? 18}
-                      </span>
-                      <div className="mt-2">
-                        <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-flex items-center gap-0.5">
-                          ↑ %20+
+                  <div className="bg-white rounded-xl p-4 shadow-xs border border-[#e5eeff] flex flex-col justify-between">
+                    <div className="flex items-start justify-between">
+                      <div className="flex flex-col text-right">
+                        <span className="text-xs font-medium text-[#757682]">
+                          الاشتراكات الفعالة السارية
                         </span>
+                        <div className="flex items-baseline gap-2 mt-1">
+                          <span className="text-2xl font-bold text-[#0b1c30]">
+                            {overviewData?.activeSubscriptions ?? 18}
+                          </span>
+                          <span className="text-xs text-[#757682]">اشتراك مفعّل</span>
+                        </div>
+                      </div>
+                      <div className="w-10 h-10 rounded-lg bg-[#dae2fd] flex items-center justify-center text-[#00236f]">
+                        <Layers className="w-5 h-5" />
                       </div>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
-                      <Layers className="w-6 h-6" />
+                    <div className="mt-4 pt-3 flex items-center justify-between bg-[#eff4ff] px-2.5 py-1.5 rounded-lg">
+                      <span className="text-xs text-[#444651]">تجديدات مؤكدة</span>
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        ↑ %20+ هذا الشهر
+                      </span>
                     </div>
                   </div>
 
                   {/* Card 4: إجمالي الإيرادات */}
-                  <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex items-center justify-between">
-                    <div>
-                      <span className="text-xs text-[#64748B] font-bold block mb-1">إجمالي الإيرادات</span>
-                      <span className="text-3xl font-bold text-[#10233F] font-mono">
-                        ${((overviewData?.revenue?.total ?? 7480)).toLocaleString()}
-                      </span>
-                      <div className="mt-2">
-                        <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full inline-flex items-center gap-0.5">
-                          ↑ %28+
+                  <div className="bg-white rounded-xl p-4 shadow-xs border border-[#e5eeff] flex flex-col justify-between">
+                    <div className="flex items-start justify-between">
+                      <div className="flex flex-col text-right">
+                        <span className="text-xs font-medium text-[#757682]">
+                          إجمالي الإيرادات المالية
                         </span>
+                        <div className="flex items-baseline gap-2 mt-1">
+                          <span className="text-2xl font-bold text-[#0b1c30]">
+                            ${((overviewData?.revenue?.total ?? 7480)).toLocaleString()}
+                          </span>
+                          <span className="text-xs text-[#757682]">إيرادات تراكمية</span>
+                        </div>
+                      </div>
+                      <div className="w-10 h-10 rounded-lg bg-[#ffdbca] flex items-center justify-center text-[#9b4500]">
+                        <Coins className="w-5 h-5" />
                       </div>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-[#C4933F] shrink-0">
-                      <Coins className="w-6 h-6" />
+                    <div className="mt-4 pt-3 flex items-center justify-between bg-[#eff4ff] px-2.5 py-1.5 rounded-lg">
+                      <span className="text-xs text-[#444651]">نمو سنوي ممتاز</span>
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        ↑ %28+ هذا الشهر
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Middle Row matching Image 5: Quick Stats on Right, Donut Chart in Center, Revenue Chart on Left in RTL */}
+                {/* Middle Row: Quick Stats + Donut Chart + Revenue Chart */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                  {/* Card 3: إحصائيات سريعة (Col 3) */}
-                  <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+                  {/* Card 1: إحصائيات سريعة (Col 3) */}
+                  <div className="lg:col-span-3 bg-white rounded-xl border border-[#e5eeff] p-5 shadow-xs flex flex-col justify-between">
                     <div className="flex items-center gap-2 mb-4">
-                      <Zap className="w-4 h-4 text-[#C4933F]" />
-                      <h3 className="text-sm font-semibold text-[#10233F]">إحصائيات سريعة</h3>
+                      <Zap className="w-4 h-4 text-[#00236f]" />
+                      <h3 className="text-sm font-bold text-[#00236f]">إحصائيات سريعة</h3>
                     </div>
 
-                    <div className="space-y-3.5 my-auto">
+                    <div className="space-y-3 my-auto">
                       {/* Item 1 */}
-                      <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-100/80 flex items-center justify-between text-xs">
+                      <div className="p-3 rounded-lg bg-[#eff4ff] border border-[#dce1ff] flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
-                          <PlusCircle className="w-4 h-4 text-blue-600 shrink-0" />
-                          <span className="font-semibold text-[#10233F]">المكاتب الجديدة هذا الشهر</span>
+                          <PlusCircle className="w-4 h-4 text-[#00236f] shrink-0" />
+                          <span className="font-semibold text-[#0b1c30]">المكاتب الجديدة هذا الشهر</span>
                         </div>
-                        <span className="font-bold text-sm font-mono text-blue-700">3</span>
+                        <span className="font-bold text-sm font-mono text-[#00236f]">3</span>
                       </div>
 
                       {/* Item 2 */}
-                      <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-100/80 flex items-center justify-between text-xs">
+                      <div className="p-3 rounded-lg bg-[#fff8eb] border border-[#fed7aa] flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-amber-600 shrink-0" />
-                          <span className="font-semibold text-[#10233F]">الاشتراكات المنتهية قريباً</span>
+                          <span className="font-semibold text-[#0b1c30]">الاشتراكات المنتهية قريباً</span>
                         </div>
                         <span className="font-bold text-sm font-mono text-amber-700">4</span>
                       </div>
 
                       {/* Item 3 */}
-                      <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-100/80 flex items-center justify-between text-xs">
+                      <div className="p-3 rounded-lg bg-[#fff1f2] border border-[#fecdd3] flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
                           <CreditCard className="w-4 h-4 text-rose-600 shrink-0" />
-                          <span className="font-semibold text-[#10233F]">المدفوعات المعلقة</span>
+                          <span className="font-semibold text-[#0b1c30]">المدفوعات المعلقة</span>
                         </div>
                         <span className="font-bold text-sm font-mono text-rose-700">2</span>
                       </div>
                     </div>
                   </div>
+
                   {/* Card 2: توزيع الاشتراكات (Donut Chart, Col 4) */}
-                  <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+                  <div className="lg:col-span-4 bg-white rounded-xl border border-[#e5eeff] p-5 shadow-xs flex flex-col justify-between">
                     <div className="flex items-center gap-2 mb-2">
-                      <Layers className="w-4 h-4 text-[#C4933F]" />
-                      <h3 className="text-sm font-semibold text-[#10233F]">توزيع الاشتراكات</h3>
+                      <Layers className="w-4 h-4 text-[#00236f]" />
+                      <h3 className="text-sm font-bold text-[#00236f]">توزيع الاشتراكات</h3>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 my-auto">
@@ -1880,9 +2653,9 @@ export default function SuperAdminPage() {
                           <PieChart>
                             <Pie
                               data={[
-                                { name: 'أساسية', count: 12, color: '#3B82F6' },
-                                { name: 'احترافية', count: 7, color: '#F59E0B' },
-                                { name: 'مؤسسية', count: 5, color: '#A855F7' },
+                                { name: 'أساسية', count: 12, color: '#00236f' },
+                                { name: 'احترافية', count: 7, color: '#38bdf8' },
+                                { name: 'مؤسسية', count: 5, color: '#c49a45' },
                               ]}
                               dataKey="count"
                               nameKey="name"
@@ -1892,45 +2665,45 @@ export default function SuperAdminPage() {
                               outerRadius={60}
                               paddingAngle={2}
                             >
-                              <Cell fill="#3B82F6" />
-                              <Cell fill="#F59E0B" />
-                              <Cell fill="#A855F7" />
+                              <Cell fill="#00236f" />
+                              <Cell fill="#38bdf8" />
+                              <Cell fill="#c49a45" />
                             </Pie>
                           </PieChart>
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                          <span className="text-xl font-bold text-[#10233F] leading-tight">24</span>
-                          <span className="text-[10px] text-[#64748B] font-bold">مؤسسة</span>
+                          <span className="text-xl font-bold text-[#00236f] leading-tight">24</span>
+                          <span className="text-[10px] text-[#757682] font-semibold">مؤسسة</span>
                         </div>
                       </div>
 
                       {/* Legend */}
                       <div className="space-y-2.5 text-xs text-right pr-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6] shrink-0" />
-                          <span className="font-bold text-[#10233F]">12</span>
-                          <span className="text-[#64748B]">أساسية</span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#00236f] shrink-0" />
+                          <span className="font-bold text-[#0b1c30]">12</span>
+                          <span className="text-[#757682]">أساسية</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] shrink-0" />
-                          <span className="font-bold text-[#10233F]">7</span>
-                          <span className="text-[#64748B]">احترافية</span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8] shrink-0" />
+                          <span className="font-bold text-[#0b1c30]">7</span>
+                          <span className="text-[#757682]">احترافية</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#A855F7] shrink-0" />
-                          <span className="font-bold text-[#10233F]">5</span>
-                          <span className="text-[#64748B]">مؤسسية</span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#c49a45] shrink-0" />
+                          <span className="font-bold text-[#0b1c30]">5</span>
+                          <span className="text-[#757682]">مؤسسية</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Card 1: الإيرادات الشهرية (Chart, Col 5) */}
-                  <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
+                  {/* Card 3: الإيرادات الشهرية (Chart, Col 5) */}
+                  <div className="lg:col-span-5 bg-white rounded-xl border border-[#e5eeff] p-5 shadow-xs flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4 text-[#C4933F]" />
-                        <h3 className="text-sm font-semibold text-[#10233F]">الإيرادات الشهرية</h3>
+                        <BarChart3 className="w-4 h-4 text-[#00236f]" />
+                        <h3 className="text-sm font-bold text-[#00236f]">الإيرادات الشهرية</h3>
                       </div>
                     </div>
 
@@ -1949,43 +2722,42 @@ export default function SuperAdminPage() {
                         >
                           <defs>
                             <linearGradient id="revenueBlueGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.35} />
-                              <stop offset="95%" stopColor="#38BDF8" stopOpacity={0.0} />
+                              <stop offset="5%" stopColor="#00236f" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#00236f" stopOpacity={0.0} />
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                          <XAxis dataKey="month" stroke="#64748B" fontSize={11} tickLine={false} axisLine={false} />
-                          <YAxis stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} domain={[0, 10000]} />
+                          <XAxis dataKey="month" stroke="#757682" fontSize={11} tickLine={false} axisLine={false} />
+                          <YAxis stroke="#757682" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} domain={[0, 10000]} />
                           <RechartsTooltip />
                           <Area
                             type="monotone"
                             dataKey="amount"
-                            stroke="#0EA5E9"
+                            stroke="#00236f"
                             strokeWidth={2.5}
                             fill="url(#revenueBlueGrad)"
-                            dot={{ stroke: '#0EA5E9', strokeWidth: 2, fill: '#FFFFFF', r: 4 }}
+                            dot={{ stroke: '#00236f', strokeWidth: 2, fill: '#FFFFFF', r: 4 }}
                           />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
-
                 </div>
 
-                {/* Bottom Row (2 tables: آخر المؤسسات المضافة + آخر الاشتراكات) */}
+                {/* Bottom Row: آخر المؤسسات المضافة + آخر الاشتراكات */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  {/* Table 1: آخر المؤسسات المضافة (Right) */}
-                  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                    <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+                  {/* Table 1: آخر المؤسسات المضافة */}
+                  <div className="bg-white rounded-xl border border-[#e5eeff] shadow-xs overflow-hidden">
+                    <div className="p-4 border-b border-[#e5eeff] flex items-center justify-between bg-white">
                       <div className="flex items-center gap-2">
-                        <Building2 className="w-4 h-4 text-[#C4933F]" />
-                        <h3 className="text-sm font-semibold text-[#10233F]">آخر المؤسسات المضافة</h3>
+                        <Building2 className="w-4 h-4 text-[#00236f]" />
+                        <h3 className="text-sm font-bold text-[#00236f]">آخر المؤسسات المضافة</h3>
                       </div>
                     </div>
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-right text-xs">
-                        <thead className="bg-slate-50/80 border-b border-slate-100 text-[#64748B]">
+                        <thead className="bg-[#eff4ff] border-b border-[#e5eeff] text-[#00236f] font-bold">
                           <tr>
                             <th className="p-3">#</th>
                             <th className="p-3">اسم المؤسسة / المكتب</th>
@@ -1994,18 +2766,18 @@ export default function SuperAdminPage() {
                             <th className="p-3 text-center">الحالة</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#e5eeff]">
                           {[
                             { num: 1, name: 'مكتب الشام للمحاماة', date: '2025/04/10', users: 8, status: 'نشط' },
                             { num: 2, name: 'مكتب البيان القانوني', date: '2025/04/08', users: 5, status: 'نشط' },
                             { num: 3, name: 'مؤسسة الأمل للاستشارات', date: '2025/04/05', users: 12, status: 'نشط' },
                             { num: 4, name: 'مكتب الإتحاد للمحاماة', date: '2025/04/02', users: 6, status: 'نشط' },
                           ].map((row) => (
-                            <tr key={row.num} className="hover:bg-slate-50/60 transition-colors">
-                              <td className="p-3 font-mono text-[#64748B]">{row.num}</td>
-                              <td className="p-3 font-bold text-[#10233F]">{row.name}</td>
-                              <td className="p-3 font-mono text-[#64748B]">{row.date}</td>
-                              <td className="p-3 text-center font-bold font-mono text-[#10233F]">{row.users}</td>
+                            <tr key={row.num} className="hover:bg-[#f8f9ff] transition-colors">
+                              <td className="p-3 font-mono text-[#757682]">{row.num}</td>
+                              <td className="p-3 font-bold text-[#0b1c30]">{row.name}</td>
+                              <td className="p-3 font-mono text-[#757682]">{row.date}</td>
+                              <td className="p-3 text-center font-bold font-mono text-[#0b1c30]">{row.users}</td>
                               <td className="p-3 text-center">
                                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                   {row.status}
@@ -2017,11 +2789,11 @@ export default function SuperAdminPage() {
                       </table>
                     </div>
 
-                    <div className="p-3 border-t border-slate-100 text-right">
+                    <div className="p-3 border-t border-[#e5eeff] text-right bg-white">
                       <button
                         type="button"
                         onClick={() => setCurrentSection('offices')}
-                        className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#00236f] hover:text-[#15388c] inline-flex items-center gap-1 cursor-pointer"
                       >
                         <ArrowLeft className="w-3.5 h-3.5 ml-1" />
                         <span>عرض جميع المؤسسات</span>
@@ -2029,18 +2801,18 @@ export default function SuperAdminPage() {
                     </div>
                   </div>
 
-                  {/* Table 2: آخر الاشتراكات (Left) */}
-                  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                    <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+                  {/* Table 2: آخر الاشتراكات */}
+                  <div className="bg-white rounded-xl border border-[#e5eeff] shadow-xs overflow-hidden">
+                    <div className="p-4 border-b border-[#e5eeff] flex items-center justify-between bg-white">
                       <div className="flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-[#C4933F]" />
-                        <h3 className="text-sm font-semibold text-[#10233F]">آخر الاشتراكات</h3>
+                        <Layers className="w-4 h-4 text-[#00236f]" />
+                        <h3 className="text-sm font-bold text-[#00236f]">آخر الاشتراكات</h3>
                       </div>
                     </div>
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-right text-xs">
-                        <thead className="bg-slate-50/80 border-b border-slate-100 text-[#64748B]">
+                        <thead className="bg-[#eff4ff] border-b border-[#e5eeff] text-[#00236f] font-bold">
                           <tr>
                             <th className="p-3">المؤسسة</th>
                             <th className="p-3">الباقة</th>
@@ -2048,17 +2820,17 @@ export default function SuperAdminPage() {
                             <th className="p-3 text-center">الحالة</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#e5eeff]">
                           {[
                             { name: 'مكتب العدالة للمحاماة', plan: 'مؤسسية', date: '2025/06/30', status: 'نشط', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
                             { name: 'مكتب النور القانوني', plan: 'احترافية', date: '2025/05/20', status: 'نشط', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
                             { name: 'شركة الريان للمحاماة', plan: 'أساسية', date: '2025/04/28', status: 'قريب الانتهاء', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
                             { name: 'مكتب الحق والقانون', plan: 'احترافية', date: '2025/04/15', status: 'منتهي', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
                           ].map((row, idx) => (
-                            <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
-                              <td className="p-3 font-bold text-[#10233F]">{row.name}</td>
-                              <td className="p-3 font-semibold text-[#64748B]">{row.plan}</td>
-                              <td className="p-3 font-mono text-[#64748B]">{row.date}</td>
+                            <tr key={idx} className="hover:bg-[#f8f9ff] transition-colors">
+                              <td className="p-3 font-bold text-[#0b1c30]">{row.name}</td>
+                              <td className="p-3 font-semibold text-[#757682]">{row.plan}</td>
+                              <td className="p-3 font-mono text-[#757682]">{row.date}</td>
                               <td className="p-3 text-center">
                                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${row.badge}`}>
                                   {row.status}
@@ -2070,11 +2842,11 @@ export default function SuperAdminPage() {
                       </table>
                     </div>
 
-                    <div className="p-3 border-t border-slate-100 text-right">
+                    <div className="p-3 border-t border-[#e5eeff] text-right bg-white">
                       <button
                         type="button"
                         onClick={() => setCurrentSection('subscriptions')}
-                        className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#00236f] hover:text-[#15388c] inline-flex items-center gap-1 cursor-pointer"
                       >
                         <ArrowLeft className="w-3.5 h-3.5 ml-1" />
                         <span>عرض جميع الاشتراكات</span>
@@ -2090,41 +2862,50 @@ export default function SuperAdminPage() {
             {currentSection === 'offices' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-card border border-border p-5 rounded-2xl shadow-xs">
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                      <Building2 className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs">
+                      <Building2 className="w-5 h-5" />
                     </div>
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-                        إدارة المكاتب والاشتراكات
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#00236f]">
+                        إدارة المؤسسات والمكاتب القانونية
                       </h1>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-xs text-[#757682] mt-0.5">
                         إنشاء وتعديل مكاتب المحاماة، باقات الاشتراك، وحصص الذكاء الاصطناعي
                       </p>
                     </div>
                   </div>
 
-                  <Button
-                    onClick={() => {
-                      resetForm();
-                      setIsAddModalOpen(true);
-                    }}
-                    className="gap-2 text-xs font-bold bg-[#C99732] hover:bg-[#B28325] text-white rounded-xl shadow-md shadow-[#C99732]/25 border-0"
-                  >
-                    <UserPlus className="w-4 h-4" />
-                    + إضافة مكتب جديد
-                  </Button>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      onClick={() => setCurrentSection('google_sheets')}
+                      className="inline-flex items-center justify-center gap-2 px-3.5 h-10 rounded-xl bg-[#eff4ff] hover:bg-[#dce1ff] text-[#00236f] transition-all text-xs font-bold cursor-pointer border border-[#c2d3ff]"
+                    >
+                      <FileSpreadsheet className="w-4 h-4 text-[#00236f]" />
+                      <span>مزامنة Google Sheets</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        resetForm();
+                        setIsAddModalOpen(true);
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-[#00236f] hover:bg-[#15388c] text-white transition-all text-xs font-bold cursor-pointer shadow-xs border-0"
+                    >
+                      <UserPlus className="w-4 h-4" />
+                      <span>إضافة مكتب جديد</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Sub-tab Navigation */}
-                <div className="flex items-center gap-2 border-b border-[#D6E0EC] pb-2 flex-wrap">
+                <div className="flex items-center gap-2 border-b border-[#e5eeff] pb-3 flex-wrap">
                   <button
                     onClick={() => setActiveTab('admins')}
-                    className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'admins'
-                        ? 'bg-[#C99732] text-white shadow-xs'
-                        : 'text-[#64748B] hover:text-[#10233F] hover:bg-white'
+                        ? 'bg-[#00236f] text-white shadow-xs'
+                        : 'text-[#444651] hover:text-[#00236f] hover:bg-[#eff4ff]'
                     }`}
                   >
                     <Building2 className="w-4 h-4" />
@@ -2133,10 +2914,10 @@ export default function SuperAdminPage() {
 
                   <button
                     onClick={() => setActiveTab('unlinked')}
-                    className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'unlinked'
-                        ? 'bg-[#C99732] text-white shadow-xs'
-                        : 'text-[#64748B] hover:text-[#10233F] hover:bg-white'
+                        ? 'bg-[#00236f] text-white shadow-xs'
+                        : 'text-[#444651] hover:text-[#00236f] hover:bg-[#eff4ff]'
                     }`}
                   >
                     <Link2 className="w-4 h-4" />
@@ -2147,97 +2928,97 @@ export default function SuperAdminPage() {
                 {/* Sub-tab 1: Admins */}
                 {activeTab === 'admins' && (
                   <div className="space-y-5">
-                    {/* 4 Stat Summary Cards matching Screenshot 3 */}
+                    {/* 4 Stat Summary Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">إجمالي المكاتب</p>
-                          <p className="text-2xl sm:text-3xl font-bold text-[#10233F]">{admins.length}</p>
+                          <p className="text-xs text-[#757682] font-medium mb-1">إجمالي المكاتب</p>
+                          <p className="text-2xl sm:text-3xl font-bold text-[#0b1c30]">{admins.length}</p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
-                          <Building2 className="w-6 h-6 text-blue-600" />
+                        <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shrink-0">
+                          <Building2 className="w-5 h-5" />
                         </div>
                       </div>
 
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">مكاتب نشطة</p>
+                          <p className="text-xs text-[#757682] font-medium mb-1">مكاتب نشطة</p>
                           <p className="text-2xl sm:text-3xl font-bold text-emerald-600">
                             {admins.filter((a) => a.status !== 'suspended' && !getSubscriptionInfo(a).isExpired).length}
                           </p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+                        <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="w-5 h-5" />
                         </div>
                       </div>
 
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">مكاتب تحت المراجعة</p>
+                          <p className="text-xs text-[#757682] font-medium mb-1">مكاتب تحت المراجعة</p>
                           <p className="text-2xl sm:text-3xl font-bold text-amber-600">
                             {admins.filter((a) => getSubscriptionInfo(a).isExpiringSoon).length}
                           </p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
-                          <Clock className="w-6 h-6 text-amber-600" />
+                        <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                          <Clock className="w-5 h-5" />
                         </div>
                       </div>
 
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">مكاتب غير نشطة</p>
+                          <p className="text-xs text-[#757682] font-medium mb-1">مكاتب غير نشطة</p>
                           <p className="text-2xl sm:text-3xl font-bold text-rose-600">
                             {admins.filter((a) => a.status === 'suspended' || getSubscriptionInfo(a).isExpired).length}
                           </p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center shrink-0">
-                          <Zap className="w-6 h-6 text-rose-600" />
+                        <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                          <Zap className="w-5 h-5" />
                         </div>
                       </div>
                     </div>
 
                     {/* Filters & Actions Bar */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white border border-[#D6E0EC] p-3.5 rounded-2xl shadow-xs">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white border border-[#e5eeff] p-3.5 rounded-xl shadow-xs">
                       <div className="flex flex-1 items-center gap-2 min-w-0">
                         <div className="relative flex-1 max-w-sm">
-                          <Search className="w-4 h-4 absolute right-3 top-2.5 text-muted-foreground" />
+                          <Search className="w-4 h-4 absolute right-3 top-2.5 text-[#757682]" />
                           <Input
                             placeholder="بحث باسم المكتب أو المشرف..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pr-9 text-xs h-9"
+                            className="pr-9 text-xs h-9 border-slate-200 focus:border-[#00236f] bg-white"
                           />
                         </div>
 
                         <div className="flex items-center gap-1 overflow-x-auto text-xs">
                           <button
                             onClick={() => setStatusFilter('all')}
-                            className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
-                              statusFilter === 'all' ? 'bg-muted text-foreground font-bold' : 'text-muted-foreground'
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                              statusFilter === 'all' ? 'bg-[#00236f] text-white shadow-xs' : 'text-[#444651] hover:bg-[#eff4ff]'
                             }`}
                           >
                             الكل
                           </button>
                           <button
                             onClick={() => setStatusFilter('active')}
-                            className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
-                              statusFilter === 'active' ? 'bg-emerald-500/15 text-emerald-600 font-bold' : 'text-muted-foreground'
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                              statusFilter === 'active' ? 'bg-emerald-600 text-white shadow-xs' : 'text-[#444651] hover:bg-emerald-50'
                             }`}
                           >
                             نشط
                           </button>
                           <button
                             onClick={() => setStatusFilter('suspended')}
-                            className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
-                              statusFilter === 'suspended' ? 'bg-red-500/15 text-red-600 font-bold' : 'text-muted-foreground'
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                              statusFilter === 'suspended' ? 'bg-rose-600 text-white shadow-xs' : 'text-[#444651] hover:bg-rose-50'
                             }`}
                           >
                             موقوف
                           </button>
                           <button
                             onClick={() => setStatusFilter('expiring')}
-                            className={`px-2.5 py-1.5 rounded-lg font-medium transition-colors ${
-                              statusFilter === 'expiring' ? 'bg-amber-500/15 text-amber-600 font-bold' : 'text-muted-foreground'
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                              statusFilter === 'expiring' ? 'bg-amber-600 text-white shadow-xs' : 'text-[#444651] hover:bg-amber-50'
                             }`}
                           >
                             قاربت على الانتهاء
@@ -2247,10 +3028,10 @@ export default function SuperAdminPage() {
                     </div>
 
                     {/* Admins Table */}
-                    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+                    <div className="bg-white border border-[#e5eeff] rounded-xl overflow-hidden shadow-xs">
                       <div className="overflow-x-auto">
                         <table className="w-full text-right text-xs">
-                          <thead className="bg-muted/50 border-b border-border font-bold text-muted-foreground">
+                          <thead className="bg-[#eff4ff] border-b border-[#e5eeff] font-bold text-[#00236f]">
                             <tr>
                               <th className="p-3.5">المكتب / المدير</th>
                               <th className="p-3.5">بيانات الدخول</th>
@@ -2261,17 +3042,17 @@ export default function SuperAdminPage() {
                               <th className="p-3.5 text-center">إجراءات سريعة</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border font-medium">
+                          <tbody className="divide-y divide-[#e5eeff] font-medium">
                             {isLoadingAdmins ? (
                               <tr>
-                                <td colSpan={7} className="text-center p-8 text-muted-foreground">
-                                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2" />
+                                <td colSpan={7} className="text-center p-8 text-[#757682]">
+                                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#00236f] mx-auto mb-2" />
                                   جارٍ تحميل قائمة المكاتب...
                                 </td>
                               </tr>
                             ) : filteredAdmins.length === 0 ? (
                               <tr>
-                                <td colSpan={7} className="text-center p-8 text-muted-foreground">
+                                <td colSpan={7} className="text-center p-8 text-[#757682]">
                                   لا توجد مكاتب تطابق الفلتر المحدد.
                                 </td>
                               </tr>
@@ -2283,37 +3064,37 @@ export default function SuperAdminPage() {
                                 const usagePercent = quotaLimit === -1 ? 0 : Math.min(100, Math.round((usage / quotaLimit) * 100));
 
                                 return (
-                                  <tr key={admin.id} className="hover:bg-muted/30 transition-colors">
+                                  <tr key={admin.id} className="hover:bg-[#f8f9ff] transition-colors">
                                     <td className="p-3.5">
-                                      <div className="font-bold text-sm text-foreground">
+                                      <div className="font-bold text-sm text-[#0b1c30]">
                                         {admin.office_name || 'مكتب غير مسمى'}
                                       </div>
-                                      <div className="text-xs text-muted-foreground mt-0.5">
+                                      <div className="text-xs text-[#757682] mt-0.5">
                                         {admin.display_name || admin.username}
                                       </div>
                                       {admin.commercial_registration_number && (
-                                        <div className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                                        <div className="text-[10px] text-[#757682] font-mono mt-0.5">
                                           س.ت: {admin.commercial_registration_number}
                                         </div>
                                       )}
                                       {admin.office_address && (
-                                        <div className="text-[10px] text-muted-foreground truncate max-w-[200px]" title={admin.office_address}>
+                                        <div className="text-[10px] text-[#757682] truncate max-w-[200px]" title={admin.office_address}>
                                           📍 {admin.office_address}
                                         </div>
                                       )}
                                       {(admin.billing_contact_name || admin.billing_contact_email) && (
-                                        <div className="text-[10px] text-indigo-600 dark:text-indigo-400 mt-0.5">
+                                        <div className="text-[10px] text-[#00236f] mt-0.5 font-semibold">
                                           فوترة: {admin.billing_contact_name || admin.billing_contact_email}
                                         </div>
                                       )}
                                     </td>
 
                                     <td className="p-3.5">
-                                      <span className="font-mono bg-muted px-2 py-0.5 rounded font-bold">
+                                      <span className="font-mono bg-[#eff4ff] text-[#00236f] px-2 py-0.5 rounded font-bold">
                                         {admin.username}
                                       </span>
                                       {admin.email && (
-                                        <div className="text-[11px] text-muted-foreground mt-1 truncate max-w-[140px]">
+                                        <div className="text-[11px] text-[#757682] mt-1 truncate max-w-[140px]">
                                           {admin.email}
                                         </div>
                                       )}
@@ -2325,14 +3106,14 @@ export default function SuperAdminPage() {
                                           variant="outline"
                                           className={`font-bold gap-1 text-[11px] ${
                                             (admin.plan?.slug === 'pro' || admin.plan_tier === 'pro')
-                                              ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30'
-                                              : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30'
+                                              ? 'bg-[#eff4ff] text-[#00236f] border-[#dce1ff]'
+                                              : 'bg-slate-100 text-[#444651] border-slate-200'
                                           }`}
                                         >
                                           <Crown className="w-3 h-3" />
                                           {admin.plan?.name || (admin.plan_tier === 'pro' ? 'برو الاحترافية' : 'بلس')}
                                         </Badge>
-                                        <span className="text-[10px] text-muted-foreground">
+                                        <span className="text-[10px] text-[#757682]">
                                           {admin.billing_cycle === 'annual' ? 'فوترة سنوية' : 'فوترة شهرية'}
                                         </span>
                                       </div>
@@ -2343,7 +3124,7 @@ export default function SuperAdminPage() {
                                         <Badge variant="outline" className={`text-[10px] ${sub.badgeColor}`}>
                                           {sub.statusText}
                                         </Badge>
-                                        <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+                                        <div className="text-[10px] text-[#757682] flex items-center gap-1">
                                           <Calendar className="w-3 h-3" />
                                           ينتهي: {formatDateDisplay(admin.subscription_end_date)}
                                         </div>
@@ -2352,7 +3133,7 @@ export default function SuperAdminPage() {
                                             size="sm"
                                             variant="outline"
                                             onClick={() => handleQuickExtend(admin.id, '1m')}
-                                            className="text-[10px] h-6 px-1.5 font-bold hover:bg-emerald-500/10 hover:text-emerald-600 border-emerald-500/30"
+                                            className="text-[10px] h-6 px-1.5 font-bold hover:bg-emerald-50 text-emerald-700 border-emerald-200"
                                             title="تمديد شهر واحد"
                                           >
                                             +شهر
@@ -2361,7 +3142,7 @@ export default function SuperAdminPage() {
                                             size="sm"
                                             variant="outline"
                                             onClick={() => handleQuickExtend(admin.id, '1y')}
-                                            className="text-[10px] h-6 px-1.5 font-bold hover:bg-purple-500/10 hover:text-purple-600 border-purple-500/30"
+                                            className="text-[10px] h-6 px-1.5 font-bold hover:bg-blue-50 text-[#00236f] border-blue-200"
                                             title="تمديد سنة كاملة"
                                           >
                                             +سنة
@@ -2373,26 +3154,26 @@ export default function SuperAdminPage() {
                                     <td className="p-3.5">
                                       <div className="space-y-1 min-w-[130px]">
                                         <div className="flex items-center justify-between text-[11px]">
-                                          <span className="font-bold">{usage}</span>
-                                          <span className="text-muted-foreground">
+                                          <span className="font-bold text-[#0b1c30]">{usage}</span>
+                                          <span className="text-[#757682]">
                                             من {quotaLimit === -1 ? '∞' : quotaLimit}
                                           </span>
                                         </div>
-                                        <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
+                                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                                           <div
                                             className={`h-full rounded-full transition-all ${
                                               usagePercent > 90
                                                 ? 'bg-rose-500'
                                                 : usagePercent > 70
                                                 ? 'bg-amber-500'
-                                                : 'bg-primary'
+                                                : 'bg-[#00236f]'
                                             }`}
                                             style={{ width: `${usagePercent}%` }}
                                           />
                                         </div>
-                                        <div className="flex items-center justify-between text-[9px] text-muted-foreground pt-0.5">
+                                        <div className="flex items-center justify-between text-[9px] text-[#757682] pt-0.5">
                                           {admin.ai_quota_limit_override !== null && admin.ai_quota_limit_override !== undefined ? (
-                                            <Badge variant="outline" className="text-[9px] px-1 py-0 bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20">
+                                            <Badge variant="outline" className="text-[9px] px-1 py-0 bg-amber-50 text-amber-700 border-amber-200">
                                               مخصص
                                             </Badge>
                                           ) : (
@@ -2400,7 +3181,7 @@ export default function SuperAdminPage() {
                                           )}
                                           <button
                                             onClick={() => handleResetAi(admin.id)}
-                                            className="hover:text-primary transition-colors hover:underline"
+                                            className="hover:text-[#00236f] transition-colors hover:underline cursor-pointer"
                                             title="تصفير الاستهلاك للشهر الحالي"
                                           >
                                             تصفير
@@ -2410,8 +3191,8 @@ export default function SuperAdminPage() {
                                     </td>
 
                                     <td className="p-3.5">
-                                      <Badge variant="outline" className="font-bold text-[11px] gap-1">
-                                        <Users className="w-3 h-3 text-muted-foreground" />
+                                      <Badge variant="outline" className="font-bold text-[11px] gap-1 bg-[#eff4ff] text-[#00236f] border-[#dce1ff]">
+                                        <Users className="w-3 h-3 text-[#00236f]" />
                                         {admin.member_count || 0}
                                       </Badge>
                                     </td>
@@ -2423,10 +3204,10 @@ export default function SuperAdminPage() {
                                           size="sm"
                                           title={admin.status === 'suspended' ? 'تفعيل المكتب' : 'إيقاف مؤقت'}
                                           onClick={() => handleToggleStatus(admin)}
-                                          className={`h-7 w-7 p-0 ${
+                                          className={`h-7 w-7 p-0 cursor-pointer ${
                                             admin.status === 'suspended'
-                                              ? 'text-emerald-600 hover:bg-emerald-500/10'
-                                              : 'text-amber-600 hover:bg-amber-500/10'
+                                              ? 'text-emerald-600 hover:bg-emerald-50'
+                                              : 'text-amber-600 hover:bg-amber-50'
                                           }`}
                                         >
                                           <Zap className="w-3.5 h-3.5" />
@@ -2437,7 +3218,7 @@ export default function SuperAdminPage() {
                                           size="sm"
                                           title="تعديل بيانات المكتب والاشتراك"
                                           onClick={() => openEditModal(admin)}
-                                          className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+                                          className="h-7 w-7 p-0 text-[#00236f] hover:bg-[#eff4ff] cursor-pointer"
                                         >
                                           <Edit2 className="w-3.5 h-3.5" />
                                         </Button>
@@ -2447,7 +3228,7 @@ export default function SuperAdminPage() {
                                           size="sm"
                                           title="حذف حساب المكتب"
                                           onClick={() => handleDeleteAdmin(admin)}
-                                          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                                          className="h-7 w-7 p-0 text-rose-600 hover:bg-rose-50 cursor-pointer"
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
                                         </Button>
@@ -2467,7 +3248,7 @@ export default function SuperAdminPage() {
                 {/* Sub-tab 2: Unlinked Members */}
                 {activeTab === 'unlinked' && (
                   <div className="space-y-4">
-                    <div className="bg-amber-500/10 border border-amber-500/25 p-4 rounded-xl flex items-start gap-3 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+                    <div className="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-start gap-3 text-xs leading-relaxed text-amber-900">
                       <AlertCircle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
                       <div>
                         <p className="font-bold mb-1">الأعضاء غير المرتبطين بمكتب محاماة</p>
@@ -2477,10 +3258,10 @@ export default function SuperAdminPage() {
                       </div>
                     </div>
 
-                    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+                    <div className="bg-white border border-[#e5eeff] rounded-xl overflow-hidden shadow-xs">
                       <div className="overflow-x-auto">
                         <table className="w-full text-right text-xs">
-                          <thead className="bg-muted/50 border-b border-border font-bold text-muted-foreground">
+                          <thead className="bg-[#eff4ff] border-b border-[#e5eeff] font-bold text-[#00236f]">
                             <tr>
                               <th className="p-3.5">اسم العضو / المحامي</th>
                               <th className="p-3.5">اسم المستخدم</th>
@@ -2490,29 +3271,29 @@ export default function SuperAdminPage() {
                               <th className="p-3.5 text-center">إجراء الربط</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border font-medium">
+                          <tbody className="divide-y divide-[#e5eeff] font-medium">
                             {unlinkedMembers.length === 0 ? (
                               <tr>
-                                <td colSpan={6} className="text-center p-8 text-muted-foreground">
+                                <td colSpan={6} className="text-center p-8 text-[#757682]">
                                   رائع! لا يوجد أي أعضاء غير مرتبطين بمكاتب حالياً.
                                 </td>
                               </tr>
                             ) : (
                               unlinkedMembers.map((member) => (
-                                <tr key={member.id} className="hover:bg-muted/30 transition-colors">
-                                  <td className="p-3.5 font-bold text-foreground">
+                                <tr key={member.id} className="hover:bg-[#f8f9ff] transition-colors">
+                                  <td className="p-3.5 font-bold text-[#0b1c30]">
                                     {member.display_name || member.username}
                                   </td>
 
-                                  <td className="p-3.5 font-mono bg-muted px-2 py-0.5 rounded">
+                                  <td className="p-3.5 font-mono bg-[#eff4ff] text-[#00236f] px-2 py-0.5 rounded font-bold">
                                     {member.username}
                                   </td>
 
-                                  <td className="p-3.5 text-muted-foreground">
+                                  <td className="p-3.5 text-[#757682]">
                                     {member.phone || member.email || '—'}
                                   </td>
 
-                                  <td className="p-3.5 text-muted-foreground">
+                                  <td className="p-3.5 text-[#757682]">
                                     {formatDateDisplay(member.created_at)}
                                   </td>
 
@@ -2522,7 +3303,7 @@ export default function SuperAdminPage() {
                                       onChange={(e) =>
                                         setLinkingState({ ...linkingState, [member.id]: e.target.value })
                                       }
-                                      className="w-full max-w-xs text-xs border border-border rounded-lg bg-background p-1.5 focus:outline-none focus:ring-1 focus:ring-primary"
+                                      className="w-full max-w-xs text-xs border border-slate-200 rounded-lg bg-white p-1.5 focus:outline-none focus:border-[#00236f]"
                                     >
                                       <option value="">-- اختر مكتب المحاماة --</option>
                                       {admins.map((adm) => (
@@ -2560,16 +3341,16 @@ export default function SuperAdminPage() {
             {currentSection === 'users' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-600">
-                      <Users className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs">
+                      <Users className="w-5 h-5" />
                     </div>
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-[#10233F]">
-                        المستخدمون والكوادر
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#00236f]">
+                        المستخدمون والكوادر القانونية
                       </h1>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-[#757682] mt-0.5">
                         عرض شامل لجميع المستخدمين، المحامين، ومدراء المكاتب في المنظومة مع تفاصيل الصلاحيات والانتماء
                       </p>
                     </div>
@@ -2580,7 +3361,7 @@ export default function SuperAdminPage() {
                     size="sm"
                     onClick={fetchUsers}
                     disabled={isLoadingUsers}
-                    className="gap-2 text-xs border-[#D6E0EC] cursor-pointer"
+                    className="gap-2 text-xs border-slate-200 bg-slate-100 hover:bg-slate-200 text-[#0b1c30] rounded-xl font-semibold cursor-pointer"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isLoadingUsers ? 'animate-spin' : ''}`} />
                     تحديث القائمة
@@ -2589,77 +3370,77 @@ export default function SuperAdminPage() {
 
                 {/* 4 Mini Stat Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white border border-[#D6E0EC] p-4 rounded-xl flex items-center justify-between shadow-xs">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                     <div>
-                      <p className="text-xs text-[#64748B] font-bold">إجمالي المستخدمين</p>
-                      <p className="text-2xl font-bold text-[#10233F]">{usersList.length}</p>
+                      <p className="text-xs text-[#757682] font-medium mb-1">إجمالي المستخدمين</p>
+                      <p className="text-2xl font-bold text-[#0b1c30]">{usersList.length}</p>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] text-[#00236f] flex items-center justify-center">
                       <Users className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-4 rounded-xl flex items-center justify-between shadow-xs">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                     <div>
-                      <p className="text-xs text-[#64748B] font-bold">مدراء المكاتب</p>
-                      <p className="text-2xl font-bold text-[#0B2A4A]">
+                      <p className="text-xs text-[#757682] font-medium mb-1">مدراء المكاتب</p>
+                      <p className="text-2xl font-bold text-[#00236f]">
                         {usersList.filter((u) => u.role === 'admin').length}
                       </p>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#0B2A4A] flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-lg bg-[#dce9ff] text-[#00236f] flex items-center justify-center">
                       <Building2 className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-4 rounded-xl flex items-center justify-between shadow-xs">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                     <div>
-                      <p className="text-xs text-[#64748B] font-bold">المحامون والأعضاء</p>
-                      <p className="text-2xl font-bold text-[#C99732]">
+                      <p className="text-xs text-[#757682] font-medium mb-1">المحامون والأعضاء</p>
+                      <p className="text-2xl font-bold text-[#c49a45]">
                         {usersList.filter((u) => u.role === 'staff').length}
                       </p>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#C99732] flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-lg bg-[#fff8eb] text-[#c49a45] flex items-center justify-center">
                       <UserCheck className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-4 rounded-xl flex items-center justify-between shadow-xs">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                     <div>
-                      <p className="text-xs text-[#64748B] font-bold">الحسابات النشطة</p>
+                      <p className="text-xs text-[#757682] font-medium mb-1">الحسابات النشطة</p>
                       <p className="text-2xl font-bold text-emerald-600">
                         {usersList.filter((u) => u.status === 'active').length}
                       </p>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                       <CheckCircle2 className="w-5 h-5" />
                     </div>
                   </div>
                 </div>
 
                 {/* Filter Bar */}
-                <div className="bg-white border border-[#D6E0EC] p-4 rounded-2xl shadow-xs space-y-3">
+                <div className="bg-white border border-[#e5eeff] p-4 rounded-xl shadow-xs space-y-3">
                   <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                     <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-[#64748B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="w-4 h-4 text-[#757682] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <Input
                         value={usersSearchQuery}
                         onChange={(e) => setUsersSearchQuery(e.target.value)}
                         placeholder="ابحث بالاسم، اسم المستخدم، البريد، الهاتف، أو اسم المكتب..."
-                        className="pr-10 h-10 text-xs border-[#D6E0EC] rounded-xl"
+                        className="pr-10 h-10 text-xs border-slate-200 rounded-lg bg-white focus:border-[#00236f]"
                       />
                     </div>
 
                     {/* Role Pills */}
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                      <span className="text-xs font-bold text-[#64748B] ml-1 shrink-0">الدور:</span>
+                      <span className="text-xs font-bold text-[#757682] ml-1 shrink-0">الدور:</span>
                       {(['all', 'admin', 'staff'] as const).map((r) => (
                         <button
                           key={r}
                           onClick={() => setUsersRoleFilter(r)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                             usersRoleFilter === r
-                              ? 'bg-[#0B2A4A] text-white shadow-xs'
-                              : 'bg-slate-100 text-[#64748B] hover:bg-slate-200'
+                              ? 'bg-[#00236f] text-white shadow-xs'
+                              : 'bg-slate-100 text-[#444651] hover:bg-slate-200'
                           }`}
                         >
                           {r === 'all' ? 'الكل' : r === 'admin' ? 'مدراء المكاتب' : 'المحامون والأعضاء'}
@@ -2669,15 +3450,15 @@ export default function SuperAdminPage() {
 
                     {/* Status Pills */}
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                      <span className="text-xs font-bold text-[#64748B] ml-1 shrink-0">الحالة:</span>
+                      <span className="text-xs font-bold text-[#757682] ml-1 shrink-0">الحالة:</span>
                       {(['all', 'active', 'suspended'] as const).map((s) => (
                         <button
                           key={s}
                           onClick={() => setUsersStatusFilter(s)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                             usersStatusFilter === s
-                              ? 'bg-[#C99732] text-white shadow-xs'
-                              : 'bg-slate-100 text-[#64748B] hover:bg-slate-200'
+                              ? 'bg-[#00236f] text-white shadow-xs'
+                              : 'bg-slate-100 text-[#444651] hover:bg-slate-200'
                           }`}
                         >
                           {s === 'all' ? 'الكل' : s === 'active' ? 'نشط' : 'موقوف'}
@@ -2688,10 +3469,10 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Users Table */}
-                <div className="bg-white border border-[#D6E0EC] rounded-2xl overflow-hidden shadow-xs">
+                <div className="bg-white border border-[#e5eeff] rounded-xl overflow-hidden shadow-xs">
                   <div className="overflow-x-auto">
                     <table className="w-full text-right text-xs">
-                      <thead className="bg-slate-50 border-b border-[#D6E0EC] font-bold text-[#64748B]">
+                      <thead className="bg-[#eff4ff] border-b border-[#e5eeff] font-bold text-[#00236f]">
                         <tr>
                           <th className="p-3.5">المستخدم</th>
                           <th className="p-3.5">مكتب المحاماة التابع له</th>
@@ -2701,7 +3482,7 @@ export default function SuperAdminPage() {
                           <th className="p-3.5">تاريخ التسجيل</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D6E0EC] text-[#10233F] font-medium">
+                      <tbody className="divide-y divide-[#e5eeff] text-[#0b1c30] font-medium">
                         {isLoadingUsers ? (
                           <tr>
                             <td colSpan={6} className="text-center p-8 text-[#64748B]">
@@ -2807,16 +3588,16 @@ export default function SuperAdminPage() {
             {currentSection === 'subscriptions' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#C99732]">
-                      <Crown className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs">
+                      <Crown className="w-5 h-5" />
                     </div>
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-[#10233F]">
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#00236f]">
                         إدارة الاشتراكات والباقات
                       </h1>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-[#757682] mt-0.5">
                         إنشاء وإدارة باقات الاشتراك والتجديدات والمزايا المخصصة لمكاتب المحاماة
                       </p>
                     </div>
@@ -2827,7 +3608,7 @@ export default function SuperAdminPage() {
                       resetPlanForm();
                       setIsAddPlanModalOpen(true);
                     }}
-                    className="gap-2 text-xs font-bold bg-[#C99732] hover:bg-[#B28325] text-white rounded-xl shadow-md shadow-[#C99732]/25 border-0 cursor-pointer"
+                    className="gap-2 text-xs font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs border-0 cursor-pointer h-10 px-4"
                   >
                     <Plus className="w-4 h-4" />
                     + إضافة باقة جديدة
@@ -2836,54 +3617,54 @@ export default function SuperAdminPage() {
 
                 {/* Extracted Plans & Subscriptions Body */}
                 <div className="space-y-6">
-                    {/* 4 Stat Cards matching Screenshot 4 */}
+                    {/* 4 Stat Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">إجمالي الاشتراكات</p>
-                          <p className="text-2xl sm:text-3xl font-bold text-[#10233F]">{admins.length}</p>
+                          <p className="text-xs text-[#757682] font-medium mb-1">إجمالي الاشتراكات</p>
+                          <p className="text-2xl sm:text-3xl font-bold text-[#0b1c30]">{admins.length}</p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                          <Users className="w-6 h-6 text-emerald-600" />
+                        <div className="w-10 h-10 rounded-lg bg-[#dce1ff] text-[#00236f] flex items-center justify-center shrink-0">
+                          <Users className="w-5 h-5" />
                         </div>
                       </div>
 
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">الاشتراكات النشطة</p>
-                          <p className="text-2xl sm:text-3xl font-bold text-blue-600">
+                          <p className="text-xs text-[#757682] font-medium mb-1">الاشتراكات النشطة</p>
+                          <p className="text-2xl sm:text-3xl font-bold text-emerald-600">
                             {admins.filter((a) => a.status !== 'suspended' && !getSubscriptionInfo(a).isExpired).length}
                           </p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="w-6 h-6 text-blue-600" />
+                        <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="w-5 h-5" />
                         </div>
                       </div>
 
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">الاشتراكات المنتهية قريباً</p>
+                          <p className="text-xs text-[#757682] font-medium mb-1">الاشتراكات المنتهية قريباً</p>
                           <p className="text-2xl sm:text-3xl font-bold text-amber-600">
                             {admins.filter((a) => getSubscriptionInfo(a).isExpiringSoon).length}
                           </p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
-                          <Clock className="w-6 h-6 text-amber-600" />
+                        <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                          <Clock className="w-5 h-5" />
                         </div>
                       </div>
 
-                      <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                      <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                         <div>
-                          <p className="text-xs text-[#64748B] font-bold mb-1">إيرادات الاشتراكات</p>
+                          <p className="text-xs text-[#757682] font-medium mb-1">إيرادات الاشتراكات</p>
                           <div className="flex items-baseline gap-2">
-                            <p className="text-2xl sm:text-3xl font-bold text-purple-600">
+                            <p className="text-2xl sm:text-3xl font-bold text-[#00236f]">
                               {admins.reduce((acc, a) => acc + (a.plan?.price ? Number(a.plan.price) : 59), 0)} $
                             </p>
-                            <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">↑ %32+</span>
+                            <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">↑ %32+</span>
                           </div>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center shrink-0">
-                          <CreditCard className="w-6 h-6 text-purple-600" />
+                        <div className="w-10 h-10 rounded-lg bg-[#dce9ff] text-[#00236f] flex items-center justify-center shrink-0">
+                          <CreditCard className="w-5 h-5" />
                         </div>
                       </div>
                     </div>
@@ -2891,15 +3672,15 @@ export default function SuperAdminPage() {
                     {/* Middle Section: Flexible Plans Showcase Cards */}
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
                       {/* Left Banner: Marketing illustration card */}
-                      <div className="bg-gradient-to-br from-[#0B2A4A] to-[#071D34] text-white p-6 rounded-2xl border border-white/10 flex flex-col justify-between shadow-xs">
+                      <div className="bg-white text-[#0b1c30] p-6 rounded-xl border border-[#e5eeff] flex flex-col justify-between shadow-xs">
                         <div>
-                          <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center mb-4">
-                            <Sparkles className="w-6 h-6 text-[#E8C477]" />
+                          <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce1ff] flex items-center justify-center mb-4 text-[#00236f]">
+                            <Sparkles className="w-6 h-6 text-[#00236f]" />
                           </div>
-                          <h4 className="text-base font-semibold text-white mb-2 leading-tight">
+                          <h4 className="text-base font-bold text-[#00236f] mb-2 leading-tight">
                             إدارة مرنة للاشتراكات
                           </h4>
-                          <p className="text-xs text-[#D6E0EC]/80 leading-relaxed">
+                          <p className="text-xs text-[#757682] leading-relaxed">
                             أنشئ باقاتك وحدد المزايا والفترة السعرية وحصص الذكاء الاصطناعي بكل سهولة.
                           </p>
                         </div>
@@ -2909,7 +3690,7 @@ export default function SuperAdminPage() {
                             resetPlanForm();
                             setIsAddPlanModalOpen(true);
                           }}
-                          className="w-full mt-6 bg-[#C99732] hover:bg-[#B28325] text-white font-bold text-xs rounded-xl shadow-xs border-0 cursor-pointer"
+                          className="w-full mt-6 bg-[#00236f] hover:bg-[#15388c] text-white font-bold text-xs rounded-xl shadow-xs border-0 cursor-pointer h-10"
                         >
                           <Plus className="w-4 h-4" />
                           إضافة باقة جديدة
@@ -2922,36 +3703,36 @@ export default function SuperAdminPage() {
                         return (
                           <div
                             key={p.id}
-                            className={`bg-white rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 shadow-xs relative ${
+                            className={`bg-white rounded-xl p-5 flex flex-col justify-between transition-all duration-200 shadow-xs relative ${
                               isPopular
-                                ? 'border-2 border-[#C99732] ring-4 ring-[#C99732]/10'
-                                : 'border border-[#D6E0EC]'
+                                ? 'border-2 border-[#00236f] ring-4 ring-[#00236f]/10'
+                                : 'border border-[#e5eeff]'
                             }`}
                           >
                             {isPopular && (
-                              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#C99732] text-white text-[10px] font-bold shadow-xs">
+                              <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#00236f] text-white text-[10px] font-bold shadow-xs">
                                 الأكثر شيوعاً
                               </div>
                             )}
 
                             <div>
                               <div className="flex items-center justify-between gap-2 mb-2">
-                                <h4 className="text-base font-semibold text-[#10233F]">{p.name}</h4>
-                                <Badge variant="outline" className="font-mono text-[10px] bg-slate-50 border-[#D6E0EC]">
+                                <h4 className="text-base font-bold text-[#00236f]">{p.name}</h4>
+                                <Badge variant="outline" className="font-mono text-[10px] bg-slate-50 border-slate-200 text-[#757682]">
                                   {p.slug}
                                 </Badge>
                               </div>
 
-                              <p className="text-[11px] text-[#64748B] mb-3">
+                              <p className="text-[11px] text-[#757682] mb-3">
                                 {p.slug === 'pro' ? 'للمكاتب المتوسطة والمتقدمة' : p.slug === 'enterprise' ? 'للشركات والمكاتب الكبيرة' : 'مناسبة للمكاتب الصغيرة'}
                               </p>
 
-                              <div className="mb-4 pb-3 border-b border-[#D6E0EC]">
-                                <span className="text-2xl font-bold text-[#10233F]">{p.price || (p.slug === 'pro' ? '59' : '29')} $</span>
-                                <span className="text-xs text-[#64748B] mr-1">/ شهرياً</span>
+                              <div className="mb-4 pb-3 border-b border-[#e5eeff]">
+                                <span className="text-2xl font-bold text-[#0b1c30]">{p.price || (p.slug === 'pro' ? '59' : '29')} $</span>
+                                <span className="text-xs text-[#757682] mr-1">/ شهرياً</span>
                               </div>
 
-                              <ul className="space-y-2 text-xs text-[#10233F]">
+                              <ul className="space-y-2 text-xs text-[#0b1c30]">
                                 <li className="flex items-center gap-2">
                                   <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                                   <span>{p.ai_quota_limit} تحليل ذكاء اصطناعي</span>
@@ -2984,7 +3765,7 @@ export default function SuperAdminPage() {
                             <Button
                               variant="outline"
                               onClick={() => openEditPlanModal(p)}
-                              className="w-full mt-5 border-[#D6E0EC] hover:border-[#C99732] hover:text-[#C99732] font-bold text-xs rounded-xl"
+                              className="w-full mt-5 border-slate-200 bg-slate-50 hover:bg-[#eff4ff] hover:text-[#00236f] hover:border-[#00236f] font-bold text-xs rounded-xl h-9"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                               تعديل الباقة
@@ -2995,10 +3776,10 @@ export default function SuperAdminPage() {
                     </div>
 
                     {/* Plans Table */}
-                    <div className="bg-white border border-[#D6E0EC] rounded-2xl overflow-hidden shadow-xs">
+                    <div className="bg-white border border-[#e5eeff] rounded-xl overflow-hidden shadow-xs">
                       <div className="overflow-x-auto">
                         <table className="w-full text-right text-xs">
-                          <thead className="bg-muted/50 border-b border-border font-bold text-muted-foreground">
+                          <thead className="bg-[#eff4ff] border-b border-[#e5eeff] font-bold text-[#00236f]">
                             <tr>
                               <th className="p-3.5">اسم الباقة</th>
                               <th className="p-3.5">المعرف (Slug)</th>
@@ -3009,7 +3790,7 @@ export default function SuperAdminPage() {
                               <th className="p-3.5 text-center">الإجراءات</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border font-medium">
+                          <tbody className="divide-y divide-[#e5eeff] font-medium text-[#0b1c30]">
                             {isLoadingPlans ? (
                               <tr>
                                 <td colSpan={7} className="text-center p-8 text-muted-foreground">
@@ -3130,16 +3911,16 @@ export default function SuperAdminPage() {
             {currentSection === 'payments' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-600">
-                      <CreditCard className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs">
+                      <CreditCard className="w-5 h-5" />
                     </div>
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-[#10233F]">
-                        المدفوعات والفواتير
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#00236f]">
+                        المدفوعات والفواتير المالية
                       </h1>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-[#757682] mt-0.5">
                         سجل العمليات المالية والاشتراكات لجميع مكاتب المحاماة مع إمكانية توثيق الدفعات يدوياً
                       </p>
                     </div>
@@ -3151,7 +3932,7 @@ export default function SuperAdminPage() {
                       size="sm"
                       onClick={() => fetchPayments()}
                       disabled={isLoadingPayments}
-                      className="gap-2 text-xs border-[#D6E0EC] cursor-pointer"
+                      className="gap-2 text-xs border-slate-200 bg-slate-100 hover:bg-slate-200 text-[#0b1c30] rounded-xl font-semibold cursor-pointer h-10"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isLoadingPayments ? 'animate-spin' : ''}`} />
                       تحديث
@@ -3171,7 +3952,7 @@ export default function SuperAdminPage() {
                         });
                         setIsAddPaymentModalOpen(true);
                       }}
-                      className="gap-2 text-xs font-bold bg-[#C99732] hover:bg-[#B28325] text-white rounded-xl shadow-md shadow-[#C99732]/25 border-0 cursor-pointer"
+                      className="gap-2 text-xs font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs border-0 cursor-pointer h-10 px-4"
                     >
                       <Plus className="w-4 h-4" />
                       + تسجيل دفعة جديدة
@@ -3181,62 +3962,62 @@ export default function SuperAdminPage() {
 
                 {/* 3 KPI Summary Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                     <div>
-                      <p className="text-xs text-[#64748B] font-bold mb-1">إجمالي المدفوعات المحصلة</p>
+                      <p className="text-xs text-[#757682] font-medium mb-1">إجمالي المدفوعات المحصلة</p>
                       <p className="text-2xl sm:text-3xl font-bold text-emerald-600">
                         {paymentsList.filter((p) => p.status === 'paid').reduce((s, p) => s + Number(p.amount), 0).toLocaleString()} ر.س
                       </p>
-                      <p className="text-[11px] text-[#64748B] mt-1">
+                      <p className="text-[11px] text-[#757682] mt-1">
                         {paymentsList.filter((p) => p.status === 'paid').length} عملية سداد مؤكدة
                       </p>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
-                      <DollarSign className="w-6 h-6 text-emerald-600" />
+                    <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                      <DollarSign className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                     <div>
-                      <p className="text-xs text-[#64748B] font-bold mb-1">دفعات قيد الانتظار</p>
+                      <p className="text-xs text-[#757682] font-medium mb-1">دفعات قيد الانتظار</p>
                       <p className="text-2xl sm:text-3xl font-bold text-amber-600">
                         {paymentsList.filter((p) => p.status === 'pending').reduce((s, p) => s + Number(p.amount), 0).toLocaleString()} ر.س
                       </p>
-                      <p className="text-[11px] text-[#64748B] mt-1">
+                      <p className="text-[11px] text-[#757682] mt-1">
                         {paymentsList.filter((p) => p.status === 'pending').length} دفعة معلقة
                       </p>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
-                      <Clock className="w-6 h-6 text-amber-600" />
+                    <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                      <Clock className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl flex items-center justify-between shadow-xs">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl flex items-center justify-between shadow-xs">
                     <div>
-                      <p className="text-xs text-[#64748B] font-bold mb-1">دفعات متأخرة</p>
+                      <p className="text-xs text-[#757682] font-medium mb-1">دفعات متأخرة</p>
                       <p className="text-2xl sm:text-3xl font-bold text-rose-600">
                         {paymentsList.filter((p) => p.status === 'overdue').reduce((s, p) => s + Number(p.amount), 0).toLocaleString()} ر.س
                       </p>
-                      <p className="text-[11px] text-[#64748B] mt-1">
+                      <p className="text-[11px] text-[#757682] mt-1">
                         {paymentsList.filter((p) => p.status === 'overdue').length} فاتورة متأخرة
                       </p>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center shrink-0">
-                      <AlertTriangle className="w-6 h-6 text-rose-600" />
+                    <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                      <AlertTriangle className="w-5 h-5" />
                     </div>
                   </div>
                 </div>
 
                 {/* Filter & Search Bar */}
-                <div className="bg-white border border-[#D6E0EC] p-4 rounded-2xl shadow-xs space-y-3">
+                <div className="bg-white border border-[#e5eeff] p-4 rounded-xl shadow-xs space-y-3">
                   <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                     <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-[#64748B] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="w-4 h-4 text-[#757682] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <Input
                         value={paymentSearchQuery}
                         onChange={(e) => setPaymentSearchQuery(e.target.value)}
                         placeholder="ابحث باسم المكتب، الملاحظات، أو المبلغ..."
-                        className="pr-10 h-10 text-xs border-[#D6E0EC] rounded-xl"
+                        className="pr-10 h-10 text-xs border-slate-200 rounded-lg bg-white focus:border-[#00236f]"
                       />
                     </div>
 
@@ -3248,7 +4029,7 @@ export default function SuperAdminPage() {
                           setPaymentOfficeFilter(e.target.value);
                           fetchPayments(e.target.value, paymentStatusFilter);
                         }}
-                        className="w-full h-10 px-3 rounded-xl border border-[#D6E0EC] bg-white text-xs font-semibold text-[#10233F]"
+                        className="w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#0b1c30] focus:border-[#00236f]"
                       >
                         <option value="all">جميع المكاتب</option>
                         {admins.map((adm) => (
@@ -3268,10 +4049,10 @@ export default function SuperAdminPage() {
                             setPaymentStatusFilter(st);
                             fetchPayments(paymentOfficeFilter, st);
                           }}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                             paymentStatusFilter === st
-                              ? 'bg-[#0B2A4A] text-white shadow-xs'
-                              : 'bg-slate-100 text-[#64748B] hover:bg-slate-200'
+                              ? 'bg-[#00236f] text-white shadow-xs'
+                              : 'bg-slate-100 text-[#444651] hover:bg-slate-200'
                           }`}
                         >
                           {st === 'all' ? 'الكل' : st === 'paid' ? 'مدفوع' : st === 'pending' ? 'قيد الانتظار' : 'متأخر'}
@@ -3282,10 +4063,10 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Payments Table */}
-                <div className="bg-white border border-[#D6E0EC] rounded-2xl overflow-hidden shadow-xs">
+                <div className="bg-white border border-[#e5eeff] rounded-xl overflow-hidden shadow-xs">
                   <div className="overflow-x-auto">
                     <table className="w-full text-right text-xs">
-                      <thead className="bg-slate-50 border-b border-[#D6E0EC] font-bold text-[#64748B]">
+                      <thead className="bg-[#eff4ff] border-b border-[#e5eeff] font-bold text-[#00236f]">
                         <tr>
                           <th className="p-3.5">#</th>
                           <th className="p-3.5">المكتب المشترك</th>
@@ -3297,7 +4078,7 @@ export default function SuperAdminPage() {
                           <th className="p-3.5 text-center">الإجراءات</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D6E0EC] text-[#10233F] font-medium">
+                      <tbody className="divide-y divide-[#e5eeff] text-[#0b1c30] font-medium">
                         {isLoadingPayments ? (
                           <tr>
                             <td colSpan={8} className="text-center p-8 text-[#64748B]">
@@ -3375,20 +4156,2120 @@ export default function SuperAdminPage() {
               </div>
             )}
 
+            {/* SECTION: MESSAGES & BROADCASTS FOR LAW FIRMS */}
+            {currentSection === 'messages' && (
+              <div className="space-y-6 animate-in fade-in duration-200">
+                {/* Header */}
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs shrink-0">
+                      <MessageSquareText className="w-5 h-5 text-[#00236f]" />
+                    </div>
+                    <div>
+                      <h1 className="text-xl font-bold text-[#0b1c30]">
+                        نظام التحكم بالرسائل والإشعارات للمكاتب (Offices Messaging & Broadcast)
+                      </h1>
+                      <p className="text-xs text-[#757682] mt-0.5">
+                        إرسال الإشعارات المركزية ورسائل واتساب المباشرة للمكاتب، إدارة قوالب الترحيب والتجديد والاشتراكات، ومتابعة سجل التوصيل
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        fetchMessageTemplates();
+                        fetchMessagesHistory();
+                        fetchAdmins();
+                      }}
+                      className="text-xs h-10 px-3.5 font-bold border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl cursor-pointer gap-2"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isLoadingTemplates ? 'animate-spin' : ''}`} />
+                      تحديث البيانات
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => setActiveMessagesTab('dispatch')}
+                      className="text-xs h-10 px-4 font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs cursor-pointer gap-2"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      إرسال رسالة جديدة
+                    </Button>
+                  </div>
+                </div>
+
+                {/* KPI Metrics */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-xl p-5 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#757682]">إجمالي الرسائل الصادرة</span>
+                      <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                        <Send className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="mt-3 text-2xl font-black text-[#0b1c30]">
+                      {messagesHistory.length} <span className="text-xs font-medium text-[#757682]">رسالة</span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> تم التوصيل بنجاح
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-xl p-5 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#757682]">قوالب رسائل المكاتب المجهزة</span>
+                      <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                        <MessageSquare className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="mt-3 text-2xl font-black text-[#0b1c30]">
+                      {superAdminTemplates.length}{' '}
+                      <span className="text-xs font-medium text-[#757682]">قوالب معتمدة</span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-[#757682]">
+                      ترحيب، تجديد، قرب انتهاء، سداد، وذكاء اصطناعي
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-xl p-5 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#757682]">المكاتب المشتركة المستهدفة</span>
+                      <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                        <Building2 className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="mt-3 text-2xl font-black text-[#0b1c30]">
+                      {admins.length} <span className="text-xs font-medium text-[#757682]">مكتب محاماة</span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-slate-500">
+                      جاهز للاستقبال عبر التطبيق والواتساب
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-xl p-5 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#757682]">قنوات الإرسال المعتمدة</span>
+                      <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                        <Radio className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="mt-3 text-sm font-bold text-[#0b1c30] flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-md bg-[#eff4ff] text-[#00236f] text-xs">إشعار بالنظام</span>
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs">واتساب ويب</span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-slate-500">
+                      دعم المتغيرات الحية والروابط الفورية
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sub-Tabs Navigation */}
+                <div className="flex items-center gap-2 border-b border-[#e5eeff] pb-3 flex-wrap">
+                  <button
+                    onClick={() => setActiveMessagesTab('dispatch')}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                      activeMessagesTab === 'dispatch'
+                        ? 'bg-[#00236f] text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    إرسال رسالة فورية (Direct Dispatch)
+                  </button>
+
+                  <button
+                    onClick={() => setActiveMessagesTab('templates')}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                      activeMessagesTab === 'templates'
+                        ? 'bg-[#00236f] text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    قوالب رسائل المكاتب ({superAdminTemplates.length})
+                  </button>
+
+                  <button
+                    onClick={() => setActiveMessagesTab('green_api')}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border ${
+                      activeMessagesTab === 'green_api'
+                        ? 'bg-emerald-700 text-white border-emerald-800 shadow-xs'
+                        : greenApiSettings.connected
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 font-bold'
+                        : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 font-bold'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    <span>بوابة Green API (WhatsApp Gateway)</span>
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        greenApiSettings.connected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-500'
+                      }`}
+                    />
+                  </button>
+
+                  <button
+                    onClick={() => setActiveMessagesTab('history')}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+                      activeMessagesTab === 'history'
+                        ? 'bg-[#00236f] text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <History className="w-3.5 h-3.5" />
+                    سجل الرسائل المرسلة ({messagesHistory.length})
+                  </button>
+                </div>
+
+                {/* TAB 1: DISPATCH / COMPOSE MESSAGE */}
+                {activeMessagesTab === 'dispatch' && (
+                  <div className="space-y-4">
+                    {/* Green API Integration Live Status Banner */}
+                    <div
+                      className={`p-3.5 rounded-xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs ${
+                        greenApiSettings.connected
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-amber-50 border-amber-200 text-amber-900'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                            greenApiSettings.connected ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white'
+                          }`}
+                        >
+                          <Smartphone className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="font-bold flex items-center gap-2">
+                            {greenApiSettings.connected ? (
+                              <>
+                                <span>بوابة Green API متصلة ومقترنة مع هاتف المنصة</span>
+                                <span
+                                  className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-200 text-emerald-800 font-mono"
+                                  dir="ltr"
+                                >
+                                  {greenApiSettings.whatsappNumber || 'متصل'}
+                                </span>
+                              </>
+                            ) : (
+                              <span>بوابة Green API غير مقترنة حالياً — يلزم ربط الحساب لإرسال الواتساب الآلي</span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-600 mt-0.5">
+                            {greenApiSettings.connected
+                              ? 'سيتم إرسال رسائل الواتساب تلقائياً لكافة مكاتب المحاماة في الخلفية فور الضغط على زر الإرسال.'
+                              : 'يمكنك مسح رمز QR Code أو ضبط بيانات الـ Instance ID والـ Token من تبويب بوابة Green API.'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setActiveMessagesTab('green_api')}
+                          className="text-xs h-8 px-3 font-bold border-slate-300 hover:bg-white cursor-pointer"
+                        >
+                          إعدادات بوابة Green API ⚙️
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* Left: Message Composer Form (7 cols) */}
+                    <div className="lg:col-span-7 bg-white rounded-xl border border-[#e5eeff] p-5 sm:p-6 shadow-xs space-y-5">
+                      <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
+                        <div className="flex items-center gap-2">
+                          <Send className="w-4 h-4 text-[#00236f]" />
+                          <h2 className="text-sm font-bold text-[#0b1c30]">محرر الإرسال المركزي للمكاتب</h2>
+                        </div>
+                        <span className="text-[11px] text-slate-500">تجهيز الإشعار وإرساله فورياً</span>
+                      </div>
+
+                      <form onSubmit={handleSendMessage} className="space-y-4">
+                        {/* 1. Target Audience */}
+                        <div className="space-y-2">
+                          <label className="text-xs font-bold text-[#0b1c30]">1. تحديد الفئة أو المكتب المستهدف *</label>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                            {[
+                              { id: 'all', label: `كافة المكاتب (${admins.length})` },
+                              { id: 'active', label: `المكاتب النشطة (${admins.filter((a) => a.status !== 'suspended').length})` },
+                              { id: 'expiring', label: 'قرب انتهاء الاشتراك (<14 يوم)' },
+                              { id: 'expired', label: 'منتهية الصلاحية / معلقة' },
+                              { id: 'specific', label: 'مكتب محدد بعينه' },
+                            ].map((target) => (
+                              <button
+                                key={target.id}
+                                type="button"
+                                onClick={() => setDispatchTarget(target.id as any)}
+                                className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all text-right cursor-pointer ${
+                                  dispatchTarget === target.id
+                                    ? 'bg-[#eff4ff] border-[#00236f] text-[#00236f] font-bold shadow-xs'
+                                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                }`}
+                              >
+                                {target.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          {dispatchTarget === 'specific' && (
+                            <div className="pt-2 animate-in fade-in duration-150">
+                              <label className="text-[11px] font-bold text-[#0b1c30]">اختر مكتب المحاماة المستهدف *</label>
+                              <select
+                                required
+                                value={dispatchOfficeId}
+                                onChange={(e) => {
+                                  setDispatchOfficeId(e.target.value);
+                                  setPreviewOfficeId(e.target.value);
+                                }}
+                                className="w-full mt-1 h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0b1c30] focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
+                              >
+                                <option value="">-- اختر مكتب المحاماة --</option>
+                                {admins.map((adm) => (
+                                  <option key={adm.id} value={adm.id}>
+                                    {adm.office_name || adm.username} ({adm.username}) - {adm.phone || 'بدون هاتف'}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* 2. Quick Template Selector */}
+                        <div className="space-y-1.5 pt-2 border-t border-[#e5eeff]">
+                          <label className="text-xs font-bold text-[#0b1c30]">2. اختيار القالب أو نوع الرسالة</label>
+                          <select
+                            value={selectedTemplateId}
+                            onChange={(e) => {
+                              const tId = e.target.value;
+                              setSelectedTemplateId(tId);
+                              const t = superAdminTemplates.find((item) => item.id === tId);
+                              if (t) {
+                                setMessageTitle(t.title);
+                                setMessageBody(t.body);
+                                setDispatchChannels(t.channels);
+                              }
+                            }}
+                            className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0b1c30] focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
+                          >
+                            <option value="">-- رسالة مخصصة حرة (بدون قالب) --</option>
+                            {superAdminTemplates.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                {t.name} ({t.categoryArabic})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* 3. Title */}
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-bold text-[#0b1c30]">3. عنوان الإشعار / الرسالة *</label>
+                          <Input
+                            required
+                            value={messageTitle}
+                            onChange={(e) => setMessageTitle(e.target.value)}
+                            placeholder="مثال: تنبيه هام: اقتراب موعد انتهاء الاشتراك السنوي"
+                            className="text-xs h-10 border-slate-200 focus:border-[#00236f]"
+                          />
+                        </div>
+
+                        {/* 4. Body */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <label className="text-xs font-bold text-[#0b1c30]">4. نص الرسالة ومحتواها *</label>
+                            <span className="text-[10px] text-slate-400 font-mono">
+                              {messageBody.length} حرف | {messageBody.trim() ? messageBody.trim().split(/\s+/).length : 0} كلمة
+                            </span>
+                          </div>
+                          <Textarea
+                            required
+                            value={messageBody}
+                            onChange={(e) => setMessageBody(e.target.value)}
+                            placeholder="اكتب نص الرسالة هنا..."
+                            className="text-xs min-h-[110px] border-slate-200 focus:border-[#00236f] leading-relaxed"
+                          />
+                        </div>
+
+                        {/* Clickable Placeholders Bank */}
+                        <div className="p-3 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] space-y-2">
+                          <span className="text-[11px] font-bold text-[#0b1c30] block">
+                            بنك المتغيرات الذكية (اضغط للإدراج في النص):
+                          </span>
+                          <div className="flex flex-wrap gap-1.5 text-xs">
+                            {[
+                              { tag: '{{officeName}}', label: 'اسم المكتب' },
+                              { tag: '{{adminName}}', label: 'اسم المشرف' },
+                              { tag: '{{planName}}', label: 'اسم الباقة' },
+                              { tag: '{{expiryDate}}', label: 'تاريخ الانتهاء' },
+                              { tag: '{{daysRemaining}}', label: 'الأيام المتبقية' },
+                              { tag: '{{amount}}', label: 'المبلغ' },
+                              { tag: '{{supportPhone}}', label: 'هاتف الدعم' },
+                            ].map((ph) => (
+                              <button
+                                key={ph.tag}
+                                type="button"
+                                onClick={() => setMessageBody((prev) => prev + ` ${ph.tag} `)}
+                                className="px-2 py-1 rounded-lg bg-white border border-[#dce1ff] text-[#00236f] hover:bg-[#eff4ff] text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                                title={`إدراج ${ph.label}`}
+                              >
+                                + {ph.tag}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Optional custom fields depending on template */}
+                        {selectedTemplateId === 'payment_confirmed' && (
+                          <div className="grid grid-cols-2 gap-3 p-3 rounded-xl border border-[#e5eeff] bg-[#f8f9ff]">
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-bold text-[#0b1c30]">قيمة الدفعة (amount)</label>
+                              <Input
+                                value={customAmount}
+                                onChange={(e) => setCustomAmount(e.target.value)}
+                                className="text-xs h-8 font-mono bg-white border-slate-200"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-bold text-[#0b1c30]">العملة</label>
+                              <Input value="ر.س" disabled className="text-xs h-8 font-mono bg-slate-100 border-slate-200" />
+                            </div>
+                          </div>
+                        )}
+
+                        {selectedTemplateId === 'system_announcement' && (
+                          <div className="p-3 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] space-y-1">
+                            <label className="text-[11px] font-bold text-[#0b1c30]">محتوى الإعلان العام (announcementContent)</label>
+                            <Input
+                              value={customAnnouncement}
+                              onChange={(e) => setCustomAnnouncement(e.target.value)}
+                              placeholder="مثال: إجراء أعمال صيانة وترقية خوادم المنصة يوم السبت القادم"
+                              className="text-xs h-9 bg-white border-slate-200"
+                            />
+                          </div>
+                        )}
+
+                        {/* 5. Delivery Channels */}
+                        <div className="space-y-2 pt-2 border-t border-[#e5eeff]">
+                          <label className="text-xs font-bold text-[#0b1c30]">5. قنوات التوصيل المعتمدة:</label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label className="flex items-center gap-3 p-3 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
+                              <input
+                                type="checkbox"
+                                checked={dispatchChannels.in_app}
+                                onChange={(e) =>
+                                  setDispatchChannels({ ...dispatchChannels, in_app: e.target.checked })
+                                }
+                                className="w-4 h-4 rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] cursor-pointer"
+                              />
+                              <div>
+                                <span className="text-xs font-bold text-[#0b1c30] block">إشعار داخل المنصة (In-App)</span>
+                                <span className="text-[10px] text-slate-500">يظهر فوراً في جرس إشعارات لوحة تحكم المكتب</span>
+                              </div>
+                            </label>
+
+                            <label className="flex items-center gap-3 p-3 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
+                              <input
+                                type="checkbox"
+                                checked={dispatchChannels.whatsapp}
+                                onChange={(e) =>
+                                  setDispatchChannels({ ...dispatchChannels, whatsapp: e.target.checked })
+                                }
+                                className="w-4 h-4 rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] cursor-pointer"
+                              />
+                              <div>
+                                <span className="text-xs font-bold text-[#0b1c30] block">رسالة عبر واتساب (WhatsApp Web)</span>
+                                <span className="text-[10px] text-slate-500">توليد رابط مراسلة فوري برقم جوال المكتب</span>
+                              </div>
+                            </label>
+                          </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="pt-3 border-t border-[#e5eeff] flex flex-wrap items-center justify-between gap-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleWhatsAppDirectSend}
+                            className="text-xs h-10 px-4 font-bold border-emerald-300 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-xl cursor-pointer gap-2"
+                            title="فتح محادثة واتساب للمكتب المحدد بالنص بعد استبدال المتغيرات"
+                          >
+                            <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                            فتح محادثة واتساب الآن 💬
+                          </Button>
+
+                          <Button
+                            type="submit"
+                            disabled={isSendingMessage}
+                            className="text-xs h-10 px-6 font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs cursor-pointer gap-2"
+                          >
+                            <Send className="w-4 h-4" />
+                            {isSendingMessage ? 'جارٍ البث والإرسال...' : 'إرسال الإشعار للمكاتب المستهدفة الآن 🚀'}
+                          </Button>
+                        </div>
+                      </form>
+                    </div>
+
+                    {/* Right: Live Interactive Simulation & Preview (5 cols) */}
+                    <div className="lg:col-span-5 space-y-4">
+                      {/* In-App Notification Preview */}
+                      <div className="bg-white rounded-xl border border-[#e5eeff] p-5 shadow-xs space-y-3">
+                        <div className="flex items-center justify-between pb-2 border-b border-[#e5eeff]">
+                          <div className="flex items-center gap-2">
+                            <BellRing className="w-4 h-4 text-[#00236f]" />
+                            <span className="text-xs font-bold text-[#0b1c30]">معاينة حية: إشعار داخل المنصة</span>
+                          </div>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">
+                            محاكاة حقيقية
+                          </span>
+                        </div>
+
+                        <div className="p-3.5 rounded-xl border border-[#dce1ff] bg-[#f8f9ff] space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-7 h-7 rounded-lg bg-[#00236f] text-white flex items-center justify-center shrink-0">
+                                <Crown className="w-3.5 h-3.5" />
+                              </div>
+                              <div>
+                                <span className="text-[11px] font-bold text-[#0b1c30] block">
+                                  إشعار من الإدارة المركزية
+                                </span>
+                                <span className="text-[9px] text-slate-500">رَسَند القضائي • المشرف العام</span>
+                              </div>
+                            </div>
+                            <span className="text-[10px] text-slate-400 font-mono">الآن</span>
+                          </div>
+
+                          <div className="text-xs font-bold text-[#00236f] pt-1">
+                            {messageTitle
+                              ? resolvePlaceholders(
+                                  messageTitle,
+                                  admins.find((a) => a.id === (dispatchOfficeId || previewOfficeId)) || admins[0]
+                                )
+                              : 'عنوان الإشعار يظهر هنا'}
+                          </div>
+
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            {messageBody
+                              ? resolvePlaceholders(
+                                  messageBody,
+                                  admins.find((a) => a.id === (dispatchOfficeId || previewOfficeId)) || admins[0]
+                                )
+                              : 'نص محتوى الإشعار ورسالة المشرف ستظهر هنا مستبدلة بالبيانات الحقيقية للمكتب...'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* WhatsApp Message Preview */}
+                      <div className="bg-[#0b141a] rounded-2xl border border-slate-800 p-4 shadow-xl text-white space-y-3 font-sans">
+                        {/* WhatsApp Header */}
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-[#00a884] text-white flex items-center justify-center font-bold text-xs">
+                              ر
+                            </div>
+                            <div>
+                              <div className="text-xs font-bold flex items-center gap-1.5">
+                                منصة رَسَند القضائية
+                                <CheckCircle2 className="w-3 h-3 text-[#00a884]" />
+                              </div>
+                              <span className="text-[10px] text-slate-400">حساب تجاري موثق • واتساب</span>
+                            </div>
+                          </div>
+                          <Phone className="w-4 h-4 text-slate-400" />
+                        </div>
+
+                        {/* WhatsApp Message Bubble */}
+                        <div className="bg-[#005c4b] text-white p-3.5 rounded-2xl rounded-tr-none text-xs leading-relaxed space-y-1.5 shadow-md">
+                          <p className="whitespace-pre-wrap">
+                            {messageBody
+                              ? resolvePlaceholders(
+                                  messageBody,
+                                  admins.find((a) => a.id === (dispatchOfficeId || previewOfficeId)) || admins[0]
+                                )
+                              : 'محتوى الرسالة بتنسيق واتساب المباشر...'}
+                          </p>
+                          <div className="flex items-center justify-end gap-1 text-[10px] text-slate-300/80 pt-1">
+                            <span>12:00 م</span>
+                            <CheckCheck className="w-3.5 h-3.5 text-sky-400" />
+                          </div>
+                        </div>
+
+                        <div className="text-center pt-1 text-[10px] text-slate-400">
+                          الرسائل مشفرة تماماً بين الطرفين عبر واتساب
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                )}
+
+                {/* TAB 2: OFFICE MESSAGE TEMPLATES */}
+                {activeMessagesTab === 'templates' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-[#e5eeff]">
+                      <div>
+                        <h3 className="text-sm font-bold text-[#0b1c30]">
+                          دليل قوالب رسائل المكاتب المعتمدة ({superAdminTemplates.length} قوالب)
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          تعديل النصوص الافتراضية، ضبط قنوات الإرسال المسموحة، وإعادة التعيين في أي وقت
+                        </p>
+                      </div>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={fetchMessageTemplates}
+                        className="text-xs font-bold border-slate-200 text-[#00236f] hover:bg-[#eff4ff]"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5 ml-1.5" />
+                        إعادة تحميل القوالب
+                      </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {superAdminTemplates.map((template) => (
+                        <div
+                          key={template.id}
+                          className="bg-white rounded-xl border border-[#e5eeff] p-5 shadow-xs space-y-3.5 flex flex-col justify-between hover:border-[#00236f]/40 transition-colors"
+                        >
+                          <div className="space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#eff4ff] text-[#00236f] border border-[#dce1ff]">
+                                {template.categoryArabic}
+                              </span>
+                              <div className="flex items-center gap-1.5 text-[10px]">
+                                {template.channels.in_app && (
+                                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">
+                                    داخل النظام ✓
+                                  </span>
+                                )}
+                                {template.channels.whatsapp && (
+                                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">
+                                    واتساب ✓
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div>
+                              <h4 className="text-sm font-bold text-[#0b1c30]">{template.name}</h4>
+                              <p className="text-xs font-semibold text-[#00236f] mt-1">
+                                العنوان الافتراضي: {template.title}
+                              </p>
+                            </div>
+
+                            <div className="p-3 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] text-xs text-slate-600 leading-relaxed font-sans">
+                              {template.body}
+                            </div>
+
+                            <div className="flex flex-wrap gap-1">
+                              {template.placeholders.map((ph) => (
+                                <span
+                                  key={ph}
+                                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600"
+                                >
+                                  {`{{${ph}}}`}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-[#e5eeff] flex items-center justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setEditingTemplate({ ...template });
+                                setIsEditTemplateModalOpen(true);
+                              }}
+                              className="text-xs h-8 px-3 border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold rounded-lg cursor-pointer"
+                            >
+                              <Edit2 className="w-3 h-3 ml-1" />
+                              تعديل القالب
+                            </Button>
+
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => applyTemplateToDispatch(template)}
+                              className="text-xs h-8 px-3.5 font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-lg shadow-xs cursor-pointer gap-1.5"
+                            >
+                              <Send className="w-3 h-3" />
+                              استخدام للإرسال
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB: GREEN API WHATSAPP GATEWAY */}
+                {activeMessagesTab === 'green_api' && (
+                  <div className="space-y-6">
+                    {/* Isolation Notice Banner */}
+                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-950 p-4 rounded-xl text-xs flex items-start gap-3 shadow-xs">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <ShieldCheck className="w-4 h-4" />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-emerald-900">بوابة واتساب مستقلة ومعزولة كلياً للإدارة المركزية</span>
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-900">حساب مخصص للسوبر أدمن</span>
+                        </div>
+                        <p className="text-emerald-800 leading-relaxed">
+                          هذا المثيل وبيانات الاتصال (Instance ID & Token) مخصصة حصرياً للسوبر أدمن لإرسال تنبيهات المكاتب القانونية، رسائل الترحيب، وإشعارات الفوترة وتجديد الاشتراكات. لن يتداخل هذا الحساب أو يؤثر بأي شكل على بوابات Green API الخاصة بالمكاتب لمراسلة موكليهم.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Header & Status Card */}
+                    <div className="bg-white rounded-xl border border-[#e5eeff] p-5 sm:p-6 shadow-xs space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#e5eeff]">
+                        <div className="flex items-center gap-3.5">
+                          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0">
+                            <Smartphone className="w-6 h-6" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h2 className="text-base font-bold text-[#0b1c30]">
+                                بوابة Green API المركزية (خاصة بالسوبر أدمن ومستقلة عن المكاتب)
+                              </h2>
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                  greenApiSettings.connected
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                    : 'bg-amber-50 text-amber-800 border-amber-300'
+                                }`}
+                              >
+                                {greenApiSettings.connected ? '🟢 متصل ومقترن (Authorized)' : '🔴 غير مقترن (Not Authorized)'}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              ربط خوادم Green API مع هاتف إدارة المنصة لإرسال إشعارات وتنبيهات المكاتب والاشتراكات آلياً
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={isTestingGreenApi}
+                            onClick={handleTestGreenApi}
+                            className="text-xs h-9 px-3.5 font-bold border-[#00236f]/30 text-[#00236f] hover:bg-[#eff4ff] cursor-pointer gap-1.5"
+                          >
+                            <RefreshCw className={`w-3.5 h-3.5 ${isTestingGreenApi ? 'animate-spin' : ''}`} />
+                            فحص الاتصال الآن ⚡
+                          </Button>
+
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={handleFetchQr}
+                            className="text-xs h-9 px-4 font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-xs cursor-pointer gap-1.5"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                            مسح رمز QR Code 📷
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Live Diagnostic Message Banner if test run */}
+                      {greenApiTestResult && (
+                        <div
+                          className={`p-4 rounded-xl border text-xs space-y-2 transition-all ${
+                            greenApiTestResult.connected
+                              ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
+                              : 'bg-amber-50/80 border-amber-200 text-amber-900'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 font-bold text-sm">
+                              {greenApiTestResult.connected ? (
+                                <>
+                                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                                  <span>اتصال بوابة Green API يعمل بصورة ممتازة ومقترن بالواتساب ✓</span>
+                                </>
+                              ) : (
+                                <>
+                                  <AlertTriangle className="w-5 h-5 text-amber-600" />
+                                  <span>تنبيه: النسخة غير مقترنة بعد مع حساب الواتساب ✕</span>
+                                </>
+                              )}
+                            </div>
+                            {greenApiTestResult.stateInstance && (
+                              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white/70 border border-current">
+                                state: {greenApiTestResult.stateInstance}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs leading-relaxed">{greenApiTestResult.message}</p>
+                          {greenApiTestResult.phone && (
+                            <div className="text-[11px] font-mono text-slate-700 pt-1 border-t border-slate-200/60">
+                              رقم الهاتف المتصل: {greenApiTestResult.phone}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Main Settings & Test Grid */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                      {/* Left Column: Credentials Configuration Form or Connected State (7 cols) */}
+                      {greenApiSettings.connected && !isEditingGreenApi ? (
+                        <div className="lg:col-span-7 bg-white rounded-xl border border-emerald-200/90 p-6 sm:p-7 shadow-xs space-y-6 relative overflow-hidden">
+                          {/* Top decorative gradient bar */}
+                          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500" />
+
+                          {/* Header with verified status */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                            <div className="flex items-center gap-3.5">
+                              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/25">
+                                <Smartphone className="w-7 h-7" />
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <h3 className="text-base font-extrabold text-[#0b1c30]">
+                                    بوابة الواتساب متصلة ومقترنة بنجاح
+                                  </h3>
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                    <span>نشط ومقترن ✓</span>
+                                  </span>
+                                </div>
+                                <p className="text-xs text-slate-500 mt-1">
+                                  الحساب موثق وجاهز لإرسال كافة رسائل الترحيب وإشعارات المكاتب القانونية وتجديد الاشتراكات فورياً.
+                                </p>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingGreenApi(true)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-[#00236f] bg-slate-100 hover:bg-[#eff4ff] border border-slate-200 transition-all cursor-pointer self-start sm:self-auto shrink-0"
+                            >
+                              <Edit2 className="w-3.5 h-3.5 text-slate-500" />
+                              <span>تعديل بيانات الربط</span>
+                            </button>
+                          </div>
+
+                          {/* Connection Details Grid */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                            {/* Phone Number */}
+                            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
+                              <div className="space-y-0.5 min-w-0 pr-2">
+                                <span className="text-[11px] font-medium text-slate-500 block">رقم الواتساب المقترن (المرسل)</span>
+                                <span className="font-mono font-bold text-slate-900 text-sm dir-ltr inline-block">
+                                  {greenApiSettings.whatsappNumber ? `+${greenApiSettings.whatsappNumber.replace(/^\+/, '')}` : '—'}
+                                </span>
+                              </div>
+                              {greenApiSettings.whatsappNumber && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(greenApiSettings.whatsappNumber);
+                                    setCopiedPhone(true);
+                                    setTimeout(() => setCopiedPhone(false), 2000);
+                                  }}
+                                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white transition-all cursor-pointer shrink-0"
+                                  title="نسخ الرقم"
+                                >
+                                  {copiedPhone ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                                </button>
+                              )}
+                            </div>
+
+                            {/* Instance ID */}
+                            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
+                              <div className="space-y-0.5 min-w-0 pr-2">
+                                <span className="text-[11px] font-medium text-slate-500 block">معرّف النسخة (Instance ID)</span>
+                                <span className="font-mono font-bold text-slate-900 text-sm dir-ltr inline-block">
+                                  {greenApiSettings.instanceId || '—'}
+                                </span>
+                              </div>
+                              {greenApiSettings.instanceId && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(greenApiSettings.instanceId);
+                                    setCopiedInstanceId(true);
+                                    setTimeout(() => setCopiedInstanceId(false), 2000);
+                                  }}
+                                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white transition-all cursor-pointer shrink-0"
+                                  title="نسخ معرّف النسخة"
+                                >
+                                  {copiedInstanceId ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                                </button>
+                              )}
+                            </div>
+
+                            {/* API Host URL */}
+                            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                              <span className="text-[11px] font-medium text-slate-500 block">خادم الخدمة (Host API)</span>
+                              <span className="font-mono text-slate-800 text-xs truncate dir-ltr block mt-0.5" title={greenApiSettings.apiUrl}>
+                                {greenApiSettings.apiUrl || 'https://api.green-api.com'}
+                              </span>
+                            </div>
+
+                            {/* Auth Token Status */}
+                            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                              <span className="text-[11px] font-medium text-slate-500 block">رمز المصادقة السري (Token)</span>
+                              <div className="flex items-center gap-1.5 mt-0.5 text-emerald-700 font-semibold text-xs">
+                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>محفوظ ومشفّر بتقنية AES-256</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Action Buttons Row */}
+                          <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                            <div className="flex items-center gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={isTestingGreenApi}
+                                onClick={handleTestGreenApi}
+                                className="text-xs h-9 px-4 font-bold border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer gap-1.5"
+                              >
+                                <RefreshCw className={`w-3.5 h-3.5 ${isTestingGreenApi ? 'animate-spin' : ''}`} />
+                                <span>إعادة فحص الاتصال ⚡</span>
+                              </Button>
+
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={handleFetchQr}
+                                className="text-xs h-9 px-3.5 font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 rounded-xl shadow-2xs cursor-pointer gap-1.5"
+                              >
+                                <QrCode className="w-3.5 h-3.5 text-slate-600" />
+                                <span>عرض رمز QR 📷</span>
+                              </Button>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingGreenApi(true)}
+                              className="text-xs font-bold text-[#00236f] hover:underline cursor-pointer"
+                            >
+                              تغيير معرّف أو رمز الـ Token ◀
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="lg:col-span-7 bg-white rounded-xl border border-[#e5eeff] p-5 sm:p-6 shadow-xs space-y-5">
+                          <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
+                            <div className="flex items-center gap-2">
+                              <Key className="w-4 h-4 text-[#00236f]" />
+                              <h3 className="text-sm font-bold text-[#0b1c30]">بيانات اعتماد واقتران مزود Green API</h3>
+                            </div>
+                            {greenApiSettings.connected && (
+                              <button
+                                type="button"
+                                onClick={() => setIsEditingGreenApi(false)}
+                                className="text-xs font-bold text-slate-600 hover:text-slate-900 border border-slate-200 px-3 py-1 rounded-lg hover:bg-slate-50 transition-all cursor-pointer"
+                              >
+                                إلغاء والعودة للوضع المقترن ✕
+                              </button>
+                            )}
+                          </div>
+
+                          <form onSubmit={handleSaveGreenApi} className="space-y-4 text-xs">
+                            {/* Host URL */}
+                            <div className="space-y-1.5">
+                              <label className="text-xs font-bold text-[#0b1c30]">
+                                رابط خادم مزود الخدمة (Green API Host URL) *
+                              </label>
+                              <Input
+                                required
+                                value={greenApiSettings.apiUrl}
+                                onChange={(e) =>
+                                  setGreenApiSettings({ ...greenApiSettings, apiUrl: e.target.value })
+                                }
+                                placeholder="https://api.green-api.com أو https://7107.api.greenapi.com"
+                                className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
+                                dir="ltr"
+                              />
+                              <p className="text-[11px] text-slate-500">
+                                الرابط الأساسي المقدم في لوحة تحكم حسابك على منصة Green API (الافتراضي:{' '}
+                                <code className="text-[#00236f]">https://api.green-api.com</code>).
+                              </p>
+                            </div>
+
+                            {/* Instance ID */}
+                            <div className="space-y-1.5">
+                              <label className="text-xs font-bold text-[#0b1c30]">
+                                معرّف النسخة (Instance ID) *
+                              </label>
+                              <Input
+                                required
+                                value={greenApiSettings.instanceId}
+                                onChange={(e) =>
+                                  setGreenApiSettings({ ...greenApiSettings, instanceId: e.target.value })
+                                }
+                                placeholder="مثال: 7107123456"
+                                className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
+                                dir="ltr"
+                              />
+                              <p className="text-[11px] text-slate-500">
+                                رقم الـ Instance الفريد المخصص لنسخة الواتساب الخاصة بك.
+                              </p>
+                            </div>
+
+                            {/* API Token */}
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between">
+                                <label className="text-xs font-bold text-[#0b1c30]">
+                                  رمز المصادقة السري (apiTokenInstance) *
+                                </label>
+                                {greenApiSettings.hasToken && (
+                                  <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                                    تم حفظ الرمز مسبقاً ({greenApiSettings.tokenMasked})
+                                  </span>
+                                )}
+                              </div>
+                              <div className="relative">
+                                <Input
+                                  type={showGreenApiToken ? 'text' : 'password'}
+                                  value={greenApiTokenInput}
+                                  onChange={(e) => setGreenApiTokenInput(e.target.value)}
+                                  placeholder={
+                                    greenApiSettings.hasToken
+                                      ? 'اتركه فارغاً للاحتفاظ بالرمز المحفوظ، أو أدخل رمزاً جديداً للتحديث'
+                                      : 'أدخل رمز الـ API Token السري'
+                                  }
+                                  className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f] pl-10"
+                                  dir="ltr"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowGreenApiToken(!showGreenApiToken)}
+                                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+                                >
+                                  {showGreenApiToken ? 'إخفاء' : 'عرض'}
+                                </button>
+                              </div>
+                              <p className="text-[11px] text-slate-500">
+                                رمز التوثيق السري من لوحة Green API. يتم تشفيره تلقائياً بأعلى معايير الأمان.
+                              </p>
+                            </div>
+
+                            {/* WhatsApp Phone Number */}
+                            <div className="space-y-1.5">
+                              <label className="text-xs font-bold text-[#0b1c30]">
+                                رقم الواتساب المعتمد للمنصة (المرسل)
+                              </label>
+                              <Input
+                                value={greenApiSettings.whatsappNumber}
+                                onChange={(e) =>
+                                  setGreenApiSettings({ ...greenApiSettings, whatsappNumber: e.target.value })
+                                }
+                                placeholder="966500000000"
+                                className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
+                                dir="ltr"
+                              />
+                              <p className="text-[11px] text-slate-500">
+                                الرقم المقترن الذي تظهر منه رسائل تذكيرات الجلسات وإشعارات المكاتب.
+                              </p>
+                            </div>
+
+                            {/* Submit Actions */}
+                            <div className="pt-3 border-t border-[#e5eeff] flex items-center justify-between gap-3">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={isTestingGreenApi}
+                                onClick={handleTestGreenApi}
+                                className="text-xs h-9 px-4 font-bold border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl cursor-pointer gap-1.5"
+                              >
+                                <RefreshCw className={`w-3.5 h-3.5 ${isTestingGreenApi ? 'animate-spin' : ''}`} />
+                                فحص استجابة الخادم
+                              </Button>
+
+                              <div className="flex items-center gap-2">
+                                {greenApiSettings.connected && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setIsEditingGreenApi(false)}
+                                    className="text-xs h-9 px-3 font-medium border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl cursor-pointer"
+                                  >
+                                    إلغاء
+                                  </Button>
+                                )}
+                                <Button
+                                  type="submit"
+                                  disabled={isSavingGreenApi}
+                                  className="text-xs h-9 px-6 font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs cursor-pointer gap-1.5"
+                                >
+                                  <CheckCircle2 className="w-4 h-4" />
+                                  {isSavingGreenApi ? 'جارٍ الحفظ والتشفير...' : 'حفظ بيانات الاعتماد ✓'}
+                                </Button>
+                              </div>
+                            </div>
+                          </form>
+                        </div>
+                      )}
+
+                      {/* Right Column: Test Message & Quick Guide (5 cols) */}
+                      <div className="lg:col-span-5 space-y-4">
+                        {/* Test WhatsApp Message Form */}
+                        <div className="bg-white rounded-xl border border-[#e5eeff] p-5 shadow-xs space-y-3.5">
+                          <div className="flex items-center justify-between pb-2 border-b border-[#e5eeff]">
+                            <div className="flex items-center gap-2">
+                              <Send className="w-4 h-4 text-emerald-600" />
+                              <h3 className="text-xs font-bold text-[#0b1c30]">
+                                إرسال رسالة تجريبية فورية عبر Green API
+                              </h3>
+                            </div>
+                            <span className="text-[10px] text-slate-400">فحص حقيقي للوصول</span>
+                          </div>
+
+                          <form onSubmit={handleSendTestMessage} className="space-y-3 text-xs">
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-bold text-[#0b1c30]">
+                                رقم هاتف المستلم (مع مفتاح الدولة) *
+                              </label>
+                              <Input
+                                required
+                                value={testMsgPhone}
+                                onChange={(e) => setTestMsgPhone(e.target.value)}
+                                placeholder="مثال: 966500000000 أو 970500000000"
+                                className="text-xs h-9 font-mono border-slate-200 focus:border-emerald-600"
+                                dir="ltr"
+                              />
+                            </div>
+
+                            <div className="space-y-1">
+                              <label className="text-[11px] font-bold text-[#0b1c30]">
+                                نص رسالة الاختبار *
+                              </label>
+                              <Textarea
+                                required
+                                value={testMsgContent}
+                                onChange={(e) => setTestMsgContent(e.target.value)}
+                                className="text-xs min-h-[75px] border-slate-200 focus:border-emerald-600"
+                              />
+                            </div>
+
+                            {testMsgResult && (
+                              <div
+                                className={`p-3 rounded-lg text-xs leading-relaxed ${
+                                  testMsgResult.success
+                                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                    : 'bg-rose-50 text-rose-800 border border-rose-200'
+                                }`}
+                              >
+                                {testMsgResult.message}
+                              </div>
+                            )}
+
+                            <Button
+                              type="submit"
+                              disabled={isSendingTestMsg}
+                              className="w-full text-xs h-9 font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs cursor-pointer gap-1.5"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              {isSendingTestMsg ? 'جارٍ الإرسال عبر Green API...' : 'إرسال رسالة اختبار الآن 🚀'}
+                            </Button>
+                          </form>
+                        </div>
+
+                        {/* Setup Guide Card */}
+                        <div className="bg-[#eff4ff] rounded-xl border border-[#dce1ff] p-5 space-y-3 text-xs text-[#00236f]">
+                          <div className="flex items-center gap-2 font-bold text-sm">
+                            <ShieldCheck className="w-4 h-4 text-[#00236f]" />
+                            <span>دليل الربط السريع لـ Green API:</span>
+                          </div>
+
+                          <ol className="space-y-2 list-decimal list-inside text-xs leading-relaxed text-slate-700">
+                            <li>
+                              سجّل الدخول إلى لوحة تحكم{' '}
+                              <a
+                                href="https://console.green-api.com"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-bold underline text-[#00236f]"
+                              >
+                                console.greenapi.com
+                              </a>.
+                            </li>
+                            <li>
+                              انسخ معرّف النسخة (<code className="font-mono bg-white px-1 py-0.5 rounded">Instance ID</code>) ورمز المصادقة (<code className="font-mono bg-white px-1 py-0.5 rounded">apiTokenInstance</code>).
+                            </li>
+                            <li>
+                              اضغط على زر <strong className="text-emerald-800">«مسح رمز QR Code»</strong> أعلاه وامسح الرمز من خلال تطبيق واتساب بهاتفك (الأجهزة المرتبطة).
+                            </li>
+                            <li>
+                              بمجرد ظهور حالة <strong className="text-emerald-800">«Authorized»</strong>، تصبح بوابة المنصة متصلة وجاهزة للبث والإرسال الآلي بدون أي تدخل يدوي!
+                            </li>
+                          </ol>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {activeMessagesTab === 'history' && (
+                  <div className="bg-white rounded-xl border border-[#e5eeff] shadow-xs overflow-hidden">
+                    <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e5eeff]">
+                      <div>
+                        <h3 className="text-sm font-bold text-[#0b1c30]">سجل الرسائل والإشعارات الصادرة للمكاتب</h3>
+                        <p className="text-xs text-slate-500">أرشيف كامل لكافة عمليات البث المركزي والإشعارات المرسلة</p>
+                      </div>
+
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={fetchMessagesHistory}
+                        className="text-xs font-bold border-slate-200 text-[#00236f] hover:bg-[#eff4ff]"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5 ml-1.5" />
+                        تحديث السجل
+                      </Button>
+                    </div>
+
+                    {isLoadingHistory ? (
+                      <div className="p-12 text-center text-slate-500 text-xs">
+                        <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-[#00236f] mx-auto mb-2" />
+                        جارٍ تحميل سجل الرسائل...
+                      </div>
+                    ) : messagesHistory.length === 0 ? (
+                      <div className="p-12 text-center text-slate-500 text-xs space-y-3">
+                        <MessageSquare className="w-8 h-8 text-slate-300 mx-auto" />
+                        <p className="font-bold text-slate-700">لا توجد رسائل سابقة في السجل حتى الآن.</p>
+                        <Button
+                          size="sm"
+                          onClick={() => setActiveMessagesTab('dispatch')}
+                          className="bg-[#00236f] text-white text-xs font-bold"
+                        >
+                          إرسال أول رسالة للمكاتب الآن
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-right text-xs">
+                          <thead>
+                            <tr className="bg-[#eff4ff] text-[#00236f] font-bold border-b border-[#e5eeff]">
+                              <th className="p-3.5">تاريخ ووقت الإرسال</th>
+                              <th className="p-3.5">عنوان الإشعار والرسالة</th>
+                              <th className="p-3.5">الفئة المستهدفة</th>
+                              <th className="p-3.5 text-center">عدد المكاتب</th>
+                              <th className="p-3.5 text-center">القنوات</th>
+                              <th className="p-3.5 text-center">الحالة</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#e5eeff]">
+                            {messagesHistory.map((item) => (
+                              <tr key={item.id} className="hover:bg-[#f8f9ff] transition-colors">
+                                <td className="p-3.5 text-slate-500 font-mono text-[11px] whitespace-nowrap">
+                                  {new Date(item.sent_at).toLocaleString('ar-SA')}
+                                </td>
+                                <td className="p-3.5">
+                                  <div className="font-bold text-[#0b1c30]">{item.title}</div>
+                                  <div className="text-[11px] text-slate-500 line-clamp-1 max-w-md mt-0.5">
+                                    {item.body}
+                                  </div>
+                                </td>
+                                <td className="p-3.5">
+                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                                    {item.target_office_name
+                                      ? `مكتب: ${item.target_office_name}`
+                                      : item.target_type === 'all'
+                                      ? 'كافة المكاتب'
+                                      : item.target_type === 'active'
+                                      ? 'المكاتب النشطة'
+                                      : item.target_type === 'expiring'
+                                      ? 'قرب انتهاء الاشتراك'
+                                      : item.target_type === 'expired'
+                                      ? 'منتهية الصلاحية'
+                                      : item.target_type}
+                                  </span>
+                                </td>
+                                <td className="p-3.5 text-center font-bold text-[#00236f]">
+                                  {item.recipients_count} مكتب
+                                </td>
+                                <td className="p-3.5 text-center">
+                                  <div className="flex items-center justify-center gap-1 text-[10px]">
+                                    {item.channels.in_app && (
+                                      <span className="px-1.5 py-0.5 rounded bg-[#eff4ff] text-[#00236f] font-semibold">
+                                        تطبيق
+                                      </span>
+                                    )}
+                                    {item.channels.whatsapp && (
+                                      <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
+                                        واتساب
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="p-3.5 text-center">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                    <CheckCircle2 className="w-3 h-3" />
+                                    تم التوصيل
+                                  </span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* SECTION: GOOGLE SHEETS CENTRAL INTEGRATION */}
+            {currentSection === 'google_sheets' && (
+              <div className="space-y-6 animate-in fade-in duration-200">
+                {/* Header */}
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs">
+                      <FileSpreadsheet className="w-5 h-5 text-[#00236f]" />
+                    </div>
+                    <div>
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#00236f]">
+                        ربط Google Sheets المركزي (جدول مخصص للسوبر أدمن)
+                      </h1>
+                      <p className="text-xs text-[#757682] mt-0.5">
+                        مزامنة وتصدير شامل لبيانات جميع المكاتب القانونية، جهات الاتصال، باقات الاشتراك، الحصص والمدفوعات إلى جدول منفصل ومستقل كلياً عن جداول المكاتب
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    {googleSheetsSettings.spreadsheetId && (
+                      <a
+                        href={`https://docs.google.com/spreadsheets/d/${googleSheetsSettings.spreadsheetId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 px-3.5 h-10 rounded-xl bg-[#eff4ff] hover:bg-[#dce1ff] text-[#00236f] transition-all text-xs font-bold border border-[#c2d3ff]"
+                      >
+                        <ExternalLink className="w-4 h-4 text-[#00236f]" />
+                        <span>فتح الجدول في Google ↗</span>
+                      </a>
+                    )}
+                    <button
+                      onClick={handleSyncGoogleSheets}
+                      disabled={isSyncingSheets}
+                      className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-[#00236f] hover:bg-[#15388c] text-white transition-all text-xs font-bold cursor-pointer shadow-xs border-0 disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-4 h-4 ${isSyncingSheets ? 'animate-spin' : ''}`} />
+                      <span>{isSyncingSheets ? 'جارٍ تصدير وتحديث الجدول...' : 'مزامنة وتحديث الجدول الآن ⚡'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Isolation Notice Banner */}
+                <div className="bg-[#eff4ff] border border-[#c2d3ff] text-[#00236f] p-4 rounded-xl text-xs flex items-start gap-3 shadow-xs">
+                  <div className="w-8 h-8 rounded-lg bg-[#00236f] text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-[#00236f]">جدول بيانات مركزي مستقل ومعزول كلياً عن المكاتب</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#dce1ff] text-[#00236f]">جدول مخصص للسوبر أدمن</span>
+                    </div>
+                    <p className="text-[#3b5998] leading-relaxed">
+                      هذا الجدول مخصص حصرياً للإدارة المركزية (السوبر أدمن) لمزامنة سجلات مكاتب المحاماة، الفوترة، الاشتراكات، الحصص وبيانات الاتصال. ربط هذا الجدول وتحديثه معزول تماماً ومستقل كلياً ولا يؤثر أو يرتبط بأي شكل مع جداول القضايا والجلسات الخاصة بكل مكتب محاماة.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Top Metrics Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-xl p-4 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-medium text-[#757682]">حالة اتصال Google API</span>
+                      <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <CheckCircle2 className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-base font-bold text-[#0b1c30]">
+                        {googleSheetsSettings.hasServiceAccount ? 'حساب الخدمة نشط' : 'حساب الخدمة متصل'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#757682] mt-1 truncate" title={googleSheetsSettings.clientEmail || 'Service Account Ready'}>
+                      {googleSheetsSettings.clientEmail ? googleSheetsSettings.clientEmail : 'جاهز للمزامنة'}
+                    </p>
+                  </div>
+
+                  <div className="bg-white rounded-xl p-4 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-medium text-[#757682]">المكاتب المشمولة</span>
+                      <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                        <Building2 className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <span className="text-xl font-bold text-[#00236f]">
+                      {admins.length} مكتب
+                    </span>
+                    <p className="text-[11px] text-[#757682] mt-1">
+                      سيتم تصدير سجل كل مكتب وتحديثه بالكامل
+                    </p>
+                  </div>
+
+                  <div className="bg-white rounded-xl p-4 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-medium text-[#757682]">الحقول المصدرة</span>
+                      <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <span className="text-xl font-bold text-[#0b1c30]">
+                      24 عمود تفصيلي
+                    </span>
+                    <p className="text-[11px] text-[#757682] mt-1">
+                      تواصل + اشتراكات + حصص + مدفوعات
+                    </p>
+                  </div>
+
+                  <div className="bg-white rounded-xl p-4 border border-[#e5eeff] shadow-xs">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-medium text-[#757682]">آخر مزامنة ناجحة</span>
+                      <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <Clock className="w-4 h-4" />
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-[#0b1c30]">
+                      {googleSheetsSettings.lastSyncAt
+                        ? new Date(googleSheetsSettings.lastSyncAt).toLocaleString('ar-SA', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : 'لم تتم بعد'}
+                    </span>
+                    <p className="text-[11px] text-emerald-600 font-medium mt-1">
+                      {googleSheetsSettings.lastSyncAt ? 'تمت الكتابة بنجاح ✓' : 'اضغط زر المزامنة الآن'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Main 2-Column Split: Connection Form & Step-by-Step Guide */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  {/* Right Column: Connection Settings Card or Connected Overview (7 cols) */}
+                  {googleSheetsSettings.spreadsheetId && !isEditingSheets ? (
+                    <div className="lg:col-span-7 bg-white rounded-xl border border-blue-200/90 p-6 sm:p-7 shadow-xs space-y-6 relative overflow-hidden flex flex-col justify-between">
+                      {/* Top decorative gradient bar */}
+                      <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#00236f] via-blue-600 to-indigo-600" />
+
+                      <div className="space-y-5">
+                        {/* Header with verified badge */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#00236f] to-[#15388c] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#00236f]/25">
+                              <FileSpreadsheet className="w-7 h-7" />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <h3 className="text-base font-extrabold text-[#0b1c30]">
+                                  جدول Google Sheets المركزي مقترن وجاهز
+                                </h3>
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#00236f] border border-blue-200">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                                  <span>متصل ومفعّل ✓</span>
+                                </span>
+                              </div>
+                              <p className="text-xs text-slate-500 mt-1">
+                                تم تعيين جدول مستقل للسوبر أدمن لمزامنة وتحديث كافة بيانات المكاتب والاشتراكات آلياً.
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsEditingSheets(true)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-[#00236f] bg-slate-100 hover:bg-[#eff4ff] border border-slate-200 transition-all cursor-pointer self-start sm:self-auto shrink-0"
+                          >
+                            <Edit2 className="w-3.5 h-3.5 text-slate-500" />
+                            <span>تعديل معرّف الجدول</span>
+                          </button>
+                        </div>
+
+                        {/* Connected Details Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                          {/* Spreadsheet ID */}
+                          <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between">
+                            <div className="space-y-0.5 min-w-0 pr-2">
+                              <span className="text-[11px] font-medium text-slate-500 block">معرّف جدول البيانات (Spreadsheet ID)</span>
+                              <span className="font-mono font-bold text-slate-900 text-xs dir-ltr block truncate">
+                                {googleSheetsSettings.spreadsheetId}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(googleSheetsSettings.spreadsheetId);
+                                setCopiedSheetId(true);
+                                setTimeout(() => setCopiedSheetId(false), 2000);
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white transition-all cursor-pointer shrink-0"
+                              title="نسخ معرّف الجدول"
+                            >
+                              {copiedSheetId ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                            </button>
+                          </div>
+
+                          {/* Sheet Tab Name */}
+                          <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                            <span className="text-[11px] font-medium text-slate-500 block">اسم ورقة العمل (Sheet Tab)</span>
+                            <span className="font-bold text-slate-900 text-xs block mt-0.5">
+                              {googleSheetsSettings.sheetName || 'مكاتب المحاماة والاشتراكات'}
+                            </span>
+                          </div>
+
+                          {/* Service Account Email */}
+                          <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/80 sm:col-span-2 flex items-center justify-between">
+                            <div className="space-y-0.5 min-w-0 pr-2">
+                              <span className="text-[11px] font-medium text-slate-500 block">بريد حساب الخدمة المصرح له (Service Account)</span>
+                              <span className="font-mono text-slate-800 text-xs dir-ltr block truncate">
+                                {googleSheetsSettings.clientEmail || 'تحميل...'}
+                              </span>
+                            </div>
+                            {googleSheetsSettings.clientEmail && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(googleSheetsSettings.clientEmail);
+                                  setCopiedEmail(true);
+                                  setTimeout(() => setCopiedEmail(false), 2000);
+                                }}
+                                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white transition-all cursor-pointer shrink-0"
+                                title="نسخ بريد الخدمة"
+                              >
+                                {copiedEmail ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Bottom Actions Row */}
+                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={handleSyncGoogleSheets}
+                            disabled={isSyncingSheets}
+                            className="inline-flex items-center gap-2 px-4 h-9 rounded-xl bg-[#00236f] hover:bg-[#15388c] text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-60"
+                          >
+                            <RefreshCw className={`w-3.5 h-3.5 ${isSyncingSheets ? 'animate-spin' : ''}`} />
+                            <span>{isSyncingSheets ? 'جارٍ المزامنة...' : 'مزامنة وتحديث الجدول الآن ⚡'}</span>
+                          </button>
+
+                          <a
+                            href={`https://docs.google.com/spreadsheets/d/${googleSheetsSettings.spreadsheetId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl bg-[#eff4ff] hover:bg-[#dce1ff] text-[#00236f] text-xs font-bold border border-[#c2d3ff] transition-all"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>فتح في Google Sheets ↗</span>
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={handleTestGoogleSheetsConnection}
+                            disabled={isTestingSheets}
+                            className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold transition-all"
+                          >
+                            <RefreshCw className={`w-3.5 h-3.5 ${isTestingSheets ? 'animate-spin' : ''}`} />
+                            <span>فحص الاتصال</span>
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingSheets(true)}
+                          className="text-xs font-bold text-[#00236f] hover:underline cursor-pointer"
+                        >
+                          تغيير رابط أو معرّف الجدول ◀
+                        </button>
+                      </div>
+
+                      {/* Results / Alerts Banner */}
+                      <div className="mt-4 space-y-3">
+                        {sheetsTestResult && (
+                          <div
+                            className={`p-4 rounded-xl border text-xs ${
+                              sheetsTestResult.success
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : 'bg-red-50 border-red-200 text-red-900'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2.5">
+                              {sheetsTestResult.success ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                              ) : (
+                                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                              )}
+                              <div className="space-y-1">
+                                <p className="font-bold">{sheetsTestResult.message}</p>
+                                {sheetsTestResult.sheets && (
+                                  <p className="text-[11px] opacity-80">
+                                    الأوراق الموجودة بالجدول: {sheetsTestResult.sheets.join(' ، ')}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {sheetsSyncResult && (
+                          <div
+                            className={`p-4 rounded-xl border text-xs ${
+                              sheetsSyncResult.success
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : 'bg-red-50 border-red-200 text-red-900'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2.5">
+                              {sheetsSyncResult.success ? (
+                                <Sparkles className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                              ) : (
+                                <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                              )}
+                              <div className="space-y-1">
+                                <p className="font-bold">{sheetsSyncResult.message}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="lg:col-span-7 bg-white rounded-xl p-5 sm:p-6 border border-[#e5eeff] shadow-xs flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-5 pb-4 border-b border-[#e5eeff]">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                              <SlidersHorizontal className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <h2 className="text-sm font-bold text-[#00236f]">
+                                إعدادات ربط جدول البيانات
+                              </h2>
+                              <p className="text-[11px] text-[#757682]">
+                                حدد معرف الجدول أو رابطه المباشر من Google Sheets واسم ورقة العمل
+                              </p>
+                            </div>
+                          </div>
+
+                          {googleSheetsSettings.spreadsheetId && (
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingSheets(false)}
+                              className="text-xs font-bold text-slate-600 hover:text-slate-900 border border-slate-200 px-3 py-1 rounded-lg hover:bg-slate-50 transition-all cursor-pointer"
+                            >
+                              إلغاء والعودة للوضع المتصل ✕
+                            </button>
+                          )}
+                        </div>
+
+                        <form onSubmit={handleSaveGoogleSheetsSettings} className="space-y-4">
+                          <div>
+                            <label className="block text-xs font-bold text-[#0b1c30] mb-1.5">
+                              رابط الجدول أو معرّف الجدول (Spreadsheet ID or URL) <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              value={spreadsheetIdInput}
+                              onChange={(e) => setSpreadsheetIdInput(e.target.value)}
+                              placeholder="https://docs.google.com/spreadsheets/d/1BxiMVs0X.../edit أو ID مباشر"
+                              className="w-full px-3.5 py-2.5 rounded-lg border border-[#c2d3ff] text-xs focus:outline-none focus:border-[#00236f] transition-all bg-[#f8f9ff] dir-ltr text-left font-mono"
+                            />
+                            <p className="text-[11px] text-[#757682] mt-1.5">
+                              💡 يمكنك نسخ الرابط كاملاً من شريط عنوان متصفحك مباشرة، وسيقوم النظام باستخراج معرّف الجدول آلياً.
+                            </p>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-[#0b1c30] mb-1.5">
+                              اسم ورقة العمل (Sheet Tab Name)
+                            </label>
+                            <input
+                              type="text"
+                              value={sheetNameInput}
+                              onChange={(e) => setSheetNameInput(e.target.value)}
+                              placeholder="مكاتب المحاماة والاشتراكات"
+                              className="w-full px-3.5 py-2.5 rounded-lg border border-[#c2d3ff] text-xs focus:outline-none focus:border-[#00236f] transition-all bg-[#f8f9ff]"
+                            />
+                            <p className="text-[11px] text-[#757682] mt-1.5">
+                              إذا لم تكن الورقة موجودة في الجدول، سيقوم النظام بإنشائها فوراً مع تفعيل الاتجاه من اليمين إلى اليسار (RTL).
+                            </p>
+                          </div>
+
+                          {/* Optional Custom Google Service Account JSON */}
+                          <div className="pt-1 border-t border-[#e5eeff]/70">
+                            <button
+                              type="button"
+                              onClick={() => setShowCustomSa(!showCustomSa)}
+                              className="text-[11px] font-bold text-[#00236f] hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>{showCustomSa ? '▼ إخفاء تخصيص حساب الخدمة (Service Account)' : '◀ تخصيص حساب خدمة مستقل للسوبر أدمن (JSON اختياري)'}</span>
+                            </button>
+
+                            {showCustomSa && (
+                              <div className="mt-2.5 p-3 rounded-xl bg-[#f0f4ff] border border-[#c2d3ff] space-y-1.5">
+                                <label className="block text-[11px] font-bold text-[#0b1c30]">
+                                  ملف حساب الخدمة الخاص بالسوبر أدمن (Google Service Account JSON):
+                                </label>
+                                <textarea
+                                  rows={4}
+                                  value={customServiceAccountInput}
+                                  onChange={(e) => setCustomServiceAccountInput(e.target.value)}
+                                  placeholder='{"type": "service_account", "project_id": "...", "client_email": "...", "private_key": "..."}'
+                                  className="w-full px-3 py-2 rounded-lg border border-[#c2d3ff] text-[11px] font-mono dir-ltr text-left bg-white focus:outline-none focus:border-[#00236f]"
+                                />
+                                <p className="text-[10px] text-[#757682]">
+                                  💡 اتركه فارغاً للاعتماد على حساب خدمة Google الافتراضي للنظام. إذا أردت عزل مشروع Google Cloud بالكامل للسوبر أدمن، الصق ملف JSON هنا.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-3 pt-3 flex-wrap">
+                            <button
+                              type="submit"
+                              disabled={isSavingSheetsSettings}
+                              className="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-xl bg-[#00236f] hover:bg-[#15388c] text-white transition-all text-xs font-bold cursor-pointer shadow-xs disabled:opacity-60"
+                            >
+                              <Check className="w-4 h-4" />
+                              <span>{isSavingSheetsSettings ? 'جارٍ الحفظ...' : 'حفظ الإعدادات'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={handleTestGoogleSheetsConnection}
+                              disabled={isTestingSheets}
+                              className="inline-flex items-center justify-center gap-2 px-4 h-10 rounded-xl bg-[#eff4ff] hover:bg-[#dce1ff] text-[#00236f] transition-all text-xs font-bold cursor-pointer border border-[#c2d3ff] disabled:opacity-60"
+                            >
+                              <RefreshCw className={`w-4 h-4 ${isTestingSheets ? 'animate-spin' : ''}`} />
+                              <span>{isTestingSheets ? 'جارٍ فحص الاتصال...' : 'فحص الاتصال والربط'}</span>
+                            </button>
+
+                            {googleSheetsSettings.spreadsheetId && (
+                              <button
+                                type="button"
+                                onClick={() => setIsEditingSheets(false)}
+                                className="inline-flex items-center justify-center px-4 h-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition-all text-xs font-medium cursor-pointer"
+                              >
+                                إلغاء
+                              </button>
+                            )}
+                          </div>
+                        </form>
+                      </div>
+
+                      {/* Results / Alerts Banner */}
+                      <div className="mt-5 space-y-3">
+                        {sheetsTestResult && (
+                          <div
+                            className={`p-4 rounded-xl border text-xs ${
+                              sheetsTestResult.success
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : 'bg-red-50 border-red-200 text-red-900'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2.5">
+                              {sheetsTestResult.success ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                              ) : (
+                                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                              )}
+                              <div className="space-y-1">
+                                <p className="font-bold">{sheetsTestResult.message}</p>
+                                {sheetsTestResult.sheets && (
+                                  <p className="text-[11px] opacity-80">
+                                    الأوراق الموجودة بالجدول: {sheetsTestResult.sheets.join(' ، ')}
+                                  </p>
+                                )}
+                                {sheetsTestResult.url && (
+                                  <a
+                                    href={sheetsTestResult.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 font-bold underline hover:opacity-80 text-[11px] mt-1"
+                                  >
+                                    <span>فتح الجدول في Google Sheets</span>
+                                    <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {sheetsSyncResult && (
+                          <div
+                            className={`p-4 rounded-xl border text-xs ${
+                              sheetsSyncResult.success
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : 'bg-red-50 border-red-200 text-red-900'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2.5">
+                              {sheetsSyncResult.success ? (
+                                <Sparkles className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                              ) : (
+                                <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                              )}
+                              <div className="space-y-1">
+                                <p className="font-bold">{sheetsSyncResult.message}</p>
+                                {sheetsSyncResult.sheetUrl && (
+                                  <a
+                                    href={sheetsSyncResult.sheetUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 font-bold underline hover:opacity-80 text-[11px] mt-1"
+                                  >
+                                    <span>معاينة البيانات في Google Sheets الآن</span>
+                                    <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Left Column: Step-by-Step Connection Guide (5 cols) */}
+                  <div className="lg:col-span-5 bg-gradient-to-br from-[#00236f] to-[#15388c] text-white rounded-xl p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-white/15">
+                        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+                          <Link2 className="w-4 h-4 text-white" />
+                        </div>
+                        <div>
+                          <h2 className="text-sm font-bold text-white">
+                            طريقة الربط خطوة بخطوة
+                          </h2>
+                          <p className="text-[11px] text-white/70">
+                            مشاركة الجدول مع بريد الخدمة لتمكين المزامنة الفورية
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Service Account Email Box */}
+                      <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3.5 border border-white/15 mb-4">
+                        <span className="block text-[11px] font-bold text-white/80 mb-1.5">
+                          البريد الإلكتروني لحساب الخدمة (Google Service Account):
+                        </span>
+                        <div className="flex items-center justify-between gap-2 bg-[#00184e]/70 rounded-lg p-2 border border-white/10">
+                          <span className="text-[11px] font-mono text-emerald-300 truncate dir-ltr select-all">
+                            {googleSheetsSettings.clientEmail || 'تحميل بريد الخدمة...'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (googleSheetsSettings.clientEmail) {
+                                navigator.clipboard.writeText(googleSheetsSettings.clientEmail);
+                                setCopiedEmail(true);
+                                setTimeout(() => setCopiedEmail(false), 2000);
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded bg-white text-[#00236f] hover:bg-slate-100 text-[11px] font-bold shrink-0 flex items-center gap-1 transition-all"
+                          >
+                            {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                            <span>{copiedEmail ? 'تم النسخ!' : 'نسخ البريد'}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Steps List */}
+                      <ol className="space-y-3 text-xs text-white/90">
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-5 h-5 rounded-full bg-white/20 text-white font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                            1
+                          </span>
+                          <div>
+                            <span className="font-bold">تجهيز الجدول:</span> افتح جدول Google Sheets جديد أو افتح جدولك المعتمد.
+                          </div>
+                        </li>
+
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-5 h-5 rounded-full bg-white/20 text-white font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                            2
+                          </span>
+                          <div>
+                            <span className="font-bold">زر المشاركة:</span> اضغط على زر <span className="font-bold underline">مشاركة (Share)</span> الموجود في أعلى الزاوية بجدول Google.
+                          </div>
+                        </li>
+
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-5 h-5 rounded-full bg-white/20 text-white font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                            3
+                          </span>
+                          <div>
+                            <span className="font-bold">إضافة البريد:</span> الصق بريد حساب الخدمة المنسوخ أعلاه في خانة الإضافة.
+                          </div>
+                        </li>
+
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-5 h-5 rounded-full bg-white/20 text-white font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                            4
+                          </span>
+                          <div>
+                            <span className="font-bold">منح صلاحية محرر (Editor):</span> اختر الصلاحية كـ <span className="text-amber-300 font-bold">محرر (Editor)</span> لتمكين الخادم من الكتابة، ثم اضغط حفظ/إرسال.
+                          </div>
+                        </li>
+
+                        <li className="flex items-start gap-2.5">
+                          <span className="w-5 h-5 rounded-full bg-white/20 text-white font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                            5
+                          </span>
+                          <div>
+                            <span className="font-bold">الفحص والمزامنة:</span> الصق الرابط في الحقل المجاور واضغط <span className="font-bold text-emerald-300">مزامنة وتحديث الجدول الآن ⚡</span> لنقل كافة البيانات دون تكرار!
+                          </div>
+                        </li>
+                      </ol>
+                    </div>
+
+                    <div className="pt-4 mt-4 border-t border-white/15 text-[11px] text-white/70 flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span>اتصال آمن ومشفّر يتم مباشرة بين خادم النظام ومستودع جداول Google Sheets.</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Exported Schema Badges (The 24 Fields) */}
+                <div className="bg-white rounded-xl p-5 sm:p-6 border border-[#e5eeff] shadow-xs space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff] flex-wrap gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                        <Layers className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h2 className="text-sm font-bold text-[#00236f]">
+                          هيكلية الحقول الـ 24 المصدّرة للجدول (Data Schema)
+                        </h2>
+                        <p className="text-[11px] text-[#757682]">
+                          يتم تصدير الأعمدة التالية مرتبة ومنسقة مع عناوين عربية وإنجليزية واضحة
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs bg-[#eff4ff] text-[#00236f] font-bold px-3 py-1 rounded-full">
+                      24 حقل بيانات
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                    <div className="p-3 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] space-y-2">
+                      <div className="font-bold text-[#00236f] flex items-center gap-1.5">
+                        <Building2 className="w-3.5 h-3.5" />
+                        <span>بيانات المكتب والمشرف (8 حقول)</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {['معرّف المكتب (Office ID)', 'اسم مكتب المحاماة', 'اسم المشرف', 'اسم المستخدم', 'البريد الإلكتروني', 'رقم الهاتف / الواتساب', 'رقم السجل التجاري', 'عنوان المقر'].map((c) => (
+                          <span key={c} className="text-[10px] bg-white px-2 py-0.5 rounded border border-[#e5eeff] text-[#0b1c30]">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] space-y-2">
+                      <div className="font-bold text-[#00236f] flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>بيانات الفوترة والتواصل (3 حقول)</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {['اسم مسؤول الفوترة', 'هاتف الفوترة', 'بريد الفوترة'].map((c) => (
+                          <span key={c} className="text-[10px] bg-white px-2 py-0.5 rounded border border-[#e5eeff] text-[#0b1c30]">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] space-y-2">
+                      <div className="font-bold text-[#00236f] flex items-center gap-1.5">
+                        <Crown className="w-3.5 h-3.5 text-amber-500" />
+                        <span>الاشتراك والباقة (6 حقول)</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {['باقة الاشتراك', 'دورة الفوترة (شهري/سنوي)', 'سعر الباقة', 'تاريخ الانتهاء', 'الأيام المتبقية', 'حالة الاشتراك'].map((c) => (
+                          <span key={c} className="text-[10px] bg-white px-2 py-0.5 rounded border border-[#e5eeff] text-[#0b1c30]">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] space-y-2">
+                      <div className="font-bold text-[#00236f] flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+                        <span>الذكاء الاصطناعي (حقلان)</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {['حصة الذكاء الاصطناعي (Limit)', 'استهلاك الذكاء الاصطناعي (Used)'].map((c) => (
+                          <span key={c} className="text-[10px] bg-white px-2 py-0.5 rounded border border-[#e5eeff] text-[#0b1c30]">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] space-y-2">
+                      <div className="font-bold text-[#00236f] flex items-center gap-1.5">
+                        <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>المالية والمدفوعات (حقلان)</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {['إجمالي المدفوعات المسجلة (ر.س)', 'عدد الدفعات'].map((c) => (
+                          <span key={c} className="text-[10px] bg-white px-2 py-0.5 rounded border border-[#e5eeff] text-[#0b1c30]">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg bg-[#f8f9ff] border border-[#e5eeff] space-y-2">
+                      <div className="font-bold text-[#00236f] flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-blue-600" />
+                        <span>الكادر والمزامنة (3 حقول)</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {['عدد موظفي المكتب', 'تاريخ إنشاء المكتب', 'آخر مزامنة وتحديث'].map((c) => (
+                          <span key={c} className="text-[10px] bg-white px-2 py-0.5 rounded border border-[#e5eeff] text-[#0b1c30]">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Offices Preview Table Ready to Sync */}
+                <div className="bg-white rounded-xl border border-[#e5eeff] shadow-xs overflow-hidden">
+                  <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#e5eeff] bg-[#f8f9ff]">
+                    <div>
+                      <h2 className="text-sm font-bold text-[#00236f]">
+                        معاينة بيانات المكاتب الجاهزة للتصدير ({admins.length} مكتب)
+                      </h2>
+                      <p className="text-[11px] text-[#757682]">
+                        هذه هي السجلات الفعلية التي سيتم كتابتها وتحديثها في Google Sheets فور تشغيل المزامنة
+                      </p>
+                    </div>
+                    <button
+                      onClick={handleSyncGoogleSheets}
+                      disabled={isSyncingSheets}
+                      className="px-3.5 py-1.5 rounded-lg bg-[#00236f] hover:bg-[#15388c] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isSyncingSheets ? 'animate-spin' : ''}`} />
+                      <span>تحديث الآن</span>
+                    </button>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-right text-xs">
+                      <thead className="bg-[#f8f9ff] text-[#757682] border-b border-[#e5eeff]">
+                        <tr>
+                          <th className="p-3 font-semibold">المكتب</th>
+                          <th className="p-3 font-semibold">المشرف المسؤول</th>
+                          <th className="p-3 font-semibold">بيانات الاتصال</th>
+                          <th className="p-3 font-semibold">الباقة والاشتراك</th>
+                          <th className="p-3 font-semibold">الحالة</th>
+                          <th className="p-3 font-semibold">حصة الذكاء الاصطناعي</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#e5eeff]">
+                        {admins.map((admin) => {
+                          const sub = getSubscriptionInfo(admin);
+                          return (
+                            <tr key={admin.id} className="hover:bg-[#f8f9ff] transition-colors">
+                              <td className="p-3 font-bold text-[#0b1c30]">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-7 h-7 rounded-lg bg-[#eff4ff] text-[#00236f] flex items-center justify-center shrink-0 font-bold text-xs">
+                                    {(admin.office_name || admin.display_name || 'م')[0]}
+                                  </div>
+                                  <div>
+                                    <span>{admin.office_name || admin.display_name || 'مكتب غير مسمى'}</span>
+                                    {admin.commercial_registration_number && (
+                                      <span className="block text-[10px] text-[#757682] font-mono">
+                                        سجل: {admin.commercial_registration_number}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-3 text-[#444651]">
+                                <div>{admin.display_name || admin.username}</div>
+                                <div className="text-[10px] text-[#757682] font-mono">@{admin.username}</div>
+                              </td>
+                              <td className="p-3 text-[#757682]">
+                                {admin.phone && <div className="text-[11px] text-[#0b1c30] dir-ltr text-right">{admin.phone}</div>}
+                                {admin.email && <div className="text-[10px] text-[#757682]">{admin.email}</div>}
+                              </td>
+                              <td className="p-3">
+                                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-[#eff4ff] text-[#00236f]">
+                                  {admin.plan?.name || (admin.plan_tier ? `باقة ${admin.plan_tier}` : 'افتراضية')}
+                                </span>
+                                <span className="block text-[10px] text-[#757682] mt-0.5">
+                                  {sub.formattedDate ? `ينتهي: ${sub.formattedDate}` : 'غير محدد'}
+                                </span>
+                              </td>
+                              <td className="p-3">
+                                {admin.status === 'suspended' ? (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                                    موقوف
+                                  </span>
+                                ) : sub.isExpired ? (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
+                                    منتهي
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                    نشط ✓
+                                  </span>
+                                )}
+                              </td>
+                              <td className="p-3 text-[#444651]">
+                                <div className="font-mono text-[11px]">
+                                  {admin.ai_quota_used || 0} / {admin.ai_quota_limit ?? 100}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* SECTION 6: GENERAL REPORTS */}
             {currentSection === 'reports' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600">
-                      <TrendingUp className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs">
+                      <TrendingUp className="w-5 h-5" />
                     </div>
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-[#10233F]">
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#00236f]">
                         التقارير العامة والتحليلات
                       </h1>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-[#757682] mt-0.5">
                         تحليلات مالية ومؤشرات النمو وتوزيع الاشتراكات على مستوى المنصة
                       </p>
                     </div>
@@ -3399,7 +6280,7 @@ export default function SuperAdminPage() {
                     size="sm"
                     onClick={fetchReports}
                     disabled={isLoadingReports}
-                    className="gap-2 text-xs border-[#D6E0EC] cursor-pointer"
+                    className="gap-2 text-xs border-slate-200 bg-slate-100 hover:bg-slate-200 text-[#0b1c30] rounded-xl font-semibold cursor-pointer h-10"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isLoadingReports ? 'animate-spin' : ''}`} />
                     تحديث التقارير
@@ -3408,50 +6289,50 @@ export default function SuperAdminPage() {
 
                 {/* 4 Top KPI Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
-                    <p className="text-xs text-[#64748B] font-bold mb-1">إجمالي الإيرادات المحققة</p>
-                    <p className="text-2xl sm:text-3xl font-bold text-[#10233F]">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl shadow-xs flex flex-col justify-between">
+                    <p className="text-xs text-[#757682] font-medium mb-1">إجمالي الإيرادات المحققة</p>
+                    <p className="text-2xl sm:text-3xl font-bold text-[#0b1c30]">
                       {(reportsData?.totalRevenue ?? 0).toLocaleString()} ر.س
                     </p>
-                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md inline-block mt-2">
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full inline-block mt-2 w-fit">
                       ↑ {reportsData?.revenueMonthOverMonthChange ?? 0}% عن الشهر الماضي
                     </span>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
-                    <p className="text-xs text-[#64748B] font-bold mb-1">الاشتراكات النشطة</p>
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl shadow-xs flex flex-col justify-between">
+                    <p className="text-xs text-[#757682] font-medium mb-1">الاشتراكات النشطة</p>
                     <p className="text-2xl sm:text-3xl font-bold text-emerald-600">
                       {reportsData?.activeSubscriptions ?? 0}
                     </p>
-                    <p className="text-[11px] text-[#64748B] mt-2">اشتراكات مفعّلة حالياً</p>
+                    <p className="text-[11px] text-[#757682] mt-2">اشتراكات مفعّلة حالياً</p>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
-                    <p className="text-xs text-[#64748B] font-bold mb-1">إجمالي مستخدمي المنظومة</p>
-                    <p className="text-2xl sm:text-3xl font-bold text-blue-600">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl shadow-xs flex flex-col justify-between">
+                    <p className="text-xs text-[#757682] font-medium mb-1">إجمالي مستخدمي المنظومة</p>
+                    <p className="text-2xl sm:text-3xl font-bold text-[#00236f]">
                       {reportsData?.totalUsers ?? 0}
                     </p>
-                    <p className="text-[11px] text-[#64748B] mt-2">محامين، مدراء، وموظفين</p>
+                    <p className="text-[11px] text-[#757682] mt-2">محامين، مدراء، وموظفين</p>
                   </div>
 
-                  <div className="bg-white border border-[#D6E0EC] p-5 rounded-2xl shadow-xs">
-                    <p className="text-xs text-[#64748B] font-bold mb-1">إجمالي مكاتب المحاماة</p>
-                    <p className="text-2xl sm:text-3xl font-bold text-[#0B2A4A]">
+                  <div className="bg-white border border-[#e5eeff] p-4 rounded-xl shadow-xs flex flex-col justify-between">
+                    <p className="text-xs text-[#757682] font-medium mb-1">إجمالي مكاتب المحاماة</p>
+                    <p className="text-2xl sm:text-3xl font-bold text-[#0b1c30]">
                       {reportsData?.totalOffices ?? 0}
                     </p>
-                    <p className="text-[11px] text-[#64748B] mt-2">مكتب ومؤسسة معتمدة</p>
+                    <p className="text-[11px] text-[#757682] mt-2">مكتب ومؤسسة معتمدة</p>
                   </div>
                 </div>
 
                 {/* 2 Big Charts */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                  <div className="lg:col-span-7 bg-white border border-[#D6E0EC] rounded-2xl p-5 shadow-xs">
+                  <div className="lg:col-span-7 bg-white border border-[#e5eeff] rounded-xl p-5 shadow-xs">
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <h3 className="text-sm font-semibold text-[#10233F]">منحنى نمو الإيرادات (6 أشهر)</h3>
-                        <p className="text-[11px] text-[#64748B]">إجمالي المبالغ المحصلة شهرياً بالريال السعودي</p>
+                        <h3 className="text-sm font-bold text-[#00236f]">منحنى نمو الإيرادات (6 أشهر)</h3>
+                        <p className="text-[11px] text-[#757682]">إجمالي المبالغ المحصلة شهرياً بالريال السعودي</p>
                       </div>
-                      <Badge variant="outline" className="text-[10px] font-bold border-[#D6E0EC]">
+                      <Badge variant="outline" className="text-[10px] font-bold border-[#e5eeff] text-[#00236f] bg-[#eff4ff]">
                         آخر 6 أشهر
                       </Badge>
                     </div>
@@ -3464,19 +6345,19 @@ export default function SuperAdminPage() {
                         >
                           <defs>
                             <linearGradient id="reportsRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#C99732" stopOpacity={0.4} />
-                              <stop offset="95%" stopColor="#C99732" stopOpacity={0} />
+                              <stop offset="5%" stopColor="#00236f" stopOpacity={0.25} />
+                              <stop offset="95%" stopColor="#00236f" stopOpacity={0} />
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                          <XAxis dataKey="month" stroke="#64748B" fontSize={11} tickLine={false} axisLine={false} />
-                          <YAxis stroke="#64748B" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}`} />
+                          <XAxis dataKey="month" stroke="#757682" fontSize={11} tickLine={false} axisLine={false} />
+                          <YAxis stroke="#757682" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}`} />
                           <RechartsTooltip content={<ChartCustomTooltip />} />
                           <Area
                             type="monotone"
                             dataKey="amount"
                             name="الإيرادات (ر.س)"
-                            stroke="#C99732"
+                            stroke="#00236f"
                             strokeWidth={2.5}
                             fill="url(#reportsRevenueGrad)"
                           />
@@ -3485,10 +6366,10 @@ export default function SuperAdminPage() {
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5 bg-white border border-[#D6E0EC] rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+                  <div className="lg:col-span-5 bg-white border border-[#e5eeff] rounded-xl p-5 shadow-xs flex flex-col justify-between">
                     <div className="mb-2">
-                      <h3 className="text-sm font-semibold text-[#10233F]">توزيع الباقات والاشتراكات</h3>
-                      <p className="text-[11px] text-[#64748B]">نسبة المكاتب المشتركة بكل باقة</p>
+                      <h3 className="text-sm font-bold text-[#00236f]">توزيع الباقات والاشتراكات</h3>
+                      <p className="text-[11px] text-[#757682]">نسبة المكاتب المشتركة بكل باقة</p>
                     </div>
 
                     <div className="relative h-48 w-full flex items-center justify-center">
@@ -3513,7 +6394,7 @@ export default function SuperAdminPage() {
                       </ResponsiveContainer>
                     </div>
 
-                    <div className="space-y-1.5 pt-3 border-t border-[#D6E0EC]">
+                    <div className="space-y-1.5 pt-3 border-t border-[#e5eeff]">
                       {(reportsData?.subscriptionDistribution || []).map((dist, idx) => (
                         <div key={dist.plan_id || idx} className="flex items-center justify-between text-xs">
                           <div className="flex items-center gap-2">
@@ -3521,11 +6402,11 @@ export default function SuperAdminPage() {
                               className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
                               style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
                             />
-                            <span className="font-semibold text-[#10233F]">{dist.plan_name}</span>
+                            <span className="font-semibold text-[#0b1c30]">{dist.plan_name}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[#64748B]">{dist.count} مكتب</span>
-                            <Badge variant="outline" className="text-[10px] py-0 px-1.5 font-mono">
+                            <span className="text-[#757682]">{dist.count} مكتب</span>
+                            <Badge variant="outline" className="text-[10px] py-0 px-1.5 font-mono bg-slate-50 border-slate-200">
                               {dist.percentage}%
                             </Badge>
                           </div>
@@ -3536,13 +6417,13 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Plans Performance Table */}
-                <div className="bg-white border border-[#D6E0EC] rounded-2xl overflow-hidden shadow-xs">
-                  <div className="p-4 border-b border-[#D6E0EC]">
-                    <h3 className="text-sm font-bold text-[#10233F]">تفاصيل أداء باقات الاشتراك</h3>
+                <div className="bg-white border border-[#e5eeff] rounded-xl overflow-hidden shadow-xs">
+                  <div className="p-4 border-b border-[#e5eeff] bg-white">
+                    <h3 className="text-sm font-bold text-[#00236f]">تفاصيل أداء باقات الاشتراك</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-right text-xs">
-                      <thead className="bg-slate-50 border-b border-[#D6E0EC] font-bold text-[#64748B]">
+                      <thead className="bg-[#eff4ff] border-b border-[#e5eeff] font-bold text-[#00236f]">
                         <tr>
                           <th className="p-3.5">اسم الباقة</th>
                           <th className="p-3.5">المعرف (Slug)</th>
@@ -3552,22 +6433,22 @@ export default function SuperAdminPage() {
                           <th className="p-3.5">نسبة الانتشار</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#D6E0EC] text-[#10233F]">
+                      <tbody className="divide-y divide-[#e5eeff] text-[#0b1c30]">
                         {plans.map((p) => {
                           const dist = (reportsData?.subscriptionDistribution || []).find((d) => d.plan_id === p.id);
                           return (
-                            <tr key={p.id} className="hover:bg-slate-50/60">
+                            <tr key={p.id} className="hover:bg-[#f8f9ff] transition-colors">
                               <td className="p-3.5 font-bold">{p.name}</td>
-                              <td className="p-3.5 font-mono text-[#64748B]">{p.slug}</td>
-                              <td className="p-3.5 font-bold text-[#0B2A4A]">{p.price ? `${p.price} ر.س` : 'مخصص'}</td>
+                              <td className="p-3.5 font-mono text-[#757682]">{p.slug}</td>
+                              <td className="p-3.5 font-bold text-[#00236f]">{p.price ? `${p.price} ر.س` : 'مخصص'}</td>
                               <td className="p-3.5">{p.office_count ?? 0} مكتب</td>
                               <td className="p-3.5">
-                                <Badge variant="outline" className="text-[10px] border-[#D6E0EC]">
+                                <Badge variant="outline" className="text-[10px] border-slate-200 bg-slate-50 text-[#444651]">
                                   {p.ai_quota_limit} تحليل / شهر
                                 </Badge>
                               </td>
                               <td className="p-3.5">
-                                <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">
+                                <Badge variant="outline" className="text-[10px] bg-[#eff4ff] text-[#00236f] border-[#dce1ff]">
                                   {dist?.percentage ?? 0}%
                                 </Badge>
                               </td>
@@ -3581,20 +6462,20 @@ export default function SuperAdminPage() {
               </div>
             )}
 
-            {/* SECTION 3: AUDIT LOG */}
+            {/* SECTION 7: AUDIT LOG */}
             {currentSection === 'audit' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-card border border-border p-5 rounded-2xl shadow-xs">
+                <div className="bg-white rounded-xl shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-[#e5eeff]">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                      <Clock className="w-6 h-6" />
+                    <div className="w-10 h-10 rounded-lg bg-[#dce1ff] flex items-center justify-center text-[#00236f] shadow-xs">
+                      <Clock className="w-5 h-5" />
                     </div>
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#00236f]">
                         سجل أحداث المنصة (Audit Log)
                       </h1>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-xs text-[#757682] mt-0.5">
                         تتبع وتدقيق العمليات الإدارية الحساسة، التعديلات على الاشتراكات، وحركات المكاتب
                       </p>
                     </div>
@@ -3603,7 +6484,7 @@ export default function SuperAdminPage() {
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     {/* Office filter selector */}
                     <div className="flex items-center gap-2 flex-1 sm:flex-initial">
-                      <Filter className="w-4 h-4 text-muted-foreground shrink-0" />
+                      <Filter className="w-4 h-4 text-[#757682] shrink-0" />
                       <select
                         value={auditOfficeFilter}
                         onChange={(e) => {
@@ -3611,7 +6492,7 @@ export default function SuperAdminPage() {
                           setAuditOfficeFilter(val);
                           fetchAuditLogs(1, val);
                         }}
-                        className="text-xs border border-border rounded-lg bg-background p-2 focus:ring-1 focus:ring-primary w-full sm:w-56"
+                        className="text-xs border border-slate-200 rounded-lg bg-white p-2 focus:border-[#00236f] w-full sm:w-56"
                       >
                         <option value="all">جميع المكاتب (الكل)</option>
                         {admins.map((adm) => (
@@ -3627,7 +6508,7 @@ export default function SuperAdminPage() {
                       size="sm"
                       onClick={() => fetchAuditLogs(auditPage, auditOfficeFilter)}
                       disabled={isLoadingAudit}
-                      className="gap-2 text-xs shrink-0"
+                      className="gap-2 text-xs border-slate-200 bg-slate-100 hover:bg-slate-200 text-[#0b1c30] rounded-xl font-semibold cursor-pointer h-10 shrink-0"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAudit ? 'animate-spin' : ''}`} />
                       تحديث
@@ -3636,10 +6517,10 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Audit Table */}
-                <div className="bg-card border border-border rounded-xl shadow-xs overflow-hidden">
+                <div className="bg-white border border-[#e5eeff] rounded-xl shadow-xs overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-right text-xs">
-                      <thead className="bg-muted/50 border-b border-border font-bold text-muted-foreground">
+                      <thead className="bg-[#eff4ff] border-b border-[#e5eeff] font-bold text-[#00236f]">
                         <tr>
                           <th className="p-3.5">الفاعل (المشرف)</th>
                           <th className="p-3.5">نوع الإجراء</th>
@@ -3648,17 +6529,17 @@ export default function SuperAdminPage() {
                           <th className="p-3.5">التاريخ والوقت</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border font-medium">
+                      <tbody className="divide-y divide-[#e5eeff] font-medium text-[#0b1c30]">
                         {isLoadingAudit ? (
                           <tr>
-                            <td colSpan={5} className="text-center p-8 text-muted-foreground">
-                              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2" />
+                            <td colSpan={5} className="text-center p-8 text-[#757682]">
+                              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#00236f] mx-auto mb-2" />
                               جارٍ تحميل سجل الأحداث...
                             </td>
                           </tr>
                         ) : auditLogs.length === 0 ? (
                           <tr>
-                            <td colSpan={5} className="text-center p-8 text-muted-foreground">
+                            <td colSpan={5} className="text-center p-8 text-[#757682]">
                               لا توجد أحداث مسجلة في هذا النطاق حالياً.
                             </td>
                           </tr>
@@ -3670,12 +6551,12 @@ export default function SuperAdminPage() {
                               : null;
 
                             return (
-                              <tr key={log.id} className="hover:bg-muted/30 transition-colors">
+                              <tr key={log.id} className="hover:bg-[#f8f9ff] transition-colors">
                                 <td className="p-3.5">
-                                  <div className="font-bold text-foreground">
+                                  <div className="font-bold text-[#0b1c30]">
                                     {log.actor_username || 'مشرف المنصة'}
                                   </div>
-                                  <div className="text-[10px] text-muted-foreground font-mono">
+                                  <div className="text-[10px] text-[#757682] font-mono">
                                     {log.actor_id}
                                   </div>
                                 </td>
@@ -3689,27 +6570,27 @@ export default function SuperAdminPage() {
                                 <td className="p-3.5">
                                   {matchedOffice ? (
                                     <div>
-                                      <div className="font-bold text-foreground">
+                                      <div className="font-bold text-[#0b1c30]">
                                         {matchedOffice.office_name}
                                       </div>
-                                      <div className="text-[10px] text-muted-foreground font-mono">
+                                      <div className="text-[10px] text-[#757682] font-mono">
                                         {matchedOffice.username}
                                       </div>
                                     </div>
                                   ) : log.target_office_id ? (
-                                    <span className="font-mono text-[10px] text-muted-foreground">
+                                    <span className="font-mono text-[10px] text-[#757682]">
                                       {log.target_office_id}
                                     </span>
                                   ) : (
-                                    <span className="text-muted-foreground">—</span>
+                                    <span className="text-[#757682]">—</span>
                                   )}
                                 </td>
 
-                                <td className="p-3.5 text-muted-foreground max-w-xs truncate">
+                                <td className="p-3.5 text-[#444651] max-w-xs truncate">
                                   {renderAuditDetails(log.details)}
                                 </td>
 
-                                <td className="p-3.5 text-muted-foreground text-[11px] whitespace-nowrap">
+                                <td className="p-3.5 text-[#757682] text-[11px] whitespace-nowrap">
                                   {formatDateTimeDisplay(log.created_at)}
                                 </td>
                               </tr>
@@ -3722,7 +6603,7 @@ export default function SuperAdminPage() {
 
                   {/* Pagination Controls */}
                   {auditTotalPages > 1 && (
-                    <div className="p-3.5 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
+                    <div className="p-3.5 border-t border-[#e5eeff] flex items-center justify-between text-xs text-[#757682] bg-white">
                       <span>
                         صفحة {auditPage} من {auditTotalPages} (إجمالي {auditTotal} حدث)
                       </span>
@@ -3732,7 +6613,7 @@ export default function SuperAdminPage() {
                           size="sm"
                           disabled={auditPage <= 1 || isLoadingAudit}
                           onClick={() => fetchAuditLogs(auditPage - 1, auditOfficeFilter)}
-                          className="h-8 text-xs gap-1"
+                          className="h-8 text-xs gap-1 border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer"
                         >
                           <ChevronRight className="w-3.5 h-3.5" />
                           السابق
@@ -3742,7 +6623,7 @@ export default function SuperAdminPage() {
                           size="sm"
                           disabled={auditPage >= auditTotalPages || isLoadingAudit}
                           onClick={() => fetchAuditLogs(auditPage + 1, auditOfficeFilter)}
-                          className="h-8 text-xs gap-1"
+                          className="h-8 text-xs gap-1 border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer"
                         >
                           التالي
                           <ChevronLeft className="w-3.5 h-3.5" />
@@ -3758,16 +6639,16 @@ export default function SuperAdminPage() {
             {currentSection === 'settings' && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-card border border-border p-5 rounded-2xl shadow-xs">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white border border-[#e5eeff] p-5 rounded-xl shadow-xs">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                    <div className="w-12 h-12 rounded-xl bg-[#eff4ff] border border-[#dce1ff] flex items-center justify-center text-[#00236f]">
                       <SlidersHorizontal className="w-6 h-6" />
                     </div>
                     <div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+                      <h1 className="text-xl sm:text-2xl font-bold text-[#0b1c30]">
                         إعدادات المنصة العامة (Platform Settings)
                       </h1>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-xs text-slate-500 mt-0.5">
                         تهيئة الخصائص التشغيلية، روابط التفعيل، والتواصل المؤسسي للدعم الفني
                       </p>
                     </div>
@@ -3778,7 +6659,7 @@ export default function SuperAdminPage() {
                     size="sm"
                     onClick={fetchSettings}
                     disabled={isLoadingSettings}
-                    className="gap-2 text-xs"
+                    className="gap-2 text-xs border-[#dce1ff] text-[#00236f] hover:bg-[#eff4ff] font-semibold"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isLoadingSettings ? 'animate-spin' : ''}`} />
                     إعادة تحميل
@@ -3786,15 +6667,15 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Database Connection Test Card */}
-                <div className="bg-card border border-border rounded-2xl p-6 shadow-xs max-w-2xl space-y-4">
+                <div className="bg-white border border-[#e5eeff] rounded-xl p-6 shadow-xs max-w-2xl space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center shrink-0">
                         <Database className="w-5 h-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-foreground">فحص اتصال قاعدة البيانات (Database Check)</h3>
-                        <p className="text-xs text-muted-foreground">
+                        <h3 className="text-sm font-bold text-[#0b1c30]">فحص اتصال قاعدة البيانات (Database Check)</h3>
+                        <p className="text-xs text-slate-500">
                           التحقق الفوري من سلامة الربط بقاعدة بيانات Supabase PostgreSQL وزمن الاستجابة
                         </p>
                       </div>
@@ -3806,7 +6687,7 @@ export default function SuperAdminPage() {
                       size="sm"
                       disabled={isTestingDb}
                       onClick={handleTestDbConnection}
-                      className="gap-2 text-xs font-bold border-primary/30 text-primary hover:bg-primary/5 shrink-0"
+                      className="gap-2 text-xs font-bold border-[#00236f]/30 text-[#00236f] hover:bg-[#eff4ff] shrink-0"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isTestingDb ? 'animate-spin' : ''}`} />
                       <span>{isTestingDb ? 'جارٍ الفحص...' : 'فحص الاتصال الآن ⚡'}</span>
@@ -3817,8 +6698,8 @@ export default function SuperAdminPage() {
                     <div
                       className={`p-4 rounded-xl border text-xs space-y-2.5 transition-all ${
                         dbTestResult.connected
-                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
-                          : 'bg-destructive/10 border-destructive/30 text-destructive'
+                          ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
+                          : 'bg-rose-50/80 border-rose-200 text-rose-800'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -3830,7 +6711,7 @@ export default function SuperAdminPage() {
                             </>
                           ) : (
                             <>
-                              <AlertCircle className="w-5 h-5 text-destructive" />
+                              <AlertCircle className="w-5 h-5 text-rose-600" />
                               <span>تعذر الاتصال بقاعدة البيانات ✕</span>
                             </>
                           )}
@@ -3840,8 +6721,8 @@ export default function SuperAdminPage() {
                             variant="outline"
                             className={`text-[11px] font-mono ${
                               dbTestResult.connected
-                                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                                : 'bg-destructive/20 text-destructive border-destructive/40'
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                : 'bg-rose-100 text-rose-800 border-rose-300'
                             }`}
                           >
                             {dbTestResult.latencyMs} ms
@@ -3854,7 +6735,7 @@ export default function SuperAdminPage() {
                       </p>
 
                       {dbTestResult.host && (
-                        <div className="pt-2 border-t border-border/40 flex items-center gap-4 text-[11px] text-muted-foreground font-mono">
+                        <div className="pt-2 border-t border-slate-200/60 flex items-center gap-4 text-[11px] text-slate-500 font-mono">
                           <span>الخادم: {dbTestResult.host}</span>
                           {dbTestResult.tableName && <span>الجدول الأساسي: {dbTestResult.tableName}</span>}
                         </div>
@@ -3864,11 +6745,11 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Form Card */}
-                <div className="bg-card border border-border rounded-2xl p-6 shadow-xs max-w-2xl">
+                <div className="bg-white border border-[#e5eeff] rounded-xl p-6 shadow-xs max-w-2xl">
                   <form onSubmit={handleSaveSettings} className="space-y-5">
                     {/* Expiry hours */}
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold text-foreground">
+                      <Label className="text-xs font-bold text-[#0b1c30]">
                         صلاحية روابط تفعيل حسابات المحامين (بالساعات) *
                       </Label>
                       <Input
@@ -3883,15 +6764,15 @@ export default function SuperAdminPage() {
                             activation_link_expiry_hours: Math.max(1, Number(e.target.value) || 48),
                           })
                         }
-                        className="text-xs h-9 font-mono max-w-xs"
+                        className="text-xs h-9 font-mono max-w-xs border-slate-200 focus:border-[#00236f]"
                       />
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-[11px] text-slate-500">
                         المدة الزمنية المتاحة للأعضاء الجدد لتأكيد وتفعيل حساباتهم بعد إرسال دعوة التفعيل عبر البريد الإلكتروني (الافتراضي: 48 ساعة).
                       </p>
                     </div>
 
                     {/* Registration toggle */}
-                    <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
+                    <div className="p-3.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] space-y-1">
                       <label className="flex items-center gap-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -3902,20 +6783,20 @@ export default function SuperAdminPage() {
                               new_office_registration_enabled: e.target.checked,
                             })
                           }
-                          className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                          className="w-4 h-4 rounded border-slate-300 text-[#00236f] focus:ring-[#00236f]"
                         />
-                        <span className="text-xs font-bold text-foreground">
+                        <span className="text-xs font-bold text-[#0b1c30]">
                           السماح بالتسجيل الذاتي للمكاتب الجديدة
                         </span>
                       </label>
-                      <p className="text-[11px] text-muted-foreground pr-7">
+                      <p className="text-[11px] text-slate-500 pr-7">
                         عند التعطيل، يقتصر إنشاء مكاتب المحاماة الجديدة على المشرف العام حصراً من خلال هذه البوابة.
                       </p>
                     </div>
 
                     {/* Support Contact Email */}
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold text-foreground">
+                      <Label className="text-xs font-bold text-[#0b1c30]">
                         البريد الإلكتروني للدعم الفني للمنصة
                       </Label>
                       <Input
@@ -3928,16 +6809,16 @@ export default function SuperAdminPage() {
                             support_contact_email: e.target.value,
                           })
                         }
-                        className="text-xs h-9"
+                        className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                       />
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-[11px] text-slate-500">
                         البريد الذي يظهر لمكاتب المحاماة عند طلب المساعدة الفنية أو الاستفسارات.
                       </p>
                     </div>
 
                     {/* Support Contact Phone */}
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold text-foreground">
+                      <Label className="text-xs font-bold text-[#0b1c30]">
                         رقم هاتف / واتساب الدعم الفني للمنصة
                       </Label>
                       <Input
@@ -3950,18 +6831,18 @@ export default function SuperAdminPage() {
                             support_contact_phone: e.target.value,
                           })
                         }
-                        className="text-xs h-9 font-mono"
+                        className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                       />
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-[11px] text-slate-500">
                         قناة التواصل السريع لحل المشكلات الطارئة والاستفسارات العاجلة.
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-border flex items-center justify-end">
+                    <div className="pt-3 border-t border-[#e5eeff] flex items-center justify-end">
                       <Button
                         type="submit"
                         disabled={isSavingSettings}
-                        className="gap-2 text-xs font-bold"
+                        className="gap-2 text-xs font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-10"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         {isSavingSettings ? 'جارٍ الحفظ...' : 'حفظ إعدادات المنصة'}
@@ -3978,17 +6859,22 @@ export default function SuperAdminPage() {
 
       {/* Add Office Admin Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-primary" />
-                <h3 className="text-base font-bold text-foreground">إضافة مكتب محاماة واشتراك جديد</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#e5eeff] pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center shrink-0">
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#00236f]">إضافة مكتب محاماة واشتراك جديد</h3>
+                  <p className="text-[11px] text-slate-500">إنشاء حساب مسؤول جديد وربطه بباقة اشتراك</p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold"
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer transition-colors"
               >
                 ✕
               </button>
@@ -3996,71 +6882,71 @@ export default function SuperAdminPage() {
 
             <form onSubmit={handleCreateAdmin} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <Label className="text-xs">اسم مكتب المحاماة *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">اسم مكتب المحاماة *</Label>
                 <Input
                   required
                   placeholder="مثال: مكتب النور للمحاماة والاستشارات"
                   value={formData.office_name}
                   onChange={(e) => setFormData({ ...formData, office_name: e.target.value })}
-                  className="text-xs h-9"
+                  className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">اسم المستخدم للأدمن *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">اسم المستخدم للأدمن *</Label>
                   <Input
                     required
                     placeholder="admin_office"
                     value={formData.username}
                     onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">كلمة المرور *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">كلمة المرور *</Label>
                   <Input
                     required
                     type="password"
                     placeholder="••••••••"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">اسم المشرف المسؤول</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">اسم المشرف المسؤول</Label>
                   <Input
                     placeholder="أ. محمد أحمد"
                     value={formData.display_name}
                     onChange={(e) => setFormData({ ...formData, display_name: e.target.value })}
-                    className="text-xs h-9"
+                    className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">البريد الإلكتروني</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">البريد الإلكتروني</Label>
                   <Input
                     type="email"
                     placeholder="office@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="text-xs h-9"
+                    className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">باقة الاشتراك *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">باقة الاشتراك *</Label>
                   <select
                     value={formData.plan_id}
                     onChange={(e) => handlePlanChange(e.target.value)}
-                    className="w-full text-xs border border-border rounded-lg bg-background p-2 focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs border border-slate-200 rounded-lg bg-white p-2 focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                   >
                     {plans.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -4071,11 +6957,11 @@ export default function SuperAdminPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">دورة الفوترة</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">دورة الفوترة</Label>
                   <select
                     value={formData.billing_cycle}
                     onChange={(e) => setFormData({ ...formData, billing_cycle: e.target.value as any })}
-                    className="w-full text-xs border border-border rounded-lg bg-background p-2 focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs border border-slate-200 rounded-lg bg-white p-2 focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                   >
                     <option value="annual">سنوية (سنة كاملة)</option>
                     <option value="monthly">شهرية</option>
@@ -4085,33 +6971,33 @@ export default function SuperAdminPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">تاريخ انتهاء الاشتراك *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">تاريخ انتهاء الاشتراك *</Label>
                   <Input
                     type="date"
                     required
                     value={formData.subscription_end_date}
                     onChange={(e) => setFormData({ ...formData, subscription_end_date: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">رقم الهاتف للتواصل</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">رقم الهاتف للتواصل</Label>
                   <Input
                     placeholder="+966500000000"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               {/* Custom AI Quota Override toggle */}
-              <div className="p-3 bg-muted/40 rounded-xl border border-border space-y-2">
+              <div className="p-3 bg-[#f8f9ff] rounded-xl border border-[#e5eeff] space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-foreground">تخصيص حصة الذكاء الاصطناعي لهذا المكتب</span>
-                    <p className="text-[10px] text-muted-foreground">
+                    <span className="font-bold text-[#0b1c30]">تخصيص حصة الذكاء الاصطناعي لهذا المكتب</span>
+                    <p className="text-[10px] text-slate-500">
                       تجاوز الحصة الافتراضية للباقة ({plans.find((p) => p.id === formData.plan_id)?.ai_quota_limit ?? 100} تحليل)
                     </p>
                   </div>
@@ -4119,13 +7005,13 @@ export default function SuperAdminPage() {
                     type="checkbox"
                     checked={formData.isCustomQuota}
                     onChange={(e) => handleCustomQuotaToggle(e.target.checked)}
-                    className="w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                    className="w-4 h-4 rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] cursor-pointer"
                   />
                 </div>
 
                 {formData.isCustomQuota && (
-                  <div className="pt-2 border-t border-border/60">
-                    <Label className="text-xs">حصة التحليلات الشهرية المخصصة *</Label>
+                  <div className="pt-2 border-t border-[#e5eeff]">
+                    <Label className="text-xs font-bold text-[#0b1c30]">حصة التحليلات الشهرية المخصصة *</Label>
                     <Input
                       type="number"
                       min={0}
@@ -4138,68 +7024,68 @@ export default function SuperAdminPage() {
                           ai_quota_limit: Number(e.target.value) || 0,
                         })
                       }
-                      className="text-xs h-8 font-mono mt-1"
+                      className="text-xs h-8 font-mono mt-1 border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
                 )}
               </div>
 
               {/* Legal & Billing Details */}
-              <div className="p-3 bg-muted/20 rounded-xl border border-border space-y-3">
-                <div className="font-bold text-foreground text-xs">بيانات السجل التجاري والفوترة للمكتب</div>
+              <div className="p-3 bg-[#f8f9ff] rounded-xl border border-[#e5eeff] space-y-3">
+                <div className="font-bold text-[#0b1c30] text-xs">بيانات السجل التجاري والفوترة للمكتب</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs">رقم السجل التجاري</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">رقم السجل التجاري</Label>
                     <Input
                       placeholder="1010XXXXXX"
                       value={formData.commercial_registration_number}
                       onChange={(e) => setFormData({ ...formData, commercial_registration_number: e.target.value })}
-                      className="text-xs h-9 font-mono"
+                      className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                       dir="ltr"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">عنوان المكتب / المقر</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">عنوان المكتب / المقر</Label>
                     <Input
                       placeholder="الرياض - حي العليا - طريق الملك فهد"
                       value={formData.office_address}
                       onChange={(e) => setFormData({ ...formData, office_address: e.target.value })}
-                      className="text-xs h-9"
+                      className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs">اسم مسؤول الفوترة</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">اسم مسؤول الفوترة</Label>
                     <Input
                       placeholder="أ. عبد الله المحاسب"
                       value={formData.billing_contact_name}
                       onChange={(e) => setFormData({ ...formData, billing_contact_name: e.target.value })}
-                      className="text-xs h-9"
+                      className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">هاتف الفوترة</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">هاتف الفوترة</Label>
                     <Input
                       placeholder="05XXXXXXXX"
                       value={formData.billing_contact_phone}
                       onChange={(e) => setFormData({ ...formData, billing_contact_phone: e.target.value })}
-                      className="text-xs h-9 font-mono"
+                      className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                       dir="ltr"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">بريد الفوترة</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">بريد الفوترة</Label>
                     <Input
                       type="email"
                       placeholder="billing@lawfirm.sa"
                       value={formData.billing_contact_email}
                       onChange={(e) => setFormData({ ...formData, billing_contact_email: e.target.value })}
-                      className="text-xs h-9 font-mono"
+                      className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                       dir="ltr"
                     />
                   </div>
@@ -4207,25 +7093,25 @@ export default function SuperAdminPage() {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs">ملاحظات الاشتراك / العقد</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">ملاحظات الاشتراك / العقد</Label>
                 <Textarea
                   placeholder="أي شروط خاصة أو ملاحظات إدارية..."
                   value={formData.subscription_notes}
                   onChange={(e) => setFormData({ ...formData, subscription_notes: e.target.value })}
-                  className="text-xs min-h-[60px]"
+                  className="text-xs min-h-[60px] border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e5eeff]">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="text-xs"
+                  className="text-xs border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-semibold px-4 h-9 cursor-pointer"
                 >
                   إلغاء
                 </Button>
-                <Button type="submit" className="text-xs font-bold gap-1.5">
+                <Button type="submit" className="text-xs font-bold gap-1.5 bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer">
                   <UserPlus className="w-4 h-4" />
                   إنشاء الحساب وتفعيل الاشتراك
                 </Button>
@@ -4237,19 +7123,24 @@ export default function SuperAdminPage() {
 
       {/* Edit Office Admin Modal */}
       {isEditModalOpen && selectedAdmin && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-primary" />
-                <h3 className="text-base font-bold text-foreground">
-                  تعديل مكتب: {selectedAdmin.office_name} ({selectedAdmin.username})
-                </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#e5eeff] pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center shrink-0">
+                  <Building2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#00236f]">
+                    تعديل مكتب: {selectedAdmin.office_name} ({selectedAdmin.username})
+                  </h3>
+                  <p className="text-[11px] text-slate-500">تحديث بيانات المكتب وحصة الاستخدام وحالة الاشتراك</p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold"
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer transition-colors"
               >
                 ✕
               </button>
@@ -4257,44 +7148,44 @@ export default function SuperAdminPage() {
 
             <form onSubmit={handleUpdateAdmin} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <Label className="text-xs">اسم مكتب المحاماة *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">اسم مكتب المحاماة *</Label>
                 <Input
                   required
                   value={formData.office_name}
                   onChange={(e) => setFormData({ ...formData, office_name: e.target.value })}
-                  className="text-xs h-9"
+                  className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">اسم المشرف المسؤول</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">اسم المشرف المسؤول</Label>
                   <Input
                     value={formData.display_name}
                     onChange={(e) => setFormData({ ...formData, display_name: e.target.value })}
-                    className="text-xs h-9"
+                    className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">تغيير كلمة المرور (اختياري)</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">تغيير كلمة المرور (اختياري)</Label>
                   <Input
                     type="password"
                     placeholder="اتركه فارغاً دون تغيير"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">باقة الاشتراك</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">باقة الاشتراك</Label>
                   <select
                     value={formData.plan_id}
                     onChange={(e) => handlePlanChange(e.target.value)}
-                    className="w-full text-xs border border-border rounded-lg bg-background p-2 focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs border border-slate-200 rounded-lg bg-white p-2 focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                   >
                     {plans.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -4305,11 +7196,11 @@ export default function SuperAdminPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">دورة الفوترة</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">دورة الفوترة</Label>
                   <select
                     value={formData.billing_cycle}
                     onChange={(e) => setFormData({ ...formData, billing_cycle: e.target.value as any })}
-                    className="w-full text-xs border border-border rounded-lg bg-background p-2 focus:ring-1 focus:ring-primary"
+                    className="w-full text-xs border border-slate-200 rounded-lg bg-white p-2 focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                   >
                     <option value="annual">سنوية</option>
                     <option value="monthly">شهرية</option>
@@ -4319,31 +7210,31 @@ export default function SuperAdminPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">تاريخ انتهاء الاشتراك</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">تاريخ انتهاء الاشتراك</Label>
                   <Input
                     type="date"
                     value={formData.subscription_end_date}
                     onChange={(e) => setFormData({ ...formData, subscription_end_date: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">الهاتف</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">الهاتف</Label>
                   <Input
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               {/* Custom Quota Override */}
-              <div className="p-3 bg-muted/40 rounded-xl border border-border space-y-2">
+              <div className="p-3 bg-[#f8f9ff] rounded-xl border border-[#e5eeff] space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-foreground">تخصيص حصة الذكاء الاصطناعي لهذا المكتب</span>
-                    <p className="text-[10px] text-muted-foreground">
+                    <span className="font-bold text-[#0b1c30]">تخصيص حصة الذكاء الاصطناعي لهذا المكتب</span>
+                    <p className="text-[10px] text-slate-500">
                       تجاوز الحصة الافتراضية للباقة ({plans.find((p) => p.id === formData.plan_id)?.ai_quota_limit ?? 100} تحليل)
                     </p>
                   </div>
@@ -4351,13 +7242,13 @@ export default function SuperAdminPage() {
                     type="checkbox"
                     checked={formData.isCustomQuota}
                     onChange={(e) => handleCustomQuotaToggle(e.target.checked)}
-                    className="w-4 h-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                    className="w-4 h-4 rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] cursor-pointer"
                   />
                 </div>
 
                 {formData.isCustomQuota && (
-                  <div className="pt-2 border-t border-border/60">
-                    <Label className="text-xs">حصة التحليلات الشهرية المخصصة *</Label>
+                  <div className="pt-2 border-t border-[#e5eeff]">
+                    <Label className="text-xs font-bold text-[#0b1c30]">حصة التحليلات الشهرية المخصصة *</Label>
                     <Input
                       type="number"
                       min={0}
@@ -4370,68 +7261,68 @@ export default function SuperAdminPage() {
                           ai_quota_limit: Number(e.target.value) || 0,
                         })
                       }
-                      className="text-xs h-8 font-mono mt-1"
+                      className="text-xs h-8 font-mono mt-1 border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
                 )}
               </div>
 
               {/* Legal & Billing Details */}
-              <div className="p-3 bg-muted/20 rounded-xl border border-border space-y-3">
-                <div className="font-bold text-foreground text-xs">بيانات السجل التجاري والفوترة للمكتب</div>
+              <div className="p-3 bg-[#f8f9ff] rounded-xl border border-[#e5eeff] space-y-3">
+                <div className="font-bold text-[#0b1c30] text-xs">بيانات السجل التجاري والفوترة للمكتب</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs">رقم السجل التجاري</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">رقم السجل التجاري</Label>
                     <Input
                       placeholder="1010XXXXXX"
                       value={formData.commercial_registration_number}
                       onChange={(e) => setFormData({ ...formData, commercial_registration_number: e.target.value })}
-                      className="text-xs h-9 font-mono"
+                      className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                       dir="ltr"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">عنوان المكتب / المقر</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">عنوان المكتب / المقر</Label>
                     <Input
                       placeholder="الرياض - حي العليا - طريق الملك فهد"
                       value={formData.office_address}
                       onChange={(e) => setFormData({ ...formData, office_address: e.target.value })}
-                      className="text-xs h-9"
+                      className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <Label className="text-xs">اسم مسؤول الفوترة</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">اسم مسؤول الفوترة</Label>
                     <Input
                       placeholder="أ. عبد الله المحاسب"
                       value={formData.billing_contact_name}
                       onChange={(e) => setFormData({ ...formData, billing_contact_name: e.target.value })}
-                      className="text-xs h-9"
+                      className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">هاتف الفوترة</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">هاتف الفوترة</Label>
                     <Input
                       placeholder="05XXXXXXXX"
                       value={formData.billing_contact_phone}
                       onChange={(e) => setFormData({ ...formData, billing_contact_phone: e.target.value })}
-                      className="text-xs h-9 font-mono"
+                      className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                       dir="ltr"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs">بريد الفوترة</Label>
+                    <Label className="text-xs font-bold text-[#0b1c30]">بريد الفوترة</Label>
                     <Input
                       type="email"
                       placeholder="billing@lawfirm.sa"
                       value={formData.billing_contact_email}
                       onChange={(e) => setFormData({ ...formData, billing_contact_email: e.target.value })}
-                      className="text-xs h-9 font-mono"
+                      className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                       dir="ltr"
                     />
                   </div>
@@ -4439,24 +7330,24 @@ export default function SuperAdminPage() {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs">ملاحظات الاشتراك</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">ملاحظات الاشتراك</Label>
                 <Textarea
                   value={formData.subscription_notes}
                   onChange={(e) => setFormData({ ...formData, subscription_notes: e.target.value })}
-                  className="text-xs min-h-[60px]"
+                  className="text-xs min-h-[60px] border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e5eeff]">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="text-xs"
+                  className="text-xs border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-semibold px-4 h-9 cursor-pointer"
                 >
                   إلغاء
                 </Button>
-                <Button type="submit" className="text-xs font-bold gap-1.5">
+                <Button type="submit" className="text-xs font-bold gap-1.5 bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer">
                   <CheckCircle2 className="w-4 h-4" />
                   حفظ التعديلات
                 </Button>
@@ -4468,17 +7359,22 @@ export default function SuperAdminPage() {
 
       {/* Add Subscription Plan Modal */}
       {isAddPlanModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <Layers className="w-5 h-5 text-primary" />
-                <h3 className="text-base font-bold text-foreground">إنشاء باقة اشتراك جديدة</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#e5eeff] pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center shrink-0">
+                  <Layers className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#00236f]">إنشاء باقة اشتراك جديدة</h3>
+                  <p className="text-[11px] text-slate-500">تحديد معايير التسعير، حصة التحليلات والميزات</p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddPlanModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold"
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer transition-colors"
               >
                 ✕
               </button>
@@ -4486,41 +7382,41 @@ export default function SuperAdminPage() {
 
             <form onSubmit={handleCreatePlan} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <Label className="text-xs">اسم الباقة (بالعربية) *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">اسم الباقة (بالعربية) *</Label>
                 <Input
                   required
                   placeholder="مثال: الباقة الفضية / الأساسية"
                   value={planFormData.name}
                   onChange={(e) => setPlanFormData({ ...planFormData, name: e.target.value })}
-                  className="text-xs h-9"
+                  className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">معرّف الباقة الإنجليزي (Slug) *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">معرّف الباقة الإنجليزي (Slug) *</Label>
                   <Input
                     required
                     placeholder="basic / silver / enterprise"
                     value={planFormData.slug}
                     onChange={(e) => setPlanFormData({ ...planFormData, slug: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">السعر للعرض (ر.س)</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">السعر للعرض (ر.س)</Label>
                   <Input
                     placeholder="199"
                     value={planFormData.price}
                     onChange={(e) => setPlanFormData({ ...planFormData, price: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs">حصة تحليلات الذكاء الاصطناعي الافتراضية *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">حصة تحليلات الذكاء الاصطناعي الافتراضية *</Label>
                 <Input
                   type="number"
                   required
@@ -4528,14 +7424,14 @@ export default function SuperAdminPage() {
                   placeholder="100"
                   value={planFormData.ai_quota_limit}
                   onChange={(e) => setPlanFormData({ ...planFormData, ai_quota_limit: Number(e.target.value) })}
-                  className="text-xs h-9 font-mono"
+                  className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-border">
-                <Label className="text-xs font-bold text-foreground">ميزات وخصائص الباقة:</Label>
+              <div className="space-y-2 pt-2 border-t border-[#e5eeff]">
+                <Label className="text-xs font-bold text-[#0b1c30]">ميزات وخصائص الباقة:</Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.google_sheets_export ?? true}
@@ -4545,12 +7441,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, google_sheets_export: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">تصدير Google Sheets المباشر</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">تصدير Google Sheets المباشر</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.whatsapp_reminders ?? false}
@@ -4560,12 +7456,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, whatsapp_reminders: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">تذكيرات ورسائل واتساب</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">تذكيرات ورسائل واتساب</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.ai_assistant ?? true}
@@ -4575,12 +7471,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, ai_assistant: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">المساعد القانوني الذكي</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">المساعد القانوني الذكي</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.court_session_analytics ?? false}
@@ -4590,12 +7486,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, court_session_analytics: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">إحصائيات وتحليلات الجلسات</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">إحصائيات وتحليلات الجلسات</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.custom_branding ?? false}
@@ -4605,13 +7501,13 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, custom_branding: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">تخصيص الهوية والشعار</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">تخصيص الهوية والشعار</span>
                   </label>
 
-                  <div className="space-y-1 p-2 rounded-lg border border-border bg-muted/20">
-                    <Label className="text-[11px] font-medium">الحد الأقصى للمستخدمين</Label>
+                  <div className="space-y-1 p-2 rounded-xl border border-[#e5eeff] bg-[#f8f9ff]">
+                    <Label className="text-[11px] font-semibold text-[#0b1c30]">الحد الأقصى للمستخدمين</Label>
                     <Input
                       type="number"
                       min={1}
@@ -4623,22 +7519,22 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, max_members: Number(e.target.value) },
                         })
                       }
-                      className="text-xs h-7 font-mono"
+                      className="text-xs h-7 font-mono border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e5eeff]">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setIsAddPlanModalOpen(false)}
-                  className="text-xs"
+                  className="text-xs border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-semibold px-4 h-9 cursor-pointer"
                 >
                   إلغاء
                 </Button>
-                <Button type="submit" className="text-xs font-bold gap-1.5">
+                <Button type="submit" className="text-xs font-bold gap-1.5 bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer">
                   <Plus className="w-4 h-4" />
                   إنشاء الباقة
                 </Button>
@@ -4650,19 +7546,24 @@ export default function SuperAdminPage() {
 
       {/* Edit Subscription Plan Modal */}
       {isEditPlanModalOpen && selectedPlanForEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-card border border-border rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <Layers className="w-5 h-5 text-primary" />
-                <h3 className="text-base font-bold text-foreground">
-                  تعديل باقة: {selectedPlanForEdit.name}
-                </h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#e5eeff] pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center shrink-0">
+                  <Layers className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#00236f]">
+                    تعديل باقة: {selectedPlanForEdit.name}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">تحديث أسعار الباقة والميزات المرتبطة بها</p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditPlanModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold"
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer transition-colors"
               >
                 ✕
               </button>
@@ -4670,52 +7571,52 @@ export default function SuperAdminPage() {
 
             <form onSubmit={handleUpdatePlan} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <Label className="text-xs">اسم الباقة (بالعربية) *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">اسم الباقة (بالعربية) *</Label>
                 <Input
                   required
                   value={planFormData.name}
                   onChange={(e) => setPlanFormData({ ...planFormData, name: e.target.value })}
-                  className="text-xs h-9"
+                  className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label className="text-xs">معرّف الباقة (Slug - للقراءة فقط)</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">معرّف الباقة (Slug - للقراءة فقط)</Label>
                   <Input
                     disabled
                     value={planFormData.slug}
-                    className="text-xs h-9 font-mono bg-muted"
+                    className="text-xs h-9 font-mono bg-slate-100 border-slate-200 text-slate-500"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-xs">السعر للعرض (ر.س)</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">السعر للعرض (ر.س)</Label>
                   <Input
                     placeholder="199"
                     value={planFormData.price}
                     onChange={(e) => setPlanFormData({ ...planFormData, price: e.target.value })}
-                    className="text-xs h-9 font-mono"
+                    className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs">حصة تحليلات الذكاء الاصطناعي الافتراضية *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">حصة تحليلات الذكاء الاصطناعي الافتراضية *</Label>
                 <Input
                   type="number"
                   required
                   min={0}
                   value={planFormData.ai_quota_limit}
                   onChange={(e) => setPlanFormData({ ...planFormData, ai_quota_limit: Number(e.target.value) })}
-                  className="text-xs h-9 font-mono"
+                  className="text-xs h-9 font-mono border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-border">
-                <Label className="text-xs font-bold text-foreground">ميزات وخصائص الباقة:</Label>
+              <div className="space-y-2 pt-2 border-t border-[#e5eeff]">
+                <Label className="text-xs font-bold text-[#0b1c30]">ميزات وخصائص الباقة:</Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.google_sheets_export ?? true}
@@ -4725,12 +7626,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, google_sheets_export: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">تصدير Google Sheets المباشر</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">تصدير Google Sheets المباشر</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.whatsapp_reminders ?? false}
@@ -4740,12 +7641,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, whatsapp_reminders: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">تذكيرات ورسائل واتساب</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">تذكيرات ورسائل واتساب</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.ai_assistant ?? false}
@@ -4755,12 +7656,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, ai_assistant: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">المساعد القانوني الذكي</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">المساعد القانوني الذكي</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.court_session_analytics ?? false}
@@ -4770,12 +7671,12 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, court_session_analytics: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">إحصائيات وتحليلات الجلسات</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">إحصائيات وتحليلات الجلسات</span>
                   </label>
 
-                  <label className="flex items-center gap-2 p-2 rounded-lg border border-border bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer hover:bg-[#eff4ff] transition-colors">
                     <input
                       type="checkbox"
                       checked={planFormData.features.custom_branding ?? false}
@@ -4785,13 +7686,13 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, custom_branding: e.target.checked },
                         })
                       }
-                      className="rounded border-border text-primary focus:ring-primary w-4 h-4"
+                      className="rounded border-slate-300 text-[#00236f] focus:ring-[#00236f] w-4 h-4 cursor-pointer"
                     />
-                    <span className="text-[11px] font-medium">تخصيص الهوية والشعار</span>
+                    <span className="text-[11px] font-semibold text-[#0b1c30]">تخصيص الهوية والشعار</span>
                   </label>
 
-                  <div className="space-y-1 p-2 rounded-lg border border-border bg-muted/20">
-                    <Label className="text-[11px] font-medium">الحد الأقصى للمستخدمين</Label>
+                  <div className="space-y-1 p-2 rounded-xl border border-[#e5eeff] bg-[#f8f9ff]">
+                    <Label className="text-[11px] font-semibold text-[#0b1c30]">الحد الأقصى للمستخدمين</Label>
                     <Input
                       type="number"
                       min={1}
@@ -4803,22 +7704,22 @@ export default function SuperAdminPage() {
                           features: { ...planFormData.features, max_members: Number(e.target.value) },
                         })
                       }
-                      className="text-xs h-7 font-mono"
+                      className="text-xs h-7 font-mono border-slate-200 focus:border-[#00236f]"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e5eeff]">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setIsEditPlanModalOpen(false)}
-                  className="text-xs"
+                  className="text-xs border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-semibold px-4 h-9 cursor-pointer"
                 >
                   إلغاء
                 </Button>
-                <Button type="submit" className="text-xs font-bold gap-1.5">
+                <Button type="submit" className="text-xs font-bold gap-1.5 bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer">
                   <CheckCircle2 className="w-4 h-4" />
                   حفظ التعديلات
                 </Button>
@@ -4830,21 +7731,21 @@ export default function SuperAdminPage() {
 
       {/* Add Payment Modal */}
       {isAddPaymentModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-2xl w-full max-w-lg shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between pb-4 border-b border-border mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-foreground">تسجيل دفعة جديدة</h3>
-                  <p className="text-xs text-muted-foreground">توثيق معاملة مالية وسداد اشتراك لمكتب محاماة</p>
+                  <h3 className="text-base font-bold text-[#00236f]">تسجيل دفعة جديدة</h3>
+                  <p className="text-xs text-slate-500">توثيق معاملة مالية وسداد اشتراك لمكتب محاماة</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAddPaymentModalOpen(false)}
-                className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 ✕
               </button>
@@ -4852,12 +7753,12 @@ export default function SuperAdminPage() {
 
             <form onSubmit={handleCreatePayment} className="space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-foreground">مكتب المحاماة المشترك *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">مكتب المحاماة المشترك *</Label>
                 <select
                   required
                   value={paymentFormData.office_id}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, office_id: e.target.value })}
-                  className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium text-foreground"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0b1c30] focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                 >
                   <option value="">-- اختر المكتب --</option>
                   {admins.map((adm) => (
@@ -4870,7 +7771,7 @@ export default function SuperAdminPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-foreground">المبلغ *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">المبلغ *</Label>
                   <Input
                     type="number"
                     required
@@ -4879,38 +7780,38 @@ export default function SuperAdminPage() {
                     placeholder="مثال: 1500"
                     value={paymentFormData.amount}
                     onChange={(e) => setPaymentFormData({ ...paymentFormData, amount: e.target.value })}
-                    className="text-xs h-10 font-mono"
+                    className="text-xs h-10 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-foreground">العملة</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">العملة</Label>
                   <Input
                     value={paymentFormData.currency}
                     onChange={(e) => setPaymentFormData({ ...paymentFormData, currency: e.target.value })}
-                    className="text-xs h-10 font-mono"
+                    className="text-xs h-10 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-foreground">تاريخ السداد *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">تاريخ السداد *</Label>
                   <Input
                     type="date"
                     required
                     value={paymentFormData.payment_date}
                     onChange={(e) => setPaymentFormData({ ...paymentFormData, payment_date: e.target.value })}
-                    className="text-xs h-10 font-mono"
+                    className="text-xs h-10 font-mono border-slate-200 focus:border-[#00236f]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-foreground">طريقة الدفع *</Label>
+                  <Label className="text-xs font-bold text-[#0b1c30]">طريقة الدفع *</Label>
                   <select
                     value={paymentFormData.method}
                     onChange={(e) => setPaymentFormData({ ...paymentFormData, method: e.target.value })}
-                    className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium text-foreground"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0b1c30] focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                   >
                     <option value="bank_transfer">تحويل بنكي</option>
                     <option value="cash">نقدي</option>
@@ -4922,11 +7823,11 @@ export default function SuperAdminPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-foreground">حالة السداد *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">حالة السداد *</Label>
                 <select
                   value={paymentFormData.status}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, status: e.target.value as any })}
-                  className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium text-foreground"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0b1c30] focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                 >
                   <option value="paid">مدفوع ومؤكد</option>
                   <option value="pending">قيد الانتظار / معلق</option>
@@ -4935,28 +7836,28 @@ export default function SuperAdminPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-foreground">ملاحظات / رقم المرجع</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">ملاحظات / رقم المرجع</Label>
                 <Textarea
                   placeholder="رقم الحوالة البنكية، رقم الإيصال، أو تفاصيل أخرى..."
                   value={paymentFormData.notes}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, notes: e.target.value })}
-                  className="text-xs min-h-[70px] resize-none"
+                  className="text-xs min-h-[70px] resize-none border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e5eeff]">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setIsAddPaymentModalOpen(false)}
-                  className="text-xs cursor-pointer"
+                  className="text-xs border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-semibold px-4 h-9 cursor-pointer"
                 >
                   إلغاء
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmittingPayment}
-                  className="text-xs font-bold bg-[#C99732] hover:bg-[#B28325] text-white cursor-pointer"
+                  className="text-xs font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer"
                 >
                   {isSubmittingPayment ? 'جارٍ التسجيل...' : 'تسجيل الدفعة'}
                 </Button>
@@ -4968,18 +7869,18 @@ export default function SuperAdminPage() {
 
       {/* Edit Payment Status Modal */}
       {isEditPaymentModalOpen && selectedPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-2xl p-6 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between pb-4 border-b border-border mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
               <div>
-                <h3 className="text-base font-bold text-foreground">تعديل حالة الدفعة</h3>
-                <p className="text-xs text-muted-foreground">
+                <h3 className="text-base font-bold text-[#00236f]">تعديل حالة الدفعة</h3>
+                <p className="text-xs text-slate-500">
                   المكتب: {selectedPayment.office_name} ({Number(selectedPayment.amount).toLocaleString()} {selectedPayment.currency})
                 </p>
               </div>
               <button
                 onClick={() => setIsEditPaymentModalOpen(false)}
-                className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 ✕
               </button>
@@ -4987,11 +7888,11 @@ export default function SuperAdminPage() {
 
             <form onSubmit={handleUpdatePayment} className="space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-foreground">حالة السداد *</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">حالة السداد *</Label>
                 <select
                   value={editPaymentStatus}
                   onChange={(e) => setEditPaymentStatus(e.target.value as any)}
-                  className="w-full h-10 px-3 rounded-xl border border-input bg-background text-xs font-medium text-foreground"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-[#0b1c30] focus:ring-1 focus:ring-[#00236f] focus:border-[#00236f]"
                 >
                   <option value="paid">مدفوع ومؤكد</option>
                   <option value="pending">قيد الانتظار / معلق</option>
@@ -5000,33 +7901,252 @@ export default function SuperAdminPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-foreground">ملاحظات</Label>
+                <Label className="text-xs font-bold text-[#0b1c30]">ملاحظات</Label>
                 <Textarea
                   value={editPaymentNotes}
                   onChange={(e) => setEditPaymentNotes(e.target.value)}
                   placeholder="ملاحظات حول المعاملة أو التحديث..."
-                  className="text-xs min-h-[80px]"
+                  className="text-xs min-h-[80px] border-slate-200 focus:border-[#00236f]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e5eeff]">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setIsEditPaymentModalOpen(false)}
-                  className="text-xs cursor-pointer"
+                  className="text-xs border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-semibold px-4 h-9 cursor-pointer"
                 >
                   إلغاء
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmittingPayment}
-                  className="text-xs font-bold bg-[#C99732] hover:bg-[#B28325] text-white cursor-pointer"
+                  className="text-xs font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer"
                 >
                   {isSubmittingPayment ? 'جارٍ الحفظ...' : 'حفظ التغييرات'}
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Message Template Modal */}
+      {isEditTemplateModalOpen && editingTemplate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#00236f]">تعديل قالب رسالة</h3>
+                  <p className="text-xs text-slate-500">
+                    {editingTemplate.name} ({editingTemplate.categoryArabic})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditTemplateModalOpen(false)}
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditedTemplate} className="space-y-4 text-xs">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[#0b1c30]">عنوان القالب الافتراضي *</label>
+                <Input
+                  required
+                  value={editingTemplate.title}
+                  onChange={(e) => setEditingTemplate({ ...editingTemplate, title: e.target.value })}
+                  className="text-xs h-9 border-slate-200 focus:border-[#00236f]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[#0b1c30]">نص القالب ومحتواه الافتراضي *</label>
+                <Textarea
+                  required
+                  value={editingTemplate.body}
+                  onChange={(e) => setEditingTemplate({ ...editingTemplate, body: e.target.value })}
+                  className="text-xs min-h-[120px] border-slate-200 focus:border-[#00236f] leading-relaxed"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[11px] font-bold text-[#0b1c30] block">المتغيرات المتاحة لهذا القالب:</span>
+                <div className="flex flex-wrap gap-1">
+                  {editingTemplate.placeholders.map((ph) => (
+                    <span key={ph} className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                      {`{{${ph}}}`}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-2 border-t border-[#e5eeff]">
+                <label className="text-xs font-bold text-[#0b1c30]">قنوات الإرسال المفعلة افتراضياً:</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editingTemplate.channels.in_app}
+                      onChange={(e) =>
+                        setEditingTemplate({
+                          ...editingTemplate,
+                          channels: { ...editingTemplate.channels, in_app: e.target.checked },
+                        })
+                      }
+                      className="w-4 h-4 rounded border-slate-300 text-[#00236f] focus:ring-[#00236f]"
+                    />
+                    <span className="text-xs font-semibold text-[#0b1c30]">إشعار بالنظام</span>
+                  </label>
+
+                  <label className="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5eeff] bg-[#f8f9ff] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editingTemplate.channels.whatsapp}
+                      onChange={(e) =>
+                        setEditingTemplate({
+                          ...editingTemplate,
+                          channels: { ...editingTemplate.channels, whatsapp: e.target.checked },
+                        })
+                      }
+                      className="w-4 h-4 rounded border-slate-300 text-[#00236f] focus:ring-[#00236f]"
+                    />
+                    <span className="text-xs font-semibold text-[#0b1c30]">واتساب</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e5eeff]">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsEditTemplateModalOpen(false)}
+                  className="text-xs border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-semibold px-4 h-9 cursor-pointer"
+                >
+                  إلغاء
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isSavingTemplate}
+                  className="text-xs font-bold bg-[#00236f] hover:bg-[#15388c] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer"
+                >
+                  {isSavingTemplate ? 'جارٍ الحفظ...' : 'حفظ تعديلات القالب'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Green API QR Code Scanner Modal */}
+      {isQrModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white border border-[#e5eeff] rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#e5eeff]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <QrCode className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#0b1c30]">مسح رمز الاستجابة السريعة (QR Code)</h3>
+                  <p className="text-xs text-slate-500">ربط نسخة الواتساب عبر Green API</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsQrModalOpen(false)}
+                className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 text-center">
+              {isLoadingQr ? (
+                <div className="p-12 space-y-3">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 mx-auto" />
+                  <p className="text-xs text-slate-600">جارٍ جلب رمز QR من خوادم Green API...</p>
+                </div>
+              ) : qrData?.type === 'alreadyLogged' ? (
+                <div className="p-6 bg-emerald-50 border border-emerald-200 rounded-xl space-y-3 text-emerald-900">
+                  <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+                  <h4 className="text-sm font-bold">الحساب مقترن ومتصل بالفعل! ✓</h4>
+                  <p className="text-xs leading-relaxed">
+                    نسخة Green API مقترنة وتعمل بدون انقطاع مع رقم الواتساب:
+                    <br />
+                    <strong className="text-sm font-mono mt-1 inline-block" dir="ltr">
+                      {qrData.phone || greenApiSettings.whatsappNumber || 'مسجل'}
+                    </strong>
+                  </p>
+                </div>
+              ) : qrData?.type === 'qrCode' || qrData?.message ? (
+                <div className="space-y-4">
+                  <div className="p-4 bg-white border-2 border-dashed border-slate-300 rounded-2xl inline-block shadow-inner">
+                    {qrData?.message && (qrData.message.startsWith('data:image') || qrData.message.length > 100) ? (
+                      <img
+                        src={
+                          qrData.message.startsWith('data:image')
+                            ? qrData.message
+                            : `data:image/png;base64,${qrData.message}`
+                        }
+                        alt="WhatsApp QR Code"
+                        className="w-56 h-56 mx-auto rounded-lg object-contain"
+                      />
+                    ) : (
+                      <div className="w-56 h-56 flex flex-col items-center justify-center text-xs text-slate-500 space-y-2 p-2">
+                        <QrCode className="w-12 h-12 text-slate-400" />
+                        <p>{qrData?.message || 'جارٍ توليد الرمز...'}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-[#f8f9ff] p-3 rounded-xl border border-[#e5eeff] text-right text-xs space-y-1.5 text-slate-600">
+                    <p className="font-bold text-[#00236f]">خطوات الربط من هاتفك:</p>
+                    <p>1. افتح تطبيق واتساب على هاتفك.</p>
+                    <p>2. اضغط على «الأجهزة المرتبطة (Linked Devices)». </p>
+                    <p>3. اضغط «ربط جهاز» ووجّه الكاميرا نحو الرمز أعلاه.</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-6 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 text-xs space-y-2">
+                  <AlertTriangle className="w-8 h-8 text-rose-600 mx-auto" />
+                  <p className="font-bold">تعذر استلام رمز QR من مزود الخدمة</p>
+                  <p className="text-[11px] text-slate-600">
+                    تأكد من صحة الـ Instance ID والـ Token، أو أن النسخة ليست محظورة.
+                  </p>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-between border-t border-[#e5eeff]">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleFetchQr}
+                  disabled={isLoadingQr}
+                  className="text-xs border-slate-200 text-[#00236f] hover:bg-[#eff4ff] cursor-pointer gap-1.5"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingQr ? 'animate-spin' : ''}`} />
+                  تحديث الرمز
+                </Button>
+
+                <Button
+                  type="button"
+                  onClick={() => setIsQrModalOpen(false)}
+                  className="text-xs font-bold bg-[#00236f] text-white rounded-xl shadow-xs px-5 h-9 cursor-pointer"
+                >
+                  إغلاق
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       )}

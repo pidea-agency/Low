@@ -74,106 +74,98 @@ export function LandingNavbar({
     }
   };
 
-  const brandName = data?.office?.name || "ديوان";
-
   return (
     <header
       dir="rtl"
-      className="sticky top-0 left-0 right-0 z-50 h-16 bg-[#0B1120]/90 backdrop-blur-md border-b border-slate-800/80 text-white transition-colors"
+      className="sticky top-0 z-50 w-full bg-[#0B1120]/80 backdrop-blur-md border-b border-white/[0.06] transition-colors"
     >
-      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-full gap-4">
-          {/* Right: Brand Logo + Name */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center border border-slate-700 transition-transform group-hover:scale-105">
-              <span className="font-bold text-sm tracking-tighter text-emerald-400">د</span>
-            </div>
-            <div className="flex items-baseline gap-1.5 text-right">
-              <span className="font-sans text-lg font-extrabold tracking-tight text-white leading-none">
-                {brandName}
-              </span>
-              <span className="text-[11px] font-medium text-slate-400 hidden sm:inline">
-                للحلول القانونية
-              </span>
-            </div>
-          </Link>
-
-          {/* Center: 4 Concise Navigation Links */}
-          <nav
-            aria-label="التنقل الرئيسي"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300"
+      <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+        {/* Right: Typographic Wordmark + Minimal Geometric SVG Mark */}
+        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <svg
+            className="w-5 h-5 text-white shrink-0 transition-transform group-hover:scale-105"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            {NAV_LINKS.map((link) => {
-              const isActive = activeHash === link.href;
-              return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => scrollToSection(e, link.href)}
-                  className={`transition-colors duration-150 relative py-1 ${
-                    isActive
-                      ? "text-white font-semibold"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {link.label}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white rounded-full" />
-                  )}
-                </a>
-              );
-            })}
-          </nav>
+            <path d="M4 19L14 5" />
+            <path d="M10 19L20 5" strokeOpacity="0.4" />
+          </svg>
+          <span className="font-sans text-lg font-bold tracking-tight text-white leading-none">
+            ديوان
+          </span>
+        </Link>
 
-          {/* Left: Two Actions */}
-          <div className="hidden sm:flex items-center gap-3 shrink-0">
-            {currentUser ? (
-              <button
-                onClick={() => setLocation(dashboardPath)}
-                className="h-9 px-4 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-700"
+        {/* Center: Refined Navigation Links */}
+        <nav
+          aria-label="التنقل الرئيسي"
+          className="hidden md:flex items-center gap-7 text-[13px] font-medium text-slate-400"
+        >
+          {NAV_LINKS.map((link) => {
+            const isActive = activeHash === link.href;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => scrollToSection(e, link.href)}
+                className={`transition-colors duration-150 py-1 ${
+                  isActive ? "text-white font-semibold" : "hover:text-white"
+                }`}
               >
-                <span>لوحة التحكم</span>
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="h-9 px-3.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors inline-flex items-center"
-                >
-                  تسجيل الدخول
-                </Link>
-                <button
-                  onClick={onOpenConsultation}
-                  className="h-9 px-4 rounded-lg bg-white text-slate-950 hover:bg-slate-100 text-sm font-semibold transition-colors cursor-pointer shadow-xs"
-                >
-                  ابدأ تجربتك المجانية
-                </button>
-              </>
-            )}
-          </div>
+                {link.label}
+              </a>
+            );
+          })}
+        </nav>
 
-          {/* Mobile Menu Toggle Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer"
-            aria-label={mobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
-          >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-white" />
-            ) : (
-              <Menu className="w-5 h-5 text-white" />
-            )}
-          </button>
+        {/* Left: Restrained Action Buttons */}
+        <div className="hidden sm:flex items-center gap-4 shrink-0">
+          {currentUser ? (
+            <button
+              onClick={() => setLocation(dashboardPath)}
+              className="bg-white/10 hover:bg-white/15 text-white border border-white/10 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>لوحة التحكم</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-[13px] font-medium text-slate-300 hover:text-white transition-colors"
+              >
+                تسجيل الدخول
+              </Link>
+              <button
+                onClick={onOpenConsultation}
+                className="bg-white/10 hover:bg-white/15 text-white border border-white/10 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all cursor-pointer shadow-xs"
+              >
+                جرّب مجاناً
+              </button>
+            </>
+          )}
         </div>
+
+        {/* Mobile Menu Toggle Button */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          aria-label={mobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
+        >
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
       </div>
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div
           id="mobile-nav-menu"
-          className="md:hidden border-b border-slate-800 bg-[#0B1120] text-white px-4 pt-3 pb-6 space-y-4 animate-in slide-in-from-top-2 duration-150"
+          className="md:hidden border-b border-white/[0.06] bg-[#0B1120] text-white px-4 pt-3 pb-6 space-y-4 animate-in slide-in-from-top-2 duration-150"
         >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
@@ -181,21 +173,21 @@ export function LandingNavbar({
                 key={link.href}
                 href={link.href}
                 onClick={(e) => scrollToSection(e, link.href)}
-                className="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition-colors text-right"
+                className="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors text-right"
               >
                 {link.label}
               </a>
             ))}
           </div>
 
-          <div className="pt-3 border-t border-slate-800 flex flex-col gap-2">
+          <div className="pt-3 border-t border-white/[0.06] flex flex-col gap-2">
             {currentUser ? (
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setLocation(dashboardPath);
                 }}
-                className="w-full h-10 rounded-lg bg-slate-800 text-white text-sm font-medium flex items-center justify-center gap-2 border border-slate-700"
+                className="w-full h-10 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/10 text-sm font-medium flex items-center justify-center gap-2"
               >
                 <span>لوحة التحكم</span>
                 <ArrowLeft className="w-4 h-4" />
@@ -205,7 +197,7 @@ export function LandingNavbar({
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full h-10 rounded-lg border border-slate-700 text-slate-200 font-medium text-sm flex items-center justify-center hover:bg-slate-800/60 transition-colors"
+                  className="w-full h-10 rounded-lg border border-white/10 text-slate-300 font-medium text-sm flex items-center justify-center hover:bg-white/5 transition-colors"
                 >
                   تسجيل الدخول
                 </Link>
@@ -214,9 +206,9 @@ export function LandingNavbar({
                     setMobileMenuOpen(false);
                     onOpenConsultation();
                   }}
-                  className="w-full h-10 rounded-lg bg-white text-slate-950 font-semibold text-sm hover:bg-slate-100 transition-colors"
+                  className="w-full h-10 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/10 text-sm font-medium transition-colors"
                 >
-                  ابدأ تجربتك المجانية
+                  جرّب مجاناً
                 </button>
               </>
             )}

@@ -47,8 +47,8 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // ../../node_modules/.pnpm/ms@2.1.3/node_modules/ms/index.js
 var require_ms = __commonJS({
   "../../node_modules/.pnpm/ms@2.1.3/node_modules/ms/index.js"(exports2, module2) {
-    var s3 = 1e3;
-    var m2 = s3 * 60;
+    var s4 = 1e3;
+    var m2 = s4 * 60;
     var h2 = m2 * 60;
     var d = h2 * 24;
     var w = d * 7;
@@ -110,7 +110,7 @@ var require_ms = __commonJS({
         case "secs":
         case "sec":
         case "s":
-          return n * s3;
+          return n * s4;
         case "milliseconds":
         case "millisecond":
         case "msecs":
@@ -132,8 +132,8 @@ var require_ms = __commonJS({
       if (msAbs >= m2) {
         return Math.round(ms / m2) + "m";
       }
-      if (msAbs >= s3) {
-        return Math.round(ms / s3) + "s";
+      if (msAbs >= s4) {
+        return Math.round(ms / s4) + "s";
       }
       return ms + "ms";
     }
@@ -148,8 +148,8 @@ var require_ms = __commonJS({
       if (msAbs >= m2) {
         return plural(ms, msAbs, m2, "minute");
       }
-      if (msAbs >= s3) {
-        return plural(ms, msAbs, s3, "second");
+      if (msAbs >= s4) {
+        return plural(ms, msAbs, s4, "second");
       }
       return ms + " ms";
     }
@@ -1441,8 +1441,8 @@ var require_bytes = __commonJS({
         str = str.replace(formatDecimalsRegExp, "$1");
       }
       if (thousandsSeparator) {
-        str = str.split(".").map(function(s3, i2) {
-          return i2 === 0 ? s3.replace(formatThousandsRegExp, thousandsSeparator) : s3;
+        str = str.split(".").map(function(s4, i2) {
+          return i2 === 0 ? s4.replace(formatThousandsRegExp, thousandsSeparator) : s4;
         }).join(".");
       }
       return str + unitSeparator + unit;
@@ -15955,17 +15955,17 @@ var require_object_inspect = __commonJS({
         return typeof obj === "object" && !hasShammedSymbols ? markBoxed(symString) : symString;
       }
       if (isElement(obj)) {
-        var s3 = "<" + $toLowerCase.call(String(obj.nodeName));
+        var s4 = "<" + $toLowerCase.call(String(obj.nodeName));
         var attrs = obj.attributes || [];
         for (var i2 = 0; i2 < attrs.length; i2++) {
-          s3 += " " + attrs[i2].name + "=" + wrapQuotes(quote(attrs[i2].value), "double", opts);
+          s4 += " " + attrs[i2].name + "=" + wrapQuotes(quote(attrs[i2].value), "double", opts);
         }
-        s3 += ">";
+        s4 += ">";
         if (obj.childNodes && obj.childNodes.length) {
-          s3 += "...";
+          s4 += "...";
         }
-        s3 += "</" + $toLowerCase.call(String(obj.nodeName)) + ">";
-        return s3;
+        s4 += "</" + $toLowerCase.call(String(obj.nodeName)) + ">";
+        return s4;
       }
       if (isArray(obj)) {
         if (obj.length === 0) {
@@ -16056,13 +16056,13 @@ var require_object_inspect = __commonJS({
       }
       return String(obj);
     };
-    function wrapQuotes(s3, defaultStyle, opts) {
+    function wrapQuotes(s4, defaultStyle, opts) {
       var style = opts.quoteStyle || defaultStyle;
       var quoteChar = quotes[style];
-      return quoteChar + s3 + quoteChar;
+      return quoteChar + s4 + quoteChar;
     }
-    function quote(s3) {
-      return $replace.call(String(s3), /"/g, "&quot;");
+    function quote(s4) {
+      return $replace.call(String(s4), /"/g, "&quot;");
     }
     function canTrustToString(obj) {
       return !toStringTag || !(typeof obj === "object" && (toStringTag in obj || typeof obj[toStringTag] !== "undefined"));
@@ -16154,7 +16154,7 @@ var require_object_inspect = __commonJS({
         mapSize.call(x2);
         try {
           setSize.call(x2);
-        } catch (s3) {
+        } catch (s4) {
           return true;
         }
         return x2 instanceof Map;
@@ -16170,7 +16170,7 @@ var require_object_inspect = __commonJS({
         weakMapHas.call(x2, weakMapHas);
         try {
           weakSetHas.call(x2, weakSetHas);
-        } catch (s3) {
+        } catch (s4) {
           return true;
         }
         return x2 instanceof WeakMap;
@@ -16213,7 +16213,7 @@ var require_object_inspect = __commonJS({
         weakSetHas.call(x2, weakSetHas);
         try {
           weakMapHas.call(x2, weakMapHas);
-        } catch (s3) {
+        } catch (s4) {
           return true;
         }
         return x2 instanceof WeakSet;
@@ -16238,8 +16238,8 @@ var require_object_inspect = __commonJS({
       }
       var quoteRE = quoteREs[opts.quoteStyle || "single"];
       quoteRE.lastIndex = 0;
-      var s3 = $replace.call($replace.call(str, quoteRE, "\\$1"), /[\x00-\x1f]/g, lowbyte);
-      return wrapQuotes(s3, "single", opts);
+      var s4 = $replace.call($replace.call(str, quoteRE, "\\$1"), /[\x00-\x1f]/g, lowbyte);
+      return wrapQuotes(s4, "single", opts);
     }
     function lowbyte(c) {
       var n = c.charCodeAt(0);
@@ -21403,9 +21403,9 @@ var require_charset = __commonJS({
       return priority;
     }
     function specify(charset, spec, index) {
-      var s3 = 0;
+      var s4 = 0;
       if (spec.charset.toLowerCase() === charset.toLowerCase()) {
-        s3 |= 1;
+        s4 |= 1;
       } else if (spec.charset !== "*") {
         return null;
       }
@@ -21413,7 +21413,7 @@ var require_charset = __commonJS({
         i: index,
         o: spec.i,
         q: spec.q,
-        s: s3
+        s: s4
       };
     }
     function preferredCharsets(accept, provided) {
@@ -21501,9 +21501,9 @@ var require_encoding = __commonJS({
       return priority;
     }
     function specify(encoding, spec, index) {
-      var s3 = 0;
+      var s4 = 0;
       if (spec.encoding.toLowerCase() === encoding.toLowerCase()) {
-        s3 |= 1;
+        s4 |= 1;
       } else if (spec.encoding !== "*") {
         return null;
       }
@@ -21512,7 +21512,7 @@ var require_encoding = __commonJS({
         i: index,
         o: spec.i,
         q: spec.q,
-        s: s3
+        s: s4
       };
     }
     function preferredEncodings(accept, provided, preferred) {
@@ -21607,13 +21607,13 @@ var require_language = __commonJS({
     function specify(language, spec, index) {
       var p = parseLanguage(language);
       if (!p) return null;
-      var s3 = 0;
+      var s4 = 0;
       if (spec.full.toLowerCase() === p.full.toLowerCase()) {
-        s3 |= 4;
+        s4 |= 4;
       } else if (spec.prefix.toLowerCase() === p.full.toLowerCase()) {
-        s3 |= 2;
+        s4 |= 2;
       } else if (spec.full.toLowerCase() === p.prefix.toLowerCase()) {
-        s3 |= 1;
+        s4 |= 1;
       } else if (spec.full !== "*") {
         return null;
       }
@@ -21621,7 +21621,7 @@ var require_language = __commonJS({
         i: index,
         o: spec.i,
         q: spec.q,
-        s: s3
+        s: s4
       };
     }
     function preferredLanguages(accept, provided) {
@@ -21707,17 +21707,17 @@ var require_mediaType = __commonJS({
     }
     function specify(type, spec, index) {
       var p = parseMediaType(type);
-      var s3 = 0;
+      var s4 = 0;
       if (!p) {
         return null;
       }
       if (spec.type.toLowerCase() == p.type.toLowerCase()) {
-        s3 |= 4;
+        s4 |= 4;
       } else if (spec.type != "*") {
         return null;
       }
       if (spec.subtype.toLowerCase() == p.subtype.toLowerCase()) {
-        s3 |= 2;
+        s4 |= 2;
       } else if (spec.subtype != "*") {
         return null;
       }
@@ -21726,7 +21726,7 @@ var require_mediaType = __commonJS({
         if (keys.every(function(k) {
           return spec.params[k] == "*" || (spec.params[k] || "").toLowerCase() == (p.params[k] || "").toLowerCase();
         })) {
-          s3 |= 1;
+          s4 |= 1;
         } else {
           return null;
         }
@@ -21735,7 +21735,7 @@ var require_mediaType = __commonJS({
         i: index,
         o: spec.i,
         q: spec.q,
-        s: s3
+        s: s4
       };
     }
     function preferredMediaTypes(accept, provided) {
@@ -23880,8 +23880,8 @@ var require_object_assign = __commonJS({
       var from;
       var to = toObject(target);
       var symbols;
-      for (var s3 = 1; s3 < arguments.length; s3++) {
-        from = Object(arguments[s3]);
+      for (var s4 = 1; s4 < arguments.length; s4++) {
+        from = Object(arguments[s4]);
         for (var key in from) {
           if (hasOwnProperty.call(from, key)) {
             to[key] = from[key];
@@ -23914,8 +23914,8 @@ var require_lib3 = __commonJS({
         preflightContinue: false,
         optionsSuccessStatus: 204
       };
-      function isString(s3) {
-        return typeof s3 === "string" || s3 instanceof String;
+      function isString(s4) {
+        return typeof s4 === "string" || s4 instanceof String;
       }
       function isOriginAllowed(origin, allowedOrigin) {
         if (Array.isArray(allowedOrigin)) {
@@ -27530,7 +27530,7 @@ var require_proto = __commonJS({
       if (mixin) {
         obj = mixinMergeStrategy(obj, mixin(obj, num, this));
       }
-      const s3 = this[asJsonSym](obj, msg, num, t2);
+      const s4 = this[asJsonSym](obj, msg, num, t2);
       const stream = this[streamSym];
       if (stream[needsMetadataGsym] === true) {
         stream.lastLevel = num;
@@ -27539,7 +27539,7 @@ var require_proto = __commonJS({
         stream.lastTime = t2.slice(this[timeSliceIndexSym]);
         stream.lastLogger = this;
       }
-      stream.write(streamWriteHook ? streamWriteHook(s3) : s3);
+      stream.write(streamWriteHook ? streamWriteHook(s4) : s4);
     }
     function flush(cb) {
       if (cb != null && typeof cb !== "function") {
@@ -28264,7 +28264,7 @@ var require_multistream = __commonJS({
       }
       function remove2(id) {
         const { streams } = this;
-        const index = streams.findIndex((s3) => s3.id === id);
+        const index = streams.findIndex((s4) => s4.id === id);
         if (index >= 0) {
           streams.splice(index, 1);
           streams.sort(compareByLevel);
@@ -29226,12 +29226,12 @@ var init_parseUtil = __esm({
       }
       static mergeArray(status, results) {
         const arrayValue = [];
-        for (const s3 of results) {
-          if (s3.status === "aborted")
+        for (const s4 of results) {
+          if (s4.status === "aborted")
             return INVALID;
-          if (s3.status === "dirty")
+          if (s4.status === "dirty")
             status.dirty();
-          arrayValue.push(s3.value);
+          arrayValue.push(s4.value);
         }
         return { status: status.value, value: arrayValue };
       }
@@ -33436,14 +33436,14 @@ function __extends(d, b) {
   }
   d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
 }
-function __rest(s3, e2) {
+function __rest(s4, e2) {
   var t2 = {};
-  for (var p in s3) if (Object.prototype.hasOwnProperty.call(s3, p) && e2.indexOf(p) < 0)
-    t2[p] = s3[p];
-  if (s3 != null && typeof Object.getOwnPropertySymbols === "function")
-    for (var i2 = 0, p = Object.getOwnPropertySymbols(s3); i2 < p.length; i2++) {
-      if (e2.indexOf(p[i2]) < 0 && Object.prototype.propertyIsEnumerable.call(s3, p[i2]))
-        t2[p[i2]] = s3[p[i2]];
+  for (var p in s4) if (Object.prototype.hasOwnProperty.call(s4, p) && e2.indexOf(p) < 0)
+    t2[p] = s4[p];
+  if (s4 != null && typeof Object.getOwnPropertySymbols === "function")
+    for (var i2 = 0, p = Object.getOwnPropertySymbols(s4); i2 < p.length; i2++) {
+      if (e2.indexOf(p[i2]) < 0 && Object.prototype.propertyIsEnumerable.call(s4, p[i2]))
+        t2[p[i2]] = s4[p[i2]];
     }
   return t2;
 }
@@ -33607,7 +33607,7 @@ function __exportStar(m2, o) {
   for (var p in m2) if (p !== "default" && !Object.prototype.hasOwnProperty.call(o, p)) __createBinding(o, m2, p);
 }
 function __values(o) {
-  var s3 = typeof Symbol === "function" && Symbol.iterator, m2 = s3 && o[s3], i2 = 0;
+  var s4 = typeof Symbol === "function" && Symbol.iterator, m2 = s4 && o[s4], i2 = 0;
   if (m2) return m2.call(o);
   if (o && typeof o.length === "number") return {
     next: function() {
@@ -33615,7 +33615,7 @@ function __values(o) {
       return { value: o && o[i2++], done: !o };
     }
   };
-  throw new TypeError(s3 ? "Object is not iterable." : "Symbol.iterator is not defined.");
+  throw new TypeError(s4 ? "Object is not iterable." : "Symbol.iterator is not defined.");
 }
 function __read(o, n) {
   var m2 = typeof Symbol === "function" && o[Symbol.iterator];
@@ -33640,8 +33640,8 @@ function __spread() {
   return ar;
 }
 function __spreadArrays() {
-  for (var s3 = 0, i2 = 0, il = arguments.length; i2 < il; i2++) s3 += arguments[i2].length;
-  for (var r2 = Array(s3), k = 0, i2 = 0; i2 < il; i2++)
+  for (var s4 = 0, i2 = 0, il = arguments.length; i2 < il; i2++) s4 += arguments[i2].length;
+  for (var r2 = Array(s4), k = 0, i2 = 0; i2 < il; i2++)
     for (var a = arguments[i2], j = 0, jl = a.length; j < jl; j++, k++)
       r2[k] = a[j];
   return r2;
@@ -33798,23 +33798,23 @@ function __disposeResources(env3) {
     env3.error = env3.hasError ? new _SuppressedError(e2, env3.error, "An error was suppressed during disposal.") : e2;
     env3.hasError = true;
   }
-  var r2, s3 = 0;
+  var r2, s4 = 0;
   function next() {
     while (r2 = env3.stack.pop()) {
       try {
-        if (!r2.async && s3 === 1) return s3 = 0, env3.stack.push(r2), Promise.resolve().then(next);
+        if (!r2.async && s4 === 1) return s4 = 0, env3.stack.push(r2), Promise.resolve().then(next);
         if (r2.dispose) {
           var result = r2.dispose.call(r2.value);
-          if (r2.async) return s3 |= 2, Promise.resolve(result).then(next, function(e2) {
+          if (r2.async) return s4 |= 2, Promise.resolve(result).then(next, function(e2) {
             fail(e2);
             return next();
           });
-        } else s3 |= 1;
+        } else s4 |= 1;
       } catch (e2) {
         fail(e2);
       }
     }
-    if (s3 === 1) return env3.hasError ? Promise.reject(env3.error) : Promise.resolve();
+    if (s4 === 1) return env3.hasError ? Promise.reject(env3.error) : Promise.resolve();
     if (env3.hasError) throw env3.error;
   }
   return next();
@@ -33840,9 +33840,9 @@ var init_tslib_es6 = __esm({
     };
     __assign = function() {
       __assign = Object.assign || function __assign2(t2) {
-        for (var s3, i2 = 1, n = arguments.length; i2 < n; i2++) {
-          s3 = arguments[i2];
-          for (var p in s3) if (Object.prototype.hasOwnProperty.call(s3, p)) t2[p] = s3[p];
+        for (var s4, i2 = 1, n = arguments.length; i2 < n; i2++) {
+          s4 = arguments[i2];
+          for (var p in s4) if (Object.prototype.hasOwnProperty.call(s4, p)) t2[p] = s4[p];
         }
         return t2;
       };
@@ -35925,9 +35925,9 @@ ${cause.stack}`;
       * ```
       */
       in(column, values) {
-        const cleanedValues = Array.from(new Set(values)).map((s3) => {
-          if (typeof s3 === "string" && PostgrestReservedCharsRegexp.test(s3)) return `"${s3}"`;
-          else return `${s3}`;
+        const cleanedValues = Array.from(new Set(values)).map((s4) => {
+          if (typeof s4 === "string" && PostgrestReservedCharsRegexp.test(s4)) return `"${s4}"`;
+          else return `${s4}`;
         }).join(",");
         this.url.searchParams.append(column, `in.(${cleanedValues})`);
         return this;
@@ -35939,9 +35939,9 @@ ${cause.stack}`;
       * @param values - The values array to filter with
       */
       notIn(column, values) {
-        const cleanedValues = Array.from(new Set(values)).map((s3) => {
-          if (typeof s3 === "string" && PostgrestReservedCharsRegexp.test(s3)) return `"${s3}"`;
-          else return `${s3}`;
+        const cleanedValues = Array.from(new Set(values)).map((s4) => {
+          if (typeof s4 === "string" && PostgrestReservedCharsRegexp.test(s4)) return `"${s4}"`;
+          else return `${s4}`;
         }).join(",");
         this.url.searchParams.append(column, `not.in.(${cleanedValues})`);
         return this;
@@ -55003,25 +55003,25 @@ var require_bcrypt = __commonJS({
             });
           });
       };
-      bcrypt3.hashSync = function(s3, salt) {
+      bcrypt3.hashSync = function(s4, salt) {
         if (typeof salt === "undefined")
           salt = GENSALT_DEFAULT_LOG2_ROUNDS;
         if (typeof salt === "number")
           salt = bcrypt3.genSaltSync(salt);
-        if (typeof s3 !== "string" || typeof salt !== "string")
-          throw Error("Illegal arguments: " + typeof s3 + ", " + typeof salt);
-        return _hash(s3, salt);
+        if (typeof s4 !== "string" || typeof salt !== "string")
+          throw Error("Illegal arguments: " + typeof s4 + ", " + typeof salt);
+        return _hash(s4, salt);
       };
-      bcrypt3.hash = function(s3, salt, callback, progressCallback) {
+      bcrypt3.hash = function(s4, salt, callback, progressCallback) {
         function _async(callback2) {
-          if (typeof s3 === "string" && typeof salt === "number")
+          if (typeof s4 === "string" && typeof salt === "number")
             bcrypt3.genSalt(salt, function(err, salt2) {
-              _hash(s3, salt2, callback2, progressCallback);
+              _hash(s4, salt2, callback2, progressCallback);
             });
-          else if (typeof s3 === "string" && typeof salt === "string")
-            _hash(s3, salt, callback2, progressCallback);
+          else if (typeof s4 === "string" && typeof salt === "string")
+            _hash(s4, salt, callback2, progressCallback);
           else
-            nextTick(callback2.bind(this, Error("Illegal arguments: " + typeof s3 + ", " + typeof salt)));
+            nextTick(callback2.bind(this, Error("Illegal arguments: " + typeof s4 + ", " + typeof salt)));
         }
         if (callback) {
           if (typeof callback !== "function")
@@ -55050,24 +55050,24 @@ var require_bcrypt = __commonJS({
           return false;
         return wrong === 0;
       }
-      bcrypt3.compareSync = function(s3, hash) {
-        if (typeof s3 !== "string" || typeof hash !== "string")
-          throw Error("Illegal arguments: " + typeof s3 + ", " + typeof hash);
+      bcrypt3.compareSync = function(s4, hash) {
+        if (typeof s4 !== "string" || typeof hash !== "string")
+          throw Error("Illegal arguments: " + typeof s4 + ", " + typeof hash);
         if (hash.length !== 60)
           return false;
-        return safeStringCompare(bcrypt3.hashSync(s3, hash.substr(0, hash.length - 31)), hash);
+        return safeStringCompare(bcrypt3.hashSync(s4, hash.substr(0, hash.length - 31)), hash);
       };
-      bcrypt3.compare = function(s3, hash, callback, progressCallback) {
+      bcrypt3.compare = function(s4, hash, callback, progressCallback) {
         function _async(callback2) {
-          if (typeof s3 !== "string" || typeof hash !== "string") {
-            nextTick(callback2.bind(this, Error("Illegal arguments: " + typeof s3 + ", " + typeof hash)));
+          if (typeof s4 !== "string" || typeof hash !== "string") {
+            nextTick(callback2.bind(this, Error("Illegal arguments: " + typeof s4 + ", " + typeof hash)));
             return;
           }
           if (hash.length !== 60) {
             nextTick(callback2.bind(this, null, false));
             return;
           }
-          bcrypt3.hash(s3, hash.substr(0, 29), function(err, comp) {
+          bcrypt3.hash(s4, hash.substr(0, 29), function(err, comp) {
             if (err)
               callback2(err);
             else
@@ -55271,14 +55271,14 @@ var require_bcrypt = __commonJS({
         }
         return rs.join("");
       }
-      function base64_decode(s3, len) {
-        var off = 0, slen = s3.length, olen = 0, rs = [], c1, c2, c3, c4, o, code;
+      function base64_decode(s4, len) {
+        var off = 0, slen = s4.length, olen = 0, rs = [], c1, c2, c3, c4, o, code;
         if (len <= 0)
           throw Error("Illegal len: " + len);
         while (off < slen - 1 && olen < len) {
-          code = s3.charCodeAt(off++);
+          code = s4.charCodeAt(off++);
           c1 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
-          code = s3.charCodeAt(off++);
+          code = s4.charCodeAt(off++);
           c2 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
           if (c1 == -1 || c2 == -1)
             break;
@@ -55287,7 +55287,7 @@ var require_bcrypt = __commonJS({
           rs.push(stringFromCharCode(o));
           if (++olen >= len || off >= slen)
             break;
-          code = s3.charCodeAt(off++);
+          code = s4.charCodeAt(off++);
           c3 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
           if (c3 == -1)
             break;
@@ -55296,7 +55296,7 @@ var require_bcrypt = __commonJS({
           rs.push(stringFromCharCode(o));
           if (++olen >= len || off >= slen)
             break;
-          code = s3.charCodeAt(off++);
+          code = s4.charCodeAt(off++);
           c4 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
           o = (c3 & 3) << 6 >>> 0;
           o |= c4;
@@ -56648,9 +56648,9 @@ var require_bcrypt = __commonJS({
               return res || [];
         }
       }
-      function _hash(s3, salt, callback, progressCallback) {
+      function _hash(s4, salt, callback, progressCallback) {
         var err;
-        if (typeof s3 !== "string" || typeof salt !== "string") {
+        if (typeof s4 !== "string" || typeof salt !== "string") {
           err = Error("Invalid string / salt: Not a string");
           if (callback) {
             nextTick(callback.bind(this, err));
@@ -56690,8 +56690,8 @@ var require_bcrypt = __commonJS({
             throw err;
         }
         var r1 = parseInt(salt.substring(offset, offset + 1), 10) * 10, r2 = parseInt(salt.substring(offset + 1, offset + 2), 10), rounds = r1 + r2, real_salt = salt.substring(offset + 3, offset + 25);
-        s3 += minor >= "a" ? "\0" : "";
-        var passwordb = stringToBytes(s3), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
+        s4 += minor >= "a" ? "\0" : "";
+        var passwordb = stringToBytes(s4), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
         function finish(bytes) {
           var res = [];
           res.push("$2");
@@ -57730,9 +57730,9 @@ var require_moment = __commonJS({
         }
         return regexes[token2](config._strict, config._locale);
       }
-      function unescapeFormat(s3) {
+      function unescapeFormat(s4) {
         return regexEscape(
-          s3.replace("\\", "").replace(
+          s4.replace("\\", "").replace(
             /\\(\[)|\\(\])|\[([^\]\[]*)\]|\\(.)/g,
             function(matched, p1, p2, p3, p4) {
               return p1 || p2 || p3 || p4;
@@ -57740,8 +57740,8 @@ var require_moment = __commonJS({
           )
         );
       }
-      function regexEscape(s3) {
-        return s3.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
+      function regexEscape(s4) {
+        return s4.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
       }
       function absFloor(number) {
         if (number < 0) {
@@ -58153,15 +58153,15 @@ var require_moment = __commonJS({
           "i"
         );
       }
-      function createDate(y, m2, d, h2, M, s3, ms) {
+      function createDate(y, m2, d, h2, M, s4, ms) {
         var date;
         if (y < 100 && y >= 0) {
-          date = new Date(y + 400, m2, d, h2, M, s3, ms);
+          date = new Date(y + 400, m2, d, h2, M, s4, ms);
           if (isFinite(date.getFullYear())) {
             date.setFullYear(y);
           }
         } else {
-          date = new Date(y, m2, d, h2, M, s3, ms);
+          date = new Date(y, m2, d, h2, M, s4, ms);
         }
         return date;
       }
@@ -58947,8 +58947,8 @@ var require_moment = __commonJS({
         }
         return year;
       }
-      function preprocessRFC2822(s3) {
-        return s3.replace(/\([^()]*\)|[\n\t]/g, " ").replace(/(\s\s+)/g, " ").replace(/^\s\s*/, "").replace(/\s\s*$/, "");
+      function preprocessRFC2822(s4) {
+        return s4.replace(/\([^()]*\)|[\n\t]/g, " ").replace(/(\s\s+)/g, " ").replace(/^\s\s*/, "").replace(/\s\s*$/, "");
       }
       function checkWeekday(weekdayStr, parsedInput, config) {
         if (weekdayStr) {
@@ -61055,7 +61055,7 @@ var require_moment = __commonJS({
         if (!this.isValid()) {
           return this.localeData().invalidDate();
         }
-        var seconds2 = abs$1(this._milliseconds) / 1e3, days2 = abs$1(this._days), months2 = abs$1(this._months), minutes2, hours2, years2, s3, total = this.asSeconds(), totalSign, ymSign, daysSign, hmsSign;
+        var seconds2 = abs$1(this._milliseconds) / 1e3, days2 = abs$1(this._days), months2 = abs$1(this._months), minutes2, hours2, years2, s4, total = this.asSeconds(), totalSign, ymSign, daysSign, hmsSign;
         if (!total) {
           return "P0D";
         }
@@ -61065,12 +61065,12 @@ var require_moment = __commonJS({
         minutes2 %= 60;
         years2 = absFloor(months2 / 12);
         months2 %= 12;
-        s3 = seconds2 ? seconds2.toFixed(3).replace(/\.?0+$/, "") : "";
+        s4 = seconds2 ? seconds2.toFixed(3).replace(/\.?0+$/, "") : "";
         totalSign = total < 0 ? "-" : "";
         ymSign = sign(this._months) !== sign(total) ? "-" : "";
         daysSign = sign(this._days) !== sign(total) ? "-" : "";
         hmsSign = sign(this._milliseconds) !== sign(total) ? "-" : "";
-        return totalSign + "P" + (years2 ? ymSign + years2 + "Y" : "") + (months2 ? ymSign + months2 + "M" : "") + (days2 ? daysSign + days2 + "D" : "") + (hours2 || minutes2 || seconds2 ? "T" : "") + (hours2 ? hmsSign + hours2 + "H" : "") + (minutes2 ? hmsSign + minutes2 + "M" : "") + (seconds2 ? hmsSign + s3 + "S" : "");
+        return totalSign + "P" + (years2 ? ymSign + years2 + "Y" : "") + (months2 ? ymSign + months2 + "M" : "") + (days2 ? daysSign + days2 + "D" : "") + (hours2 || minutes2 || seconds2 ? "T" : "") + (hours2 ? hmsSign + hours2 + "H" : "") + (minutes2 ? hmsSign + minutes2 + "M" : "") + (seconds2 ? hmsSign + s4 + "S" : "");
       }
       var proto$2 = Duration.prototype;
       proto$2.isValid = isValid$1;
@@ -64930,11 +64930,11 @@ var require_dist4 = __commonJS({
         socket.destroy();
         const fakeSocket = new net.Socket({ writable: false });
         fakeSocket.readable = true;
-        req.once("socket", (s3) => {
+        req.once("socket", (s4) => {
           debug("Replaying proxy buffer for failed request");
-          (0, assert_1.default)(s3.listenerCount("data") > 0);
-          s3.push(buffered);
-          s3.push(null);
+          (0, assert_1.default)(s4.listenerCount("data") > 0);
+          s4.push(buffered);
+          s4.push(null);
         });
         return fakeSocket;
       }
@@ -69907,23 +69907,23 @@ async function toFormData(Body2, ct) {
   parser.end();
   return formData;
 }
-var s, S, f2, F, LF, CR, SPACE, HYPHEN, COLON, A, Z, lower, noop, MultipartParser;
+var s2, S, f2, F, LF, CR, SPACE, HYPHEN, COLON, A, Z, lower, noop, MultipartParser;
 var init_multipart_parser = __esm({
   "../../node_modules/.pnpm/node-fetch@3.3.2/node_modules/node-fetch/src/utils/multipart-parser.js"() {
     init_from();
     init_esm_min();
-    s = 0;
+    s2 = 0;
     S = {
-      START_BOUNDARY: s++,
-      HEADER_FIELD_START: s++,
-      HEADER_FIELD: s++,
-      HEADER_VALUE_START: s++,
-      HEADER_VALUE: s++,
-      HEADER_VALUE_ALMOST_DONE: s++,
-      HEADERS_ALMOST_DONE: s++,
-      PART_DATA_START: s++,
-      PART_DATA: s++,
-      END: s++
+      START_BOUNDARY: s2++,
+      HEADER_FIELD_START: s2++,
+      HEADER_FIELD: s2++,
+      HEADER_VALUE_START: s2++,
+      HEADER_VALUE: s2++,
+      HEADER_VALUE_ALMOST_DONE: s2++,
+      HEADERS_ALMOST_DONE: s2++,
+      PART_DATA_START: s2++,
+      PART_DATA: s2++,
+      END: s2++
     };
     f2 = 1;
     F = {
@@ -71214,13 +71214,13 @@ async function fetch2(url, options_) {
       }
     });
     if (process.version < "v14") {
-      request_.on("socket", (s3) => {
+      request_.on("socket", (s4) => {
         let endedWithEventsCount;
-        s3.prependListener("end", () => {
-          endedWithEventsCount = s3._eventsCount;
+        s4.prependListener("end", () => {
+          endedWithEventsCount = s4._eventsCount;
         });
-        s3.prependListener("close", (hadError) => {
-          if (response && endedWithEventsCount < s3._eventsCount && !hadError) {
+        s4.prependListener("close", (hadError) => {
+          if (response && endedWithEventsCount < s4._eventsCount && !hadError) {
             const error = new Error("Premature close");
             error.code = "ERR_STREAM_PREMATURE_CLOSE";
             response.body.emit("error", error);
@@ -72202,9 +72202,9 @@ var require_bignumber = __commonJS({
         BigNumber2.isBigNumber = function(v) {
           if (!v || v._isBigNumber !== true) return false;
           if (!BigNumber2.DEBUG) return true;
-          var i2, n, c = v.c, e2 = v.e, s3 = v.s;
+          var i2, n, c = v.c, e2 = v.e, s4 = v.s;
           out: if ({}.toString.call(c) == "[object Array]") {
-            if ((s3 === 1 || s3 === -1) && e2 >= -MAX && e2 <= MAX && e2 === mathfloor(e2)) {
+            if ((s4 === 1 || s4 === -1) && e2 >= -MAX && e2 <= MAX && e2 === mathfloor(e2)) {
               if (c[0] === 0) {
                 if (e2 === 0 && c.length === 1) return true;
                 break out;
@@ -72219,7 +72219,7 @@ var require_bignumber = __commonJS({
                 if (n !== 0) return true;
               }
             }
-          } else if (c === null && e2 === null && (s3 === null || s3 === 1 || s3 === -1)) {
+          } else if (c === null && e2 === null && (s4 === null || s4 === 1 || s4 === -1)) {
             return true;
           }
           throw Error(bignumberError + "Invalid BigNumber: " + v);
@@ -72416,35 +72416,35 @@ var require_bignumber = __commonJS({
             for (; !a[0] && a.length > 1; a.splice(0, 1)) ;
           }
           return function(x2, y, dp, rm, base) {
-            var cmp, e2, i2, more, n, prod, prodL, q, qc, rem, remL, rem0, xi, xL, yc0, yL, yz, s3 = x2.s == y.s ? 1 : -1, xc = x2.c, yc = y.c;
+            var cmp, e2, i2, more, n, prod, prodL, q, qc, rem, remL, rem0, xi, xL, yc0, yL, yz, s4 = x2.s == y.s ? 1 : -1, xc = x2.c, yc = y.c;
             if (!xc || !xc[0] || !yc || !yc[0]) {
               return new BigNumber2(
                 // Return NaN if either NaN, or both Infinity or 0.
                 !x2.s || !y.s || (xc ? yc && xc[0] == yc[0] : !yc) ? NaN : (
                   // Return ±0 if x is ±0 or y is ±Infinity, or return ±Infinity as y is ±0.
-                  xc && xc[0] == 0 || !yc ? s3 * 0 : s3 / 0
+                  xc && xc[0] == 0 || !yc ? s4 * 0 : s4 / 0
                 )
               );
             }
-            q = new BigNumber2(s3);
+            q = new BigNumber2(s4);
             qc = q.c = [];
             e2 = x2.e - y.e;
-            s3 = dp + e2 + 1;
+            s4 = dp + e2 + 1;
             if (!base) {
               base = BASE;
               e2 = bitFloor(x2.e / LOG_BASE) - bitFloor(y.e / LOG_BASE);
-              s3 = s3 / LOG_BASE | 0;
+              s4 = s4 / LOG_BASE | 0;
             }
             for (i2 = 0; yc[i2] == (xc[i2] || 0); i2++) ;
             if (yc[i2] > (xc[i2] || 0)) e2--;
-            if (s3 < 0) {
+            if (s4 < 0) {
               qc.push(1);
               more = true;
             } else {
               xL = xc.length;
               yL = yc.length;
               i2 = 0;
-              s3 += 2;
+              s4 += 2;
               n = mathfloor(base / (yc[0] + 1));
               if (n > 1) {
                 yc = multiply(yc, n, base);
@@ -72506,12 +72506,12 @@ var require_bignumber = __commonJS({
                   rem = [xc[xi]];
                   remL = 1;
                 }
-              } while ((xi++ < xL || rem[0] != null) && s3--);
+              } while ((xi++ < xL || rem[0] != null) && s4--);
               more = rem[0] != null;
               if (!qc[0]) qc.splice(0, 1);
             }
             if (base == BASE) {
-              for (i2 = 1, s3 = qc[0]; s3 >= 10; s3 /= 10, i2++) ;
+              for (i2 = 1, s4 = qc[0]; s4 >= 10; s4 /= 10, i2++) ;
               round(q, dp + (q.e = i2 + e2 * LOG_BASE - 1) + 1, rm, more);
             } else {
               q.e = e2;
@@ -72581,20 +72581,20 @@ var require_bignumber = __commonJS({
         parseNumeric = /* @__PURE__ */ (function() {
           var basePrefix = /^(-?)0([xbo])(?=\w[\w.]*$)/i, dotAfter = /^([^.]+)\.$/, dotBefore = /^\.([^.]+)$/, isInfinityOrNaN = /^-?(Infinity|NaN)$/, whitespaceOrPlus = /^\s*\+(?=[\w.])|^\s+|\s+$/g;
           return function(x2, str, isNum, b) {
-            var base, s3 = isNum ? str : str.replace(whitespaceOrPlus, "");
-            if (isInfinityOrNaN.test(s3)) {
-              x2.s = isNaN(s3) ? null : s3 < 0 ? -1 : 1;
+            var base, s4 = isNum ? str : str.replace(whitespaceOrPlus, "");
+            if (isInfinityOrNaN.test(s4)) {
+              x2.s = isNaN(s4) ? null : s4 < 0 ? -1 : 1;
             } else {
               if (!isNum) {
-                s3 = s3.replace(basePrefix, function(m2, p1, p2) {
+                s4 = s4.replace(basePrefix, function(m2, p1, p2) {
                   base = (p2 = p2.toLowerCase()) == "x" ? 16 : p2 == "b" ? 2 : 8;
                   return !b || b == base ? p1 : m2;
                 });
                 if (b) {
                   base = b;
-                  s3 = s3.replace(dotAfter, "$1").replace(dotBefore, "0.$1");
+                  s4 = s4.replace(dotAfter, "$1").replace(dotBefore, "0.$1");
                 }
-                if (str != s3) return new BigNumber2(s3, base);
+                if (str != s4) return new BigNumber2(s4, base);
               }
               if (BigNumber2.DEBUG) {
                 throw Error(bignumberError + "Not a" + (b ? " base " + b : "") + " number: " + str);
@@ -72901,7 +72901,7 @@ var require_bignumber = __commonJS({
           return normalise(y, xc, ye);
         };
         P.modulo = P.mod = function(y, b) {
-          var q, s3, x2 = this;
+          var q, s4, x2 = this;
           y = new BigNumber2(y, b);
           if (!x2.c || !y.s || y.c && !y.c[0]) {
             return new BigNumber2(NaN);
@@ -72909,11 +72909,11 @@ var require_bignumber = __commonJS({
             return new BigNumber2(x2);
           }
           if (MODULO_MODE == 9) {
-            s3 = y.s;
+            s4 = y.s;
             y.s = 1;
             q = div(x2, y, 0, 3);
-            y.s = s3;
-            q.s *= s3;
+            y.s = s4;
+            q.s *= s4;
           } else {
             q = div(x2, y, 0, MODULO_MODE);
           }
@@ -73048,36 +73048,36 @@ var require_bignumber = __commonJS({
           return this.times("1e" + k);
         };
         P.squareRoot = P.sqrt = function() {
-          var m2, n, r2, rep, t2, x2 = this, c = x2.c, s3 = x2.s, e2 = x2.e, dp = DECIMAL_PLACES + 4, half = new BigNumber2("0.5");
-          if (s3 !== 1 || !c || !c[0]) {
-            return new BigNumber2(!s3 || s3 < 0 && (!c || c[0]) ? NaN : c ? x2 : 1 / 0);
+          var m2, n, r2, rep, t2, x2 = this, c = x2.c, s4 = x2.s, e2 = x2.e, dp = DECIMAL_PLACES + 4, half = new BigNumber2("0.5");
+          if (s4 !== 1 || !c || !c[0]) {
+            return new BigNumber2(!s4 || s4 < 0 && (!c || c[0]) ? NaN : c ? x2 : 1 / 0);
           }
-          s3 = Math.sqrt(+valueOf(x2));
-          if (s3 == 0 || s3 == 1 / 0) {
+          s4 = Math.sqrt(+valueOf(x2));
+          if (s4 == 0 || s4 == 1 / 0) {
             n = coeffToString(c);
             if ((n.length + e2) % 2 == 0) n += "0";
-            s3 = Math.sqrt(+n);
+            s4 = Math.sqrt(+n);
             e2 = bitFloor((e2 + 1) / 2) - (e2 < 0 || e2 % 2);
-            if (s3 == 1 / 0) {
+            if (s4 == 1 / 0) {
               n = "5e" + e2;
             } else {
-              n = s3.toExponential();
+              n = s4.toExponential();
               n = n.slice(0, n.indexOf("e") + 1) + e2;
             }
             r2 = new BigNumber2(n);
           } else {
-            r2 = new BigNumber2(s3 + "");
+            r2 = new BigNumber2(s4 + "");
           }
           if (r2.c[0]) {
             e2 = r2.e;
-            s3 = e2 + dp;
-            if (s3 < 3) s3 = 0;
+            s4 = e2 + dp;
+            if (s4 < 3) s4 = 0;
             for (; ; ) {
               t2 = r2;
               r2 = half.times(t2.plus(div(x2, t2, dp, 1)));
-              if (coeffToString(t2.c).slice(0, s3) === (n = coeffToString(r2.c)).slice(0, s3)) {
-                if (r2.e < e2) --s3;
-                n = n.slice(s3 - 3, s3 + 1);
+              if (coeffToString(t2.c).slice(0, s4) === (n = coeffToString(r2.c)).slice(0, s4)) {
+                if (r2.e < e2) --s4;
+                n = n.slice(s4 - 3, s4 + 1);
                 if (n == "9999" || !rep && n == "4999") {
                   if (!rep) {
                     round(t2, t2.e + DECIMAL_PLACES + 2, 0);
@@ -73087,7 +73087,7 @@ var require_bignumber = __commonJS({
                     }
                   }
                   dp += 4;
-                  s3 += 4;
+                  s4 += 4;
                   rep = 1;
                 } else {
                   if (!+n || !+n.slice(1) && n.charAt(0) == "5") {
@@ -73154,7 +73154,7 @@ var require_bignumber = __commonJS({
           return (format3.prefix || "") + str + (format3.suffix || "");
         };
         P.toFraction = function(md) {
-          var d, d0, d1, d2, e2, exp, n, n0, n1, q, r2, s3, x2 = this, xc = x2.c;
+          var d, d0, d1, d2, e2, exp, n, n0, n1, q, r2, s4, x2 = this, xc = x2.c;
           if (md != null) {
             n = new BigNumber2(md);
             if (!n.isInteger() && (n.c || n.s !== 1) || n.lt(ONE)) {
@@ -73165,13 +73165,13 @@ var require_bignumber = __commonJS({
           d = new BigNumber2(ONE);
           n1 = d0 = new BigNumber2(ONE);
           d1 = n0 = new BigNumber2(ONE);
-          s3 = coeffToString(xc);
-          e2 = d.e = s3.length - x2.e - 1;
+          s4 = coeffToString(xc);
+          e2 = d.e = s4.length - x2.e - 1;
           d.c[0] = POWS_TEN[(exp = e2 % LOG_BASE) < 0 ? LOG_BASE + exp : exp];
           md = !md || n.comparedTo(d) > 0 ? e2 > 0 ? d : n1 : n;
           exp = MAX_EXP;
           MAX_EXP = 1 / 0;
-          n = new BigNumber2(s3);
+          n = new BigNumber2(s4);
           n0.c[0] = 0;
           for (; ; ) {
             q = div(n, d, 0, 1);
@@ -73203,11 +73203,11 @@ var require_bignumber = __commonJS({
           return format2(this, sd, rm, 2);
         };
         P.toString = function(b) {
-          var str, n = this, s3 = n.s, e2 = n.e;
+          var str, n = this, s4 = n.s, e2 = n.e;
           if (e2 === null) {
-            if (s3) {
+            if (s4) {
               str = "Infinity";
-              if (s3 < 0) str = "-" + str;
+              if (s4 < 0) str = "-" + str;
             } else {
               str = "NaN";
             }
@@ -73219,9 +73219,9 @@ var require_bignumber = __commonJS({
               str = toFixedPoint(coeffToString(n.c), n.e, "0");
             } else {
               intCheck(b, 2, ALPHABET.length, "Base");
-              str = convertBase(toFixedPoint(coeffToString(n.c), e2, "0"), 10, b, s3, true);
+              str = convertBase(toFixedPoint(coeffToString(n.c), e2, "0"), 10, b, s4, true);
             }
-            if (s3 < 0 && n.c[0]) str = "-" + str;
+            if (s4 < 0 && n.c[0]) str = "-" + str;
           }
           return str;
         };
@@ -73237,12 +73237,12 @@ var require_bignumber = __commonJS({
         return n > 0 || n === i2 ? i2 : i2 - 1;
       }
       function coeffToString(a) {
-        var s3, z, i2 = 1, j = a.length, r2 = a[0] + "";
+        var s4, z, i2 = 1, j = a.length, r2 = a[0] + "";
         for (; i2 < j; ) {
-          s3 = a[i2++] + "";
-          z = LOG_BASE - s3.length;
-          for (; z--; s3 = "0" + s3) ;
-          r2 += s3;
+          s4 = a[i2++] + "";
+          z = LOG_BASE - s4.length;
+          for (; z--; s4 = "0" + s4) ;
+          r2 += s4;
         }
         for (j = r2.length; r2.charCodeAt(--j) === 48; ) ;
         return r2.slice(0, j + 1 || 1);
@@ -76937,11 +76937,11 @@ var require_src5 = __commonJS({
     function _checkPrivateRedeclaration(e2, t2) {
       if (t2.has(e2)) throw new TypeError("Cannot initialize the same private elements twice on an object");
     }
-    function _classPrivateFieldSet(s3, a, r2) {
-      return s3.set(_assertClassBrand(s3, a), r2), r2;
+    function _classPrivateFieldSet(s4, a, r2) {
+      return s4.set(_assertClassBrand(s4, a), r2), r2;
     }
-    function _classPrivateFieldGet(s3, a) {
-      return s3.get(_assertClassBrand(s3, a));
+    function _classPrivateFieldGet(s4, a) {
+      return s4.get(_assertClassBrand(s4, a));
     }
     function _assertClassBrand(e2, t2, n) {
       if ("function" == typeof e2 ? e2 === t2 : e2.has(t2)) return arguments.length < 3 ? t2 : n;
@@ -77685,10 +77685,10 @@ var require_jwtaccess = __commonJS({
           if (!inputStream) {
             reject(new Error("Must pass in a stream containing the service account auth settings."));
           }
-          let s3 = "";
-          inputStream.setEncoding("utf8").on("data", (chunk) => s3 += chunk).on("error", reject).on("end", () => {
+          let s4 = "";
+          inputStream.setEncoding("utf8").on("data", (chunk) => s4 += chunk).on("error", reject).on("end", () => {
             try {
-              const data = JSON.parse(s3);
+              const data = JSON.parse(s4);
               this.fromJSON(data);
               resolve3();
             } catch (err) {
@@ -77932,10 +77932,10 @@ var require_jwtclient = __commonJS({
           if (!inputStream) {
             throw new Error("Must pass in a stream containing the service account auth settings.");
           }
-          let s3 = "";
-          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s3 += chunk).on("end", () => {
+          let s4 = "";
+          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s4 += chunk).on("end", () => {
             try {
-              const data = JSON.parse(s3);
+              const data = JSON.parse(s4);
               this.fromJSON(data);
               resolve3();
             } catch (e2) {
@@ -78073,10 +78073,10 @@ var require_refreshclient = __commonJS({
           if (!inputStream) {
             return reject(new Error("Must pass in a stream containing the user refresh token."));
           }
-          let s3 = "";
-          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s3 += chunk).on("end", () => {
+          let s4 = "";
+          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s4 += chunk).on("end", () => {
             try {
-              const data = JSON.parse(s3);
+              const data = JSON.parse(s4);
               this.fromJSON(data);
               return resolve3();
             } catch (err) {
@@ -82653,10 +82653,10 @@ var require_v1 = __commonJS({
         context;
         sites;
         violatingSites;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.sites = new Resource$Sites(this.context);
           this.violatingSites = new Resource$Violatingsites(this.context);
@@ -82780,10 +82780,10 @@ var require_v12 = __commonJS({
       class Acceleratedmobilepageurl {
         context;
         ampUrls;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.ampUrls = new Resource$Ampurls(this.context);
         }
@@ -82871,10 +82871,10 @@ var require_v13 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -83758,10 +83758,10 @@ var require_v1beta1 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -84477,10 +84477,10 @@ var require_v14 = __commonJS({
         operations;
         organizations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accessPolicies = new Resource$Accesspolicies(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -85740,10 +85740,10 @@ var require_v1beta = __commonJS({
         context;
         accessPolicies;
         operations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accessPolicies = new Resource$Accesspolicies(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -86294,10 +86294,10 @@ var require_v15 = __commonJS({
       class Acmedns {
         context;
         acmeChallengeSets;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.acmeChallengeSets = new Resource$Acmechallengesets(this.context);
         }
@@ -86413,10 +86413,10 @@ var require_v16 = __commonJS({
       class Addressvalidation {
         context;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.v1 = new Resource$V1(this.context);
         }
@@ -86533,10 +86533,10 @@ var require_v1_2 = __commonJS({
         context;
         accounts;
         creatives;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.creatives = new Resource$Creatives(this.context);
@@ -86782,10 +86782,10 @@ var require_v1_3 = __commonJS({
         directDeals;
         performanceReport;
         pretargetingConfig;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.billingInfo = new Resource$Billinginfo(this.context);
@@ -87482,10 +87482,10 @@ var require_v1_4 = __commonJS({
         products;
         proposals;
         pubprofiles;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.billingInfo = new Resource$Billinginfo(this.context);
@@ -88743,10 +88743,10 @@ var require_v2beta1 = __commonJS({
         accounts;
         bidders;
         buyers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.bidders = new Resource$Bidders(this.context);
@@ -91546,10 +91546,10 @@ var require_v17 = __commonJS({
         context;
         sites;
         violatingSites;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.sites = new Resource$Sites(this.context);
           this.violatingSites = new Resource$Violatingsites(this.context);
@@ -91674,10 +91674,10 @@ var require_datatransfer_v1 = __commonJS({
         context;
         applications;
         transfers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.applications = new Resource$Applications(this.context);
           this.transfers = new Resource$Transfers(this.context);
@@ -91883,10 +91883,10 @@ var require_directory_v1 = __commonJS({
         twoStepVerification;
         users;
         verificationCodes;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.asps = new Resource$Asps(this.context);
           this.channels = new Resource$Channels(this.context);
@@ -95959,10 +95959,10 @@ var require_reports_v1 = __commonJS({
         customerUsageReports;
         entityUsageReports;
         userUsageReport;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.activities = new Resource$Activities(this.context);
           this.channels = new Resource$Channels(this.context);
@@ -96240,10 +96240,10 @@ var require_v18 = __commonJS({
       class Admob {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -96488,10 +96488,10 @@ var require_v1beta2 = __commonJS({
       class Admob {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -97230,10 +97230,10 @@ var require_v1_42 = __commonJS({
         reports;
         savedadstyles;
         urlchannels;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.adclients = new Resource$Adclients(this.context);
@@ -98609,10 +98609,10 @@ var require_v2 = __commonJS({
       class Adsense {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -99758,10 +99758,10 @@ var require_v4_1 = __commonJS({
         customchannels;
         reports;
         urlchannels;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.adclients = new Resource$Adclients(this.context);
@@ -100664,10 +100664,10 @@ var require_v19 = __commonJS({
       class Adsenseplatform {
         context;
         platforms;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.platforms = new Resource$Platforms(this.context);
         }
@@ -101054,10 +101054,10 @@ var require_v1alpha = __commonJS({
         context;
         accounts;
         platforms;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.platforms = new Resource$Platforms(this.context);
@@ -101760,10 +101760,10 @@ var require_v110 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -102109,10 +102109,10 @@ var require_v111 = __commonJS({
         projects;
         publishers;
         reasoningEngines;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.batchPredictionJobs = new Resource$Batchpredictionjobs(this.context);
           this.datasets = new Resource$Datasets(this.context);
@@ -122098,10 +122098,10 @@ var require_v1beta12 = __commonJS({
         projects;
         publishers;
         reasoningEngines;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.batchPredictionJobs = new Resource$Batchpredictionjobs(this.context);
           this.datasets = new Resource$Datasets(this.context);
@@ -147465,10 +147465,10 @@ var require_v112 = __commonJS({
         forecast;
         history;
         mapTypes;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.currentConditions = new Resource$Currentconditions(this.context);
           this.forecast = new Resource$Forecast(this.context);
@@ -147678,10 +147678,10 @@ var require_v1beta13 = __commonJS({
         context;
         alerts;
         v1beta1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.alerts = new Resource$Alerts(this.context);
           this.v1beta1 = new Resource$V1beta1(this.context);
@@ -148084,10 +148084,10 @@ var require_v113 = __commonJS({
       class Alloydb {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -149379,10 +149379,10 @@ var require_v1alpha2 = __commonJS({
       class Alloydb {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -150674,10 +150674,10 @@ var require_v1beta3 = __commonJS({
       class Alloydb {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -152010,10 +152010,10 @@ var require_v3 = __commonJS({
         metadata;
         provisioning;
         userDeletion;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.data = new Resource$Data(this.context);
           this.management = new Resource$Management(this.context);
@@ -155035,10 +155035,10 @@ var require_v1alpha3 = __commonJS({
         accounts;
         accountSummaries;
         properties;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.accountSummaries = new Resource$Accountsummaries(this.context);
@@ -160239,10 +160239,10 @@ var require_v1beta4 = __commonJS({
         accounts;
         accountSummaries;
         properties;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.accountSummaries = new Resource$Accountsummaries(this.context);
@@ -162042,10 +162042,10 @@ var require_v1alpha4 = __commonJS({
         context;
         properties;
         v1alpha;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.properties = new Resource$Properties(this.context);
           this.v1alpha = new Resource$V1alpha(this.context);
@@ -162256,10 +162256,10 @@ var require_v1beta5 = __commonJS({
       class Analyticsdata {
         context;
         properties;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.properties = new Resource$Properties(this.context);
         }
@@ -162660,10 +162660,10 @@ var require_v114 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -163814,10 +163814,10 @@ var require_v1beta14 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -164472,10 +164472,10 @@ var require_v4 = __commonJS({
         context;
         reports;
         userActivity;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.reports = new Resource$Reports(this.context);
           this.userActivity = new Resource$Useractivity(this.context);
@@ -164601,10 +164601,10 @@ var require_v115 = __commonJS({
         customers;
         operations;
         partners;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -165565,10 +165565,10 @@ var require_v116 = __commonJS({
         storelayoutpages;
         users;
         webapps;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.devices = new Resource$Devices(this.context);
           this.enrollmentTokens = new Resource$Enrollmenttokens(this.context);
@@ -168106,10 +168106,10 @@ var require_v117 = __commonJS({
         enterprises;
         provisioningInfo;
         signupUrls;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.enterprises = new Resource$Enterprises(this.context);
           this.provisioningInfo = new Resource$Provisioninginfo(this.context);
@@ -169333,10 +169333,10 @@ var require_v1_1 = __commonJS({
       class Androidpublisher {
         context;
         inapppurchases;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.inapppurchases = new Resource$Inapppurchases(this.context);
         }
@@ -169392,10 +169392,10 @@ var require_v118 = __commonJS({
     (function(androidpublisher_v12) {
       class Androidpublisher {
         context;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
         }
       }
@@ -169416,10 +169416,10 @@ var require_v22 = __commonJS({
       class Androidpublisher {
         context;
         purchases;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.purchases = new Resource$Purchases(this.context);
         }
@@ -169537,10 +169537,10 @@ var require_v32 = __commonJS({
         reviews;
         systemapks;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.applications = new Resource$Applications(this.context);
           this.apprecovery = new Resource$Apprecovery(this.context);
@@ -174026,10 +174026,10 @@ var require_v119 = __commonJS({
       class Apigateway {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -175003,10 +175003,10 @@ var require_v1beta6 = __commonJS({
       class Apigateway {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -176012,10 +176012,10 @@ var require_v120 = __commonJS({
       class Apigeeregistry {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -179227,10 +179227,10 @@ var require_v121 = __commonJS({
       class Apihub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -182138,10 +182138,10 @@ var require_v23 = __commonJS({
         keys;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.keys = new Resource$Keys(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -182501,10 +182501,10 @@ var require_v1alpha5 = __commonJS({
       class Apim {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -183305,10 +183305,10 @@ var require_v122 = __commonJS({
         context;
         apps;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.apps = new Resource$Apps(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -185143,10 +185143,10 @@ var require_v1alpha6 = __commonJS({
         context;
         apps;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.apps = new Resource$Apps(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -186133,10 +186133,10 @@ var require_v1beta7 = __commonJS({
         context;
         apps;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.apps = new Resource$Apps(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -188136,10 +188136,10 @@ var require_v123 = __commonJS({
       class Apphub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -189320,10 +189320,10 @@ var require_v1alpha7 = __commonJS({
       class Apphub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -190596,10 +190596,10 @@ var require_v124 = __commonJS({
       class Appsactivity {
         context;
         activities;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.activities = new Resource$Activities(this.context);
         }
@@ -190685,10 +190685,10 @@ var require_v1alpha1 = __commonJS({
         context;
         tables;
         workspaces;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.tables = new Resource$Tables(this.context);
           this.workspaces = new Resource$Workspaces(this.context);
@@ -191121,10 +191121,10 @@ var require_v125 = __commonJS({
       class Areainsights {
         context;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.v1 = new Resource$V1(this.context);
         }
@@ -191210,10 +191210,10 @@ var require_v126 = __commonJS({
       class Artifactregistry {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -193250,10 +193250,10 @@ var require_v1beta15 = __commonJS({
       class Artifactregistry {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -194065,10 +194065,10 @@ var require_v1beta22 = __commonJS({
       class Artifactregistry {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -194998,10 +194998,10 @@ var require_v127 = __commonJS({
       class Assuredworkloads {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -195585,10 +195585,10 @@ var require_v1beta16 = __commonJS({
       class Assuredworkloads {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -196175,10 +196175,10 @@ var require_v128 = __commonJS({
         context;
         bidders;
         buyers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.bidders = new Resource$Bidders(this.context);
           this.buyers = new Resource$Buyers(this.context);
@@ -197467,10 +197467,10 @@ var require_v1alpha8 = __commonJS({
         context;
         bidders;
         buyers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.bidders = new Resource$Bidders(this.context);
           this.buyers = new Resource$Buyers(this.context);
@@ -198947,10 +198947,10 @@ var require_v1beta8 = __commonJS({
       class Authorizedbuyersmarketplace {
         context;
         curators;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.curators = new Resource$Curators(this.context);
         }
@@ -199205,10 +199205,10 @@ var require_v129 = __commonJS({
       class Backupdr {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -200791,10 +200791,10 @@ var require_v130 = __commonJS({
       class Baremetalsolution {
         context;
         operations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
         }
@@ -200939,10 +200939,10 @@ var require_v1alpha12 = __commonJS({
       class Baremetalsolution {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -201047,10 +201047,10 @@ var require_v24 = __commonJS({
       class Baremetalsolution {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -202529,10 +202529,10 @@ var require_v131 = __commonJS({
       class Batch {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -203063,10 +203063,10 @@ var require_v132 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -204745,10 +204745,10 @@ var require_v1alpha9 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -207679,10 +207679,10 @@ var require_v133 = __commonJS({
       class Biglake {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -208231,10 +208231,10 @@ var require_v25 = __commonJS({
         rowAccessPolicies;
         tabledata;
         tables;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.datasets = new Resource$Datasets(this.context);
           this.jobs = new Resource$Jobs(this.context);
@@ -209757,10 +209757,10 @@ var require_v134 = __commonJS({
       class Bigqueryconnection {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -210047,10 +210047,10 @@ var require_v1beta17 = __commonJS({
       class Bigqueryconnection {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -210399,10 +210399,10 @@ var require_v135 = __commonJS({
       class Bigquerydatapolicy {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -210746,10 +210746,10 @@ var require_v136 = __commonJS({
       class Bigquerydatatransfer {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -211876,10 +211876,10 @@ var require_v137 = __commonJS({
       class Bigqueryreservation {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -212913,10 +212913,10 @@ var require_v1alpha22 = __commonJS({
       class Bigqueryreservation {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -213425,10 +213425,10 @@ var require_v1beta18 = __commonJS({
       class Bigqueryreservation {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -214108,10 +214108,10 @@ var require_v138 = __commonJS({
     (function(bigtableadmin_v12) {
       class Bigtableadmin {
         context;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
         }
       }
@@ -214133,10 +214133,10 @@ var require_v26 = __commonJS({
         context;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -216692,10 +216692,10 @@ var require_v139 = __commonJS({
       class Billingbudgets {
         context;
         billingAccounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.billingAccounts = new Resource$Billingaccounts(this.context);
         }
@@ -216883,10 +216883,10 @@ var require_v1beta19 = __commonJS({
       class Billingbudgets {
         context;
         billingAccounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.billingAccounts = new Resource$Billingaccounts(this.context);
         }
@@ -217107,10 +217107,10 @@ var require_v140 = __commonJS({
         context;
         projects;
         systempolicy;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.systempolicy = new Resource$Systempolicy(this.context);
@@ -217832,10 +217832,10 @@ var require_v1beta110 = __commonJS({
         context;
         projects;
         systempolicy;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.systempolicy = new Resource$Systempolicy(this.context);
@@ -218372,10 +218372,10 @@ var require_v141 = __commonJS({
       class Blockchainnodeengine {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -218792,10 +218792,10 @@ var require_v27 = __commonJS({
         pages;
         posts;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.blogs = new Resource$Blogs(this.context);
           this.comments = new Resource$Comments(this.context);
@@ -219133,10 +219133,10 @@ var require_v33 = __commonJS({
         posts;
         postUserInfos;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.blogs = new Resource$Blogs(this.context);
           this.blogUserInfos = new Resource$Bloguserinfos(this.context);
@@ -220255,10 +220255,10 @@ var require_v142 = __commonJS({
         promooffer;
         series;
         volumes;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.bookshelves = new Resource$Bookshelves(this.context);
           this.cloudloading = new Resource$Cloudloading(this.context);
@@ -222053,10 +222053,10 @@ var require_v143 = __commonJS({
       class Businessprofileperformance {
         context;
         locations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
         }
@@ -222236,10 +222236,10 @@ var require_v34 = __commonJS({
         events;
         freebusy;
         settings;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.acl = new Resource$Acl(this.context);
           this.calendarList = new Resource$Calendarlist(this.context);
@@ -223461,10 +223461,10 @@ var require_v144 = __commonJS({
       class Certificatemanager {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -224675,10 +224675,10 @@ var require_v145 = __commonJS({
         media;
         spaces;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customEmojis = new Resource$Customemojis(this.context);
           this.media = new Resource$Media(this.context);
@@ -225943,10 +225943,10 @@ var require_v1alpha10 = __commonJS({
         accounts;
         aisafety;
         media;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.aisafety = new Resource$Aisafety(this.context);
@@ -226523,10 +226523,10 @@ var require_v146 = __commonJS({
       class Chromemanagement {
         context;
         customers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
         }
@@ -227660,10 +227660,10 @@ var require_v147 = __commonJS({
         context;
         customers;
         media;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.media = new Resource$Media(this.context);
@@ -228193,10 +228193,10 @@ var require_v148 = __commonJS({
       class Chromeuxreport {
         context;
         records;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.records = new Resource$Records(this.context);
         }
@@ -228313,10 +228313,10 @@ var require_v28 = __commonJS({
         context;
         divisions;
         elections;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.divisions = new Resource$Divisions(this.context);
           this.elections = new Resource$Elections(this.context);
@@ -228503,10 +228503,10 @@ var require_v149 = __commonJS({
         invitations;
         registrations;
         userProfiles;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.courses = new Resource$Courses(this.context);
           this.invitations = new Resource$Invitations(this.context);
@@ -231663,10 +231663,10 @@ var require_v150 = __commonJS({
         operations;
         savedQueries;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.assets = new Resource$Assets(this.context);
           this.effectiveIamPolicies = new Resource$Effectiveiampolicies(this.context);
@@ -232457,10 +232457,10 @@ var require_v1beta111 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -232773,10 +232773,10 @@ var require_v1p1beta1 = __commonJS({
         context;
         iamPolicies;
         resources;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.iamPolicies = new Resource$Iampolicies(this.context);
           this.resources = new Resource$Resources(this.context);
@@ -232873,10 +232873,10 @@ var require_v1p4beta1 = __commonJS({
       class Cloudasset {
         context;
         v1p4beta1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.v1p4beta1 = new Resource$V1p4beta1(this.context);
         }
@@ -232963,10 +232963,10 @@ var require_v1p5beta1 = __commonJS({
       class Cloudasset {
         context;
         assets;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.assets = new Resource$Assets(this.context);
         }
@@ -233026,10 +233026,10 @@ var require_v1p7beta1 = __commonJS({
         context;
         operations;
         v1p7beta1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.v1p7beta1 = new Resource$V1p7beta1(this.context);
@@ -233181,10 +233181,10 @@ var require_v151 = __commonJS({
         organizations;
         projects;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.billingAccounts = new Resource$Billingaccounts(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -233815,10 +233815,10 @@ var require_v1beta9 = __commonJS({
         billingAccounts;
         skuGroups;
         skus;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.billingAccounts = new Resource$Billingaccounts(this.context);
           this.skuGroups = new Resource$Skugroups(this.context);
@@ -234460,10 +234460,10 @@ var require_v152 = __commonJS({
         operations;
         projects;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.githubDotComWebhook = new Resource$Githubdotcomwebhook(this.context);
           this.locations = new Resource$Locations(this.context);
@@ -236609,10 +236609,10 @@ var require_v1alpha13 = __commonJS({
       class Cloudbuild {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -236871,10 +236871,10 @@ var require_v1alpha23 = __commonJS({
       class Cloudbuild {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -237133,10 +237133,10 @@ var require_v1beta112 = __commonJS({
       class Cloudbuild {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -237395,10 +237395,10 @@ var require_v29 = __commonJS({
       class Cloudbuild {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -238173,10 +238173,10 @@ var require_v153 = __commonJS({
         integrators;
         operations;
         products;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.integrators = new Resource$Integrators(this.context);
@@ -240314,10 +240314,10 @@ var require_v154 = __commonJS({
       class Cloudcontrolspartner {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -240781,10 +240781,10 @@ var require_v1beta10 = __commonJS({
       class Cloudcontrolspartner {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -241281,10 +241281,10 @@ var require_v210 = __commonJS({
         context;
         controller;
         debugger;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.controller = new Resource$Controller(this.context);
           this.debugger = new Resource$Debugger(this.context);
@@ -241616,10 +241616,10 @@ var require_v155 = __commonJS({
       class Clouddeploy {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -243604,10 +243604,10 @@ var require_v1beta113 = __commonJS({
       class Clouderrorreporting {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -244057,10 +244057,10 @@ var require_v156 = __commonJS({
         context;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -244536,10 +244536,10 @@ var require_v1beta23 = __commonJS({
         context;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -244913,10 +244913,10 @@ var require_v211 = __commonJS({
       class Cloudfunctions {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -245581,10 +245581,10 @@ var require_v2alpha = __commonJS({
       class Cloudfunctions {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -246249,10 +246249,10 @@ var require_v2beta = __commonJS({
       class Cloudfunctions {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -246970,10 +246970,10 @@ var require_v157 = __commonJS({
         inboundSamlSsoProfiles;
         inboundSsoAssignments;
         policies;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.devices = new Resource$Devices(this.context);
@@ -248992,10 +248992,10 @@ var require_v1beta114 = __commonJS({
         inboundSsoAssignments;
         orgUnits;
         policies;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.devices = new Resource$Devices(this.context);
@@ -251086,10 +251086,10 @@ var require_v158 = __commonJS({
       class Cloudiot {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -251877,10 +251877,10 @@ var require_v159 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -254073,10 +254073,10 @@ var require_v1alpha11 = __commonJS({
       class Cloudlocationfinder {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -254300,10 +254300,10 @@ var require_v212 = __commonJS({
       class Cloudprofiler {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -254492,10 +254492,10 @@ var require_v160 = __commonJS({
         operations;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.liens = new Resource$Liens(this.context);
@@ -255697,10 +255697,10 @@ var require_v1beta115 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -256218,10 +256218,10 @@ var require_v213 = __commonJS({
         context;
         folders;
         operations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -256619,10 +256619,10 @@ var require_v2beta12 = __commonJS({
         context;
         folders;
         operations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -257028,10 +257028,10 @@ var require_v35 = __commonJS({
         tagBindings;
         tagKeys;
         tagValues;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.effectiveTags = new Resource$Effectivetags(this.context);
           this.folders = new Resource$Folders(this.context);
@@ -259076,10 +259076,10 @@ var require_v161 = __commonJS({
         context;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -259554,10 +259554,10 @@ var require_v1beta116 = __commonJS({
       class Cloudscheduler {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -259943,10 +259943,10 @@ var require_v162 = __commonJS({
         settings;
         stats;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.debug = new Resource$Debug(this.context);
           this.indexing = new Resource$Indexing(this.context);
@@ -261740,10 +261740,10 @@ var require_v163 = __commonJS({
         context;
         operations;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.users = new Resource$Users(this.context);
@@ -262059,10 +262059,10 @@ var require_v1alpha14 = __commonJS({
       class Cloudshell {
         context;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.users = new Resource$Users(this.context);
         }
@@ -262317,10 +262317,10 @@ var require_v214 = __commonJS({
         caseClassifications;
         cases;
         media;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.caseClassifications = new Resource$Caseclassifications(this.context);
           this.cases = new Resource$Cases(this.context);
@@ -262776,10 +262776,10 @@ var require_v2beta2 = __commonJS({
         caseClassifications;
         cases;
         media;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.caseClassifications = new Resource$Caseclassifications(this.context);
           this.cases = new Resource$Cases(this.context);
@@ -263355,10 +263355,10 @@ var require_v215 = __commonJS({
       class Cloudtasks {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -264045,10 +264045,10 @@ var require_v2beta22 = __commonJS({
         context;
         api;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.api = new Resource$Api(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -264901,10 +264901,10 @@ var require_v2beta3 = __commonJS({
       class Cloudtasks {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -265627,10 +265627,10 @@ var require_v164 = __commonJS({
       class Cloudtrace {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -265758,10 +265758,10 @@ var require_v216 = __commonJS({
       class Cloudtrace {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -265868,10 +265868,10 @@ var require_v2beta13 = __commonJS({
       class Cloudtrace {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -266096,10 +266096,10 @@ var require_v165 = __commonJS({
       class Composer {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -267061,10 +267061,10 @@ var require_v1beta117 = __commonJS({
       class Composer {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -268187,10 +268187,10 @@ var require_alpha = __commonJS({
         zoneQueuedResources;
         zones;
         zoneVmExtensionPolicies;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.acceleratorTypes = new Resource$Acceleratortypes(this.context);
           this.addresses = new Resource$Addresses(this.context);
@@ -301464,10 +301464,10 @@ var require_beta = __commonJS({
         wireGroups;
         zoneOperations;
         zones;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.acceleratorTypes = new Resource$Acceleratortypes(this.context);
           this.addresses = new Resource$Addresses(this.context);
@@ -331350,10 +331350,10 @@ var require_v166 = __commonJS({
         vpnTunnels;
         zoneOperations;
         zones;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.acceleratorTypes = new Resource$Acceleratortypes(this.context);
           this.addresses = new Resource$Addresses(this.context);
@@ -357263,10 +357263,10 @@ var require_v167 = __commonJS({
       class Config {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -358483,10 +358483,10 @@ var require_v168 = __commonJS({
       class Connectors {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -360966,10 +360966,10 @@ var require_v217 = __commonJS({
       class Connectors {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -361654,10 +361654,10 @@ var require_v1alpha15 = __commonJS({
       class Contactcenteraiplatform {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -362100,10 +362100,10 @@ var require_v169 = __commonJS({
       class Contactcenterinsights {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -367427,10 +367427,10 @@ var require_v170 = __commonJS({
       class Container {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -369628,10 +369628,10 @@ var require_v1beta118 = __commonJS({
       class Container {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -371891,10 +371891,10 @@ var require_v171 = __commonJS({
       class Containeranalysis {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -373325,10 +373325,10 @@ var require_v1alpha16 = __commonJS({
         context;
         projects;
         providers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.providers = new Resource$Providers(this.context);
@@ -374418,10 +374418,10 @@ var require_v1beta119 = __commonJS({
       class Containeranalysis {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -375977,10 +375977,10 @@ var require_v2_1 = __commonJS({
         returnpolicyonline;
         shippingsettings;
         shoppingadsprogram;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.accountstatuses = new Resource$Accountstatuses(this.context);
@@ -380347,10 +380347,10 @@ var require_v218 = __commonJS({
         products;
         productstatuses;
         shippingsettings;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.accountstatuses = new Resource$Accountstatuses(this.context);
@@ -383016,10 +383016,10 @@ var require_v172 = __commonJS({
       class Contentwarehouse {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -384227,10 +384227,10 @@ var require_v173 = __commonJS({
       class Css {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -384712,10 +384712,10 @@ var require_v174 = __commonJS({
       class Customsearch {
         context;
         cse;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.cse = new Resource$Cse(this.context);
         }
@@ -384843,10 +384843,10 @@ var require_v175 = __commonJS({
         entries;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.catalog = new Resource$Catalog(this.context);
           this.entries = new Resource$Entries(this.context);
@@ -387139,10 +387139,10 @@ var require_v1beta120 = __commonJS({
         catalog;
         entries;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.catalog = new Resource$Catalog(this.context);
           this.entries = new Resource$Entries(this.context);
@@ -388959,10 +388959,10 @@ var require_v1b3 = __commonJS({
       class Dataflow {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -390422,10 +390422,10 @@ var require_v1beta121 = __commonJS({
       class Dataform {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -392731,10 +392731,10 @@ var require_v176 = __commonJS({
       class Datafusion {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -393378,10 +393378,10 @@ var require_v1beta122 = __commonJS({
       class Datafusion {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -394246,10 +394246,10 @@ var require_v1beta123 = __commonJS({
       class Datalabeling {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -395868,10 +395868,10 @@ var require_v177 = __commonJS({
       class Datalineage {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -396552,10 +396552,10 @@ var require_v178 = __commonJS({
       class Datamigration {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -398666,10 +398666,10 @@ var require_v1beta124 = __commonJS({
       class Datamigration {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -399636,10 +399636,10 @@ var require_v179 = __commonJS({
       class Datapipelines {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -399963,10 +399963,10 @@ var require_v180 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -406426,10 +406426,10 @@ var require_v181 = __commonJS({
         archiveJobs;
         authorization;
         portabilityArchive;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accessType = new Resource$Accesstype(this.context);
           this.archiveJobs = new Resource$Archivejobs(this.context);
@@ -406665,10 +406665,10 @@ var require_v1beta11 = __commonJS({
         archiveJobs;
         authorization;
         portabilityArchive;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accessType = new Resource$Accesstype(this.context);
           this.archiveJobs = new Resource$Archivejobs(this.context);
@@ -406933,10 +406933,10 @@ var require_v182 = __commonJS({
       class Dataproc {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -410979,10 +410979,10 @@ var require_v1beta24 = __commonJS({
       class Dataproc {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -413009,10 +413009,10 @@ var require_v183 = __commonJS({
       class Datastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -413599,10 +413599,10 @@ var require_v1beta125 = __commonJS({
       class Datastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -413691,10 +413691,10 @@ var require_v1beta32 = __commonJS({
       class Datastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -414000,10 +414000,10 @@ var require_v184 = __commonJS({
       class Datastream {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -415055,10 +415055,10 @@ var require_v1alpha17 = __commonJS({
       class Datastream {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -416118,10 +416118,10 @@ var require_alpha2 = __commonJS({
         resources;
         typeProviders;
         types;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.compositeTypes = new Resource$Compositetypes(this.context);
           this.deployments = new Resource$Deployments(this.context);
@@ -417192,10 +417192,10 @@ var require_v219 = __commonJS({
         operations;
         resources;
         types;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.deployments = new Resource$Deployments(this.context);
           this.manifests = new Resource$Manifests(this.context);
@@ -417802,10 +417802,10 @@ var require_v2beta4 = __commonJS({
         resources;
         typeProviders;
         types;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.compositeTypes = new Resource$Compositetypes(this.context);
           this.deployments = new Resource$Deployments(this.context);
@@ -418879,10 +418879,10 @@ var require_v185 = __commonJS({
       class Developerconnect {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -420260,10 +420260,10 @@ var require_v3_3 = __commonJS({
         userRolePermissions;
         userRoles;
         videoFormats;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accountActiveAdSummaries = new Resource$Accountactiveadsummaries(this.context);
           this.accountPermissionGroups = new Resource$Accountpermissiongroups(this.context);
@@ -426759,10 +426759,10 @@ var require_v3_4 = __commonJS({
         userRolePermissions;
         userRoles;
         videoFormats;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accountActiveAdSummaries = new Resource$Accountactiveadsummaries(this.context);
           this.accountPermissionGroups = new Resource$Accountpermissiongroups(this.context);
@@ -433235,10 +433235,10 @@ var require_v3_5 = __commonJS({
       class Dfareporting {
         context;
         media;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
         }
@@ -433364,10 +433364,10 @@ var require_v42 = __commonJS({
         userRolePermissions;
         userRoles;
         videoFormats;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accountActiveAdSummaries = new Resource$Accountactiveadsummaries(this.context);
           this.accountPermissionGroups = new Resource$Accountpermissiongroups(this.context);
@@ -440465,10 +440465,10 @@ var require_v220 = __commonJS({
       class Dialogflow {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -449173,10 +449173,10 @@ var require_v2beta14 = __commonJS({
       class Dialogflow {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -457455,10 +457455,10 @@ var require_v36 = __commonJS({
       class Dialogflow {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -462497,10 +462497,10 @@ var require_v3beta1 = __commonJS({
       class Dialogflow {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -467711,10 +467711,10 @@ var require_v186 = __commonJS({
         context;
         assetlinks;
         statements;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.assetlinks = new Resource$Assetlinks(this.context);
           this.statements = new Resource$Statements(this.context);
@@ -467868,10 +467868,10 @@ var require_v187 = __commonJS({
       class Discovery {
         context;
         apis;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.apis = new Resource$Apis(this.context);
         }
@@ -467988,10 +467988,10 @@ var require_v188 = __commonJS({
         context;
         media;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -475289,10 +475289,10 @@ var require_v1alpha18 = __commonJS({
         context;
         media;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -484753,10 +484753,10 @@ var require_v1beta20 = __commonJS({
         context;
         media;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -492989,10 +492989,10 @@ var require_v189 = __commonJS({
         sdfdownloadtasks;
         targetingTypes;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.advertisers = new Resource$Advertisers(this.context);
           this.combinedAudiences = new Resource$Combinedaudiences(this.context);
@@ -497820,10 +497820,10 @@ var require_v1beta21 = __commonJS({
         media;
         sdfdownloadtask;
         sdfdownloadtasks;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.sdfdownloadtask = new Resource$Sdfdownloadtask(this.context);
@@ -497974,10 +497974,10 @@ var require_v1beta25 = __commonJS({
         context;
         media;
         sdfdownloadtasks;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.sdfdownloadtasks = new Resource$Sdfdownloadtasks(this.context);
@@ -498082,10 +498082,10 @@ var require_v1dev = __commonJS({
         context;
         media;
         sdfdownloadtasks;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.sdfdownloadtasks = new Resource$Sdfdownloadtasks(this.context);
@@ -498202,10 +498202,10 @@ var require_v221 = __commonJS({
         sdfdownloadtasks;
         targetingTypes;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.advertisers = new Resource$Advertisers(this.context);
           this.combinedAudiences = new Resource$Combinedaudiences(this.context);
@@ -503492,10 +503492,10 @@ var require_v37 = __commonJS({
         sdfdownloadtasks;
         targetingTypes;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.advertisers = new Resource$Advertisers(this.context);
           this.combinedAudiences = new Resource$Combinedaudiences(this.context);
@@ -508887,10 +508887,10 @@ var require_v43 = __commonJS({
         sdfuploadtasks;
         targetingTypes;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.advertisers = new Resource$Advertisers(this.context);
           this.combinedAudiences = new Resource$Combinedaudiences(this.context);
@@ -514374,10 +514374,10 @@ var require_v222 = __commonJS({
         locations;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.infoTypes = new Resource$Infotypes(this.context);
           this.locations = new Resource$Locations(this.context);
@@ -519166,10 +519166,10 @@ var require_v190 = __commonJS({
         resourceRecordSets;
         responsePolicies;
         responsePolicyRules;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.changes = new Resource$Changes(this.context);
           this.dnsKeys = new Resource$Dnskeys(this.context);
@@ -520470,10 +520470,10 @@ var require_v1beta26 = __commonJS({
         resourceRecordSets;
         responsePolicies;
         responsePolicyRules;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.changes = new Resource$Changes(this.context);
           this.dnsKeys = new Resource$Dnskeys(this.context);
@@ -521774,10 +521774,10 @@ var require_v223 = __commonJS({
         resourceRecordSets;
         responsePolicies;
         responsePolicyRules;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.changes = new Resource$Changes(this.context);
           this.dnsKeys = new Resource$Dnskeys(this.context);
@@ -522989,10 +522989,10 @@ var require_v2beta15 = __commonJS({
         policies;
         projects;
         resourceRecordSets;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.changes = new Resource$Changes(this.context);
           this.dnsKeys = new Resource$Dnskeys(this.context);
@@ -523720,10 +523720,10 @@ var require_v191 = __commonJS({
       class Docs {
         context;
         documents;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.documents = new Resource$Documents(this.context);
         }
@@ -523870,10 +523870,10 @@ var require_v192 = __commonJS({
         context;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -524912,10 +524912,10 @@ var require_v1beta27 = __commonJS({
       class Documentai {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -525169,10 +525169,10 @@ var require_v1beta33 = __commonJS({
       class Documentai {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -526420,10 +526420,10 @@ var require_v193 = __commonJS({
       class Domains {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -527319,10 +527319,10 @@ var require_v1alpha24 = __commonJS({
       class Domains {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -528218,10 +528218,10 @@ var require_v1beta126 = __commonJS({
       class Domains {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -529159,10 +529159,10 @@ var require_v194 = __commonJS({
         ip;
         nameserver;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.autnum = new Resource$Autnum(this.context);
           this.domain = new Resource$Domain(this.context);
@@ -529559,10 +529559,10 @@ var require_v1_12 = __commonJS({
         context;
         queries;
         reports;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.queries = new Resource$Queries(this.context);
           this.reports = new Resource$Reports(this.context);
@@ -529771,10 +529771,10 @@ var require_v195 = __commonJS({
     (function(doubleclickbidmanager_v12) {
       class Doubleclickbidmanager {
         context;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
         }
       }
@@ -529795,10 +529795,10 @@ var require_v224 = __commonJS({
       class Doubleclickbidmanager {
         context;
         queries;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.queries = new Resource$Queries(this.context);
         }
@@ -530085,10 +530085,10 @@ var require_v225 = __commonJS({
         conversion;
         reports;
         savedColumns;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.conversion = new Resource$Conversion(this.context);
           this.reports = new Resource$Reports(this.context);
@@ -530517,10 +530517,10 @@ var require_v226 = __commonJS({
         replies;
         revisions;
         teamdrives;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.about = new Resource$About(this.context);
           this.apps = new Resource$Apps(this.context);
@@ -532887,10 +532887,10 @@ var require_v38 = __commonJS({
         replies;
         revisions;
         teamdrives;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.about = new Resource$About(this.context);
           this.accessproposals = new Resource$Accessproposals(this.context);
@@ -534699,10 +534699,10 @@ var require_v227 = __commonJS({
       class Driveactivity {
         context;
         activity;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.activity = new Resource$Activity(this.context);
         }
@@ -534790,10 +534790,10 @@ var require_v228 = __commonJS({
         labels;
         limits;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.labels = new Resource$Labels(this.context);
           this.limits = new Resource$Limits(this.context);
@@ -535665,10 +535665,10 @@ var require_v2beta5 = __commonJS({
         labels;
         limits;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.labels = new Resource$Labels(this.context);
           this.limits = new Resource$Limits(this.context);
@@ -536572,10 +536572,10 @@ var require_v196 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -537304,10 +537304,10 @@ var require_v197 = __commonJS({
       class Eventarc {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -539505,10 +539505,10 @@ var require_v1beta127 = __commonJS({
       class Eventarc {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -540017,10 +540017,10 @@ var require_v1alpha19 = __commonJS({
         context;
         claims;
         pages;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.claims = new Resource$Claims(this.context);
           this.pages = new Resource$Pages(this.context);
@@ -540294,10 +540294,10 @@ var require_v198 = __commonJS({
       class Fcm {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -540392,10 +540392,10 @@ var require_v1beta128 = __commonJS({
       class Fcmdata {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -540499,10 +540499,10 @@ var require_v199 = __commonJS({
       class File4 {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -541296,10 +541296,10 @@ var require_v1beta129 = __commonJS({
       class File4 {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -542316,10 +542316,10 @@ var require_v1beta130 = __commonJS({
         availableProjects;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.availableProjects = new Resource$Availableprojects(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -543557,10 +543557,10 @@ var require_v1100 = __commonJS({
         jwks;
         oauthClients;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.jwks = new Resource$Jwks(this.context);
           this.oauthClients = new Resource$Oauthclients(this.context);
@@ -545167,10 +545167,10 @@ var require_v1beta28 = __commonJS({
         jwks;
         oauthClients;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.jwks = new Resource$Jwks(this.context);
           this.oauthClients = new Resource$Oauthclients(this.context);
@@ -546967,10 +546967,10 @@ var require_v1101 = __commonJS({
         context;
         media;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -547843,10 +547843,10 @@ var require_v1alpha20 = __commonJS({
         context;
         apps;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.apps = new Resource$Apps(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -548635,10 +548635,10 @@ var require_v1102 = __commonJS({
       class Firebaseapphosting {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -549480,10 +549480,10 @@ var require_v1beta29 = __commonJS({
       class Firebaseapphosting {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -550357,10 +550357,10 @@ var require_v1beta30 = __commonJS({
       class Firebasedatabase {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -550644,10 +550644,10 @@ var require_v1103 = __commonJS({
       class Firebasedataconnect {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -551471,10 +551471,10 @@ var require_v1beta31 = __commonJS({
       class Firebasedataconnect {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -552332,10 +552332,10 @@ var require_v1104 = __commonJS({
         managedShortLinks;
         shortLinks;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.managedShortLinks = new Resource$Managedshortlinks(this.context);
           this.shortLinks = new Resource$Shortlinks(this.context);
@@ -552558,10 +552558,10 @@ var require_v1105 = __commonJS({
         context;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -552776,10 +552776,10 @@ var require_v1beta131 = __commonJS({
         context;
         projects;
         sites;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.sites = new Resource$Sites(this.context);
@@ -554972,10 +554972,10 @@ var require_v1106 = __commonJS({
       class Firebaseml {
         context;
         operations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
         }
@@ -555094,10 +555094,10 @@ var require_v1beta210 = __commonJS({
       class Firebaseml {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -555354,10 +555354,10 @@ var require_v2beta6 = __commonJS({
       class Firebaseml {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -555540,10 +555540,10 @@ var require_v1107 = __commonJS({
       class Firebaserules {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -555947,10 +555947,10 @@ var require_v1beta34 = __commonJS({
       class Firebasestorage {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -556234,10 +556234,10 @@ var require_v1108 = __commonJS({
       class Firestore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -558006,10 +558006,10 @@ var require_v1beta132 = __commonJS({
       class Firestore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -558755,10 +558755,10 @@ var require_v1beta211 = __commonJS({
       class Firestore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -559130,10 +559130,10 @@ var require_v1109 = __commonJS({
       class Fitness {
         context;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.users = new Resource$Users(this.context);
         }
@@ -559624,10 +559624,10 @@ var require_v1110 = __commonJS({
       class Forms {
         context;
         forms;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.forms = new Resource$Forms(this.context);
         }
@@ -560013,10 +560013,10 @@ var require_v1111 = __commonJS({
         scores;
         snapshots;
         stats;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accesstokens = new Resource$Accesstokens(this.context);
           this.achievementDefinitions = new Resource$Achievementdefinitions(this.context);
@@ -561339,10 +561339,10 @@ var require_v1configuration = __commonJS({
         context;
         achievementConfigurations;
         leaderboardConfigurations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.achievementConfigurations = new Resource$Achievementconfigurations(this.context);
           this.leaderboardConfigurations = new Resource$Leaderboardconfigurations(this.context);
@@ -561710,10 +561710,10 @@ var require_v1management = __commonJS({
         events;
         players;
         scores;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.achievements = new Resource$Achievements(this.context);
           this.applications = new Resource$Applications(this.context);
@@ -562341,10 +562341,10 @@ var require_v1112 = __commonJS({
       class Gameservices {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -562661,10 +562661,10 @@ var require_v1beta35 = __commonJS({
       class Gameservices {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -563011,10 +563011,10 @@ var require_v1113 = __commonJS({
     (function(genomics_v12) {
       class Genomics {
         context;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
         }
       }
@@ -563036,10 +563036,10 @@ var require_v1alpha25 = __commonJS({
         context;
         operations;
         pipelines;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.pipelines = new Resource$Pipelines(this.context);
@@ -563368,10 +563368,10 @@ var require_v2alpha1 = __commonJS({
         pipelines;
         projects;
         workers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.pipelines = new Resource$Pipelines(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -563645,10 +563645,10 @@ var require_v1114 = __commonJS({
       class Gkebackup {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -565703,10 +565703,10 @@ var require_v1115 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -567652,10 +567652,10 @@ var require_v1alpha21 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -569720,10 +569720,10 @@ var require_v1alpha26 = __commonJS({
       class Gkehub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -570262,10 +570262,10 @@ var require_v1beta36 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -572210,10 +572210,10 @@ var require_v1beta133 = __commonJS({
       class Gkehub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -572779,10 +572779,10 @@ var require_v229 = __commonJS({
       class Gkehub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -573147,10 +573147,10 @@ var require_v2alpha2 = __commonJS({
       class Gkehub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -573515,10 +573515,10 @@ var require_v2beta7 = __commonJS({
       class Gkehub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -573945,10 +573945,10 @@ var require_v1116 = __commonJS({
       class Gkeonprem {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -576500,10 +576500,10 @@ var require_v1117 = __commonJS({
       class Gmail {
         context;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.users = new Resource$Users(this.context);
         }
@@ -579070,10 +579070,10 @@ var require_v1118 = __commonJS({
       class Gmailpostmastertools {
         context;
         domains;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.domains = new Resource$Domains(this.context);
         }
@@ -579231,10 +579231,10 @@ var require_v1beta134 = __commonJS({
       class Gmailpostmastertools {
         context;
         domains;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.domains = new Resource$Domains(this.context);
         }
@@ -579424,10 +579424,10 @@ var require_v1119 = __commonJS({
       class Groupsmigration {
         context;
         archive;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.archive = new Resource$Archive(this.context);
         }
@@ -579514,10 +579514,10 @@ var require_v1120 = __commonJS({
       class Groupssettings {
         context;
         groups;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.groups = new Resource$Groups(this.context);
         }
@@ -579663,10 +579663,10 @@ var require_v1121 = __commonJS({
       class Healthcare {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -584480,10 +584480,10 @@ var require_v1beta135 = __commonJS({
       class Healthcare {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -590137,10 +590137,10 @@ var require_v1122 = __commonJS({
         context;
         agentUsers;
         devices;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.agentUsers = new Resource$Agentusers(this.context);
           this.devices = new Resource$Devices(this.context);
@@ -590359,10 +590359,10 @@ var require_v1123 = __commonJS({
         permissions;
         projects;
         roles;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.iamPolicies = new Resource$Iampolicies(this.context);
           this.locations = new Resource$Locations(this.context);
@@ -594592,10 +594592,10 @@ var require_v230 = __commonJS({
       class Iam {
         context;
         policies;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.policies = new Resource$Policies(this.context);
         }
@@ -594813,10 +594813,10 @@ var require_v2beta8 = __commonJS({
       class Iam {
         context;
         policies;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.policies = new Resource$Policies(this.context);
         }
@@ -595072,10 +595072,10 @@ var require_v1124 = __commonJS({
         context;
         locations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -595386,10 +595386,10 @@ var require_v1125 = __commonJS({
         context;
         projects;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.v1 = new Resource$V1(this.context);
@@ -596041,10 +596041,10 @@ var require_v1beta136 = __commonJS({
       class Iap {
         context;
         v1beta1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.v1beta1 = new Resource$V1beta1(this.context);
         }
@@ -596196,10 +596196,10 @@ var require_v1alpha27 = __commonJS({
         context;
         ideas;
         platforms;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.ideas = new Resource$Ideas(this.context);
           this.platforms = new Resource$Platforms(this.context);
@@ -596464,10 +596464,10 @@ var require_v1beta37 = __commonJS({
       class Ideahub {
         context;
         platforms;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.platforms = new Resource$Platforms(this.context);
         }
@@ -596730,10 +596730,10 @@ var require_v231 = __commonJS({
         defaultSupportedIdps;
         projects;
         v2;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.defaultSupportedIdps = new Resource$Defaultsupportedidps(this.context);
@@ -598376,10 +598376,10 @@ var require_v39 = __commonJS({
       class Identitytoolkit {
         context;
         relyingparty;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.relyingparty = new Resource$Relyingparty(this.context);
         }
@@ -599040,10 +599040,10 @@ var require_v1126 = __commonJS({
       class Ids {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -599456,10 +599456,10 @@ var require_v310 = __commonJS({
       class Indexing {
         context;
         urlNotifications;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.urlNotifications = new Resource$Urlnotifications(this.context);
         }
@@ -599577,10 +599577,10 @@ var require_v1alpha28 = __commonJS({
         callback;
         connectorPlatformRegions;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.callback = new Resource$Callback(this.context);
           this.connectorPlatformRegions = new Resource$Connectorplatformregions(this.context);
@@ -602335,10 +602335,10 @@ var require_v232 = __commonJS({
         companies;
         jobs;
         v2;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.companies = new Resource$Companies(this.context);
           this.jobs = new Resource$Jobs(this.context);
@@ -602885,10 +602885,10 @@ var require_v311 = __commonJS({
       class Jobs {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -603394,10 +603394,10 @@ var require_v3p1beta1 = __commonJS({
       class Jobs {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -603942,10 +603942,10 @@ var require_v44 = __commonJS({
       class Jobs {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -604752,10 +604752,10 @@ var require_v1127 = __commonJS({
         context;
         media;
         notes;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.notes = new Resource$Notes(this.context);
@@ -605038,10 +605038,10 @@ var require_v1128 = __commonJS({
       class Kgsearch {
         context;
         entities;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.entities = new Resource$Entities(this.context);
         }
@@ -605128,10 +605128,10 @@ var require_v1129 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -605330,10 +605330,10 @@ var require_v1130 = __commonJS({
       class Language {
         context;
         documents;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.documents = new Resource$Documents(this.context);
         }
@@ -605572,10 +605572,10 @@ var require_v1beta137 = __commonJS({
       class Language {
         context;
         documents;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.documents = new Resource$Documents(this.context);
         }
@@ -605720,10 +605720,10 @@ var require_v1beta212 = __commonJS({
       class Language {
         context;
         documents;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.documents = new Resource$Documents(this.context);
         }
@@ -605962,10 +605962,10 @@ var require_v233 = __commonJS({
       class Language {
         context;
         documents;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.documents = new Resource$Documents(this.context);
         }
@@ -606186,10 +606186,10 @@ var require_v1131 = __commonJS({
       class Libraryagent {
         context;
         shelves;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.shelves = new Resource$Shelves(this.context);
         }
@@ -606434,10 +606434,10 @@ var require_v1132 = __commonJS({
       class Licensing {
         context;
         licenseAssignments;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.licenseAssignments = new Resource$Licenseassignments(this.context);
         }
@@ -606703,10 +606703,10 @@ var require_v2beta9 = __commonJS({
       class Lifesciences {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -606970,10 +606970,10 @@ var require_v1133 = __commonJS({
         context;
         accountReports;
         detailedLeadReports;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accountReports = new Resource$Accountreports(this.context);
           this.detailedLeadReports = new Resource$Detailedleadreports(this.context);
@@ -607107,10 +607107,10 @@ var require_v234 = __commonJS({
         projects;
         sinks;
         v2;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.billingAccounts = new Resource$Billingaccounts(this.context);
           this.entries = new Resource$Entries(this.context);
@@ -615334,10 +615334,10 @@ var require_v1134 = __commonJS({
       class Looker {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -615999,10 +615999,10 @@ var require_v1135 = __commonJS({
       class Managedidentities {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -617444,10 +617444,10 @@ var require_v1alpha110 = __commonJS({
       class Managedidentities {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -618889,10 +618889,10 @@ var require_v1beta138 = __commonJS({
       class Managedidentities {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -620371,10 +620371,10 @@ var require_v1136 = __commonJS({
       class Managedkafka {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -623370,10 +623370,10 @@ var require_v1137 = __commonJS({
       class Manufacturers {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -623696,10 +623696,10 @@ var require_v1alpha29 = __commonJS({
       class Marketingplatformadmin {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -623915,10 +623915,10 @@ var require_v235 = __commonJS({
         context;
         conferenceRecords;
         spaces;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.conferenceRecords = new Resource$Conferencerecords(this.context);
           this.spaces = new Resource$Spaces(this.context);
@@ -624507,10 +624507,10 @@ var require_v1138 = __commonJS({
       class Memcache {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -625016,10 +625016,10 @@ var require_v1beta213 = __commonJS({
       class Memcache {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -625588,10 +625588,10 @@ var require_accounts_v1 = __commonJS({
         context;
         accounts;
         termsOfService;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.termsOfService = new Resource$Termsofservice(this.context);
@@ -627909,10 +627909,10 @@ var require_accounts_v1beta = __commonJS({
         context;
         accounts;
         termsOfService;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.termsOfService = new Resource$Termsofservice(this.context);
@@ -630259,10 +630259,10 @@ var require_conversions_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -630480,10 +630480,10 @@ var require_conversions_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -630701,10 +630701,10 @@ var require_datasources_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -630961,10 +630961,10 @@ var require_datasources_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -631221,10 +631221,10 @@ var require_inventories_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -631460,10 +631460,10 @@ var require_inventories_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -631700,10 +631700,10 @@ var require_issueresolution_v1 = __commonJS({
         context;
         accounts;
         issueresolution;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.issueresolution = new Resource$Issueresolution(this.context);
@@ -631870,10 +631870,10 @@ var require_issueresolution_v1beta = __commonJS({
         context;
         accounts;
         issueresolution;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.issueresolution = new Resource$Issueresolution(this.context);
@@ -632039,10 +632039,10 @@ var require_lfp_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -632317,10 +632317,10 @@ var require_lfp_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -632595,10 +632595,10 @@ var require_notifications_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -632786,10 +632786,10 @@ var require_notifications_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -632977,10 +632977,10 @@ var require_ordertracking_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633048,10 +633048,10 @@ var require_ordertracking_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633119,10 +633119,10 @@ var require_products_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633319,10 +633319,10 @@ var require_products_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633519,10 +633519,10 @@ var require_promotions_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633650,10 +633650,10 @@ var require_promotions_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633781,10 +633781,10 @@ var require_quota_v1 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633852,10 +633852,10 @@ var require_quota_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633923,10 +633923,10 @@ var require_reports_v12 = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -633994,10 +633994,10 @@ var require_reports_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -634065,10 +634065,10 @@ var require_reviews_v1beta = __commonJS({
       class Merchantapi {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -634502,10 +634502,10 @@ var require_v1139 = __commonJS({
       class Metastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -636055,10 +636055,10 @@ var require_v1alpha30 = __commonJS({
       class Metastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -637728,10 +637728,10 @@ var require_v1beta38 = __commonJS({
       class Metastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -639401,10 +639401,10 @@ var require_v236 = __commonJS({
       class Metastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -639940,10 +639940,10 @@ var require_v2alpha3 = __commonJS({
       class Metastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -640698,10 +640698,10 @@ var require_v2beta10 = __commonJS({
       class Metastore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -641508,10 +641508,10 @@ var require_v1140 = __commonJS({
       class Migrationcenter {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -643517,10 +643517,10 @@ var require_v1alpha111 = __commonJS({
       class Migrationcenter {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -645717,10 +645717,10 @@ var require_v1141 = __commonJS({
       class Ml {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -647230,10 +647230,10 @@ var require_v1142 = __commonJS({
         locations;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -647807,10 +647807,10 @@ var require_v312 = __commonJS({
         projects;
         services;
         uptimeCheckIps;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -649650,10 +649650,10 @@ var require_v1143 = __commonJS({
         context;
         accounts;
         locations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.locations = new Resource$Locations(this.context);
@@ -650224,10 +650224,10 @@ var require_v1144 = __commonJS({
       class Mybusinessbusinesscalls {
         context;
         locations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
         }
@@ -650384,10 +650384,10 @@ var require_v1145 = __commonJS({
         chains;
         googleLocations;
         locations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
           this.attributes = new Resource$Attributes(this.context);
@@ -650951,10 +650951,10 @@ var require_v1146 = __commonJS({
       class Mybusinesslodging {
         context;
         locations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
         }
@@ -651109,10 +651109,10 @@ var require_v1147 = __commonJS({
       class Mybusinessnotifications {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -651229,10 +651229,10 @@ var require_v1148 = __commonJS({
         context;
         locations;
         placeActionTypeMetadata;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
           this.placeActionTypeMetadata = new Resource$Placeactiontypemetadata(this.context);
@@ -651485,10 +651485,10 @@ var require_v1149 = __commonJS({
       class Mybusinessqanda {
         context;
         locations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
         }
@@ -651773,10 +651773,10 @@ var require_v1150 = __commonJS({
         context;
         locations;
         verificationTokens;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.locations = new Resource$Locations(this.context);
           this.verificationTokens = new Resource$Verificationtokens(this.context);
@@ -652029,10 +652029,10 @@ var require_v1151 = __commonJS({
       class Netapp {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -654149,10 +654149,10 @@ var require_v1beta139 = __commonJS({
       class Netapp {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -656361,10 +656361,10 @@ var require_v1152 = __commonJS({
       class Networkconnectivity {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -659435,10 +659435,10 @@ var require_v1alpha112 = __commonJS({
       class Networkconnectivity {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -660454,10 +660454,10 @@ var require_v1153 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -661674,10 +661674,10 @@ var require_v1beta140 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -662788,10 +662788,10 @@ var require_v1154 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -667512,10 +667512,10 @@ var require_v1beta141 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -672684,10 +672684,10 @@ var require_v1155 = __commonJS({
       class Networkservices {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -675545,10 +675545,10 @@ var require_v1beta142 = __commonJS({
       class Networkservices {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -678459,10 +678459,10 @@ var require_v1156 = __commonJS({
       class Notebooks {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -680414,10 +680414,10 @@ var require_v237 = __commonJS({
       class Notebooks {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -681345,10 +681345,10 @@ var require_v238 = __commonJS({
       class Oauth2 {
         context;
         userinfo;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.userinfo = new Resource$Userinfo(this.context);
         }
@@ -681512,10 +681512,10 @@ var require_v1157 = __commonJS({
       class Observability {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -681838,10 +681838,10 @@ var require_v1158 = __commonJS({
       class Ondemandscanning {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -682116,10 +682116,10 @@ var require_v1beta143 = __commonJS({
       class Ondemandscanning {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -682426,10 +682426,10 @@ var require_v1159 = __commonJS({
       class Oracledatabase {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -683822,10 +683822,10 @@ var require_v239 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -684740,10 +684740,10 @@ var require_v1160 = __commonJS({
       class Osconfig {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -685720,10 +685720,10 @@ var require_v1alpha31 = __commonJS({
       class Osconfig {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -686313,10 +686313,10 @@ var require_v1beta39 = __commonJS({
       class Osconfig {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -686941,10 +686941,10 @@ var require_v240 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -687909,10 +687909,10 @@ var require_v2beta11 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -688922,10 +688922,10 @@ var require_v1161 = __commonJS({
       class Oslogin {
         context;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.users = new Resource$Users(this.context);
         }
@@ -689183,10 +689183,10 @@ var require_v1alpha32 = __commonJS({
         context;
         projects;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.users = new Resource$Users(this.context);
@@ -689599,10 +689599,10 @@ var require_v1beta40 = __commonJS({
         context;
         projects;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.users = new Resource$Users(this.context);
@@ -690051,10 +690051,10 @@ var require_v5 = __commonJS({
       class Pagespeedonline {
         context;
         pagespeedapi;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.pagespeedapi = new Resource$Pagespeedapi(this.context);
         }
@@ -690140,10 +690140,10 @@ var require_v1162 = __commonJS({
       class Parallelstore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -690589,10 +690589,10 @@ var require_v1beta41 = __commonJS({
       class Parallelstore {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -691070,10 +691070,10 @@ var require_v1163 = __commonJS({
       class Parametermanager {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -691546,10 +691546,10 @@ var require_v1164 = __commonJS({
       class Paymentsresellersubscription {
         context;
         partners;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.partners = new Resource$Partners(this.context);
         }
@@ -692033,10 +692033,10 @@ var require_v1165 = __commonJS({
         contactGroups;
         otherContacts;
         people;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.contactGroups = new Resource$Contactgroups(this.context);
           this.otherContacts = new Resource$Othercontacts(this.context);
@@ -692846,10 +692846,10 @@ var require_v1166 = __commonJS({
       class Places {
         context;
         places;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.places = new Resource$Places(this.context);
         }
@@ -693064,10 +693064,10 @@ var require_v313 = __commonJS({
       class Playablelocations {
         context;
         v3;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.v3 = new Resource$V3(this.context);
         }
@@ -693210,10 +693210,10 @@ var require_v1167 = __commonJS({
       class Playcustomapp {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -693311,10 +693311,10 @@ var require_v1alpha113 = __commonJS({
         anomalies;
         apps;
         vitals;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.anomalies = new Resource$Anomalies(this.context);
           this.apps = new Resource$Apps(this.context);
@@ -694090,10 +694090,10 @@ var require_v1beta144 = __commonJS({
         anomalies;
         apps;
         vitals;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.anomalies = new Resource$Anomalies(this.context);
           this.apps = new Resource$Apps(this.context);
@@ -694899,10 +694899,10 @@ var require_v1alpha114 = __commonJS({
       class Playgrouping {
         context;
         apps;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.apps = new Resource$Apps(this.context);
         }
@@ -695037,10 +695037,10 @@ var require_v1168 = __commonJS({
         context;
         deviceRecall;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.deviceRecall = new Resource$Devicerecall(this.context);
           this.v1 = new Resource$V1(this.context);
@@ -695196,10 +695196,10 @@ var require_v1169 = __commonJS({
         activities;
         comments;
         people;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.activities = new Resource$Activities(this.context);
           this.comments = new Resource$Comments(this.context);
@@ -695534,10 +695534,10 @@ var require_v1170 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -695755,10 +695755,10 @@ var require_v1beta145 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -696009,10 +696009,10 @@ var require_v1171 = __commonJS({
         operations;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -697103,10 +697103,10 @@ var require_v1alpha33 = __commonJS({
         operations;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -697616,10 +697616,10 @@ var require_v1beta42 = __commonJS({
         operations;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -698129,10 +698129,10 @@ var require_v1beta146 = __commonJS({
         operations;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -698681,10 +698681,10 @@ var require_v1172 = __commonJS({
       class Policytroubleshooter {
         context;
         iam;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.iam = new Resource$Iam(this.context);
         }
@@ -698743,10 +698743,10 @@ var require_v1beta43 = __commonJS({
       class Policytroubleshooter {
         context;
         iam;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.iam = new Resource$Iam(this.context);
         }
@@ -698838,10 +698838,10 @@ var require_v1173 = __commonJS({
         context;
         forecast;
         mapTypes;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.forecast = new Resource$Forecast(this.context);
           this.mapTypes = new Resource$Maptypes(this.context);
@@ -698975,10 +698975,10 @@ var require_v1174 = __commonJS({
         context;
         assets;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.assets = new Resource$Assets(this.context);
           this.users = new Resource$Users(this.context);
@@ -699180,10 +699180,10 @@ var require_v1175 = __commonJS({
       class Privateca {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -700595,10 +700595,10 @@ var require_v1beta147 = __commonJS({
       class Privateca {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -701158,10 +701158,10 @@ var require_v1alpha115 = __commonJS({
         installer;
         nodes;
         policies;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.deployments = new Resource$Deployments(this.context);
@@ -703844,10 +703844,10 @@ var require_v1176 = __commonJS({
       class Publicca {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -703924,10 +703924,10 @@ var require_v1alpha116 = __commonJS({
       class Publicca {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -704004,10 +704004,10 @@ var require_v1beta148 = __commonJS({
       class Publicca {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -704121,10 +704121,10 @@ var require_v1177 = __commonJS({
       class Pubsub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -705588,10 +705588,10 @@ var require_v1beta1a = __commonJS({
         context;
         subscriptions;
         topics;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.subscriptions = new Resource$Subscriptions(this.context);
           this.topics = new Resource$Topics(this.context);
@@ -706078,10 +706078,10 @@ var require_v1beta214 = __commonJS({
       class Pubsub {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -706776,10 +706776,10 @@ var require_v1178 = __commonJS({
         admin;
         cursor;
         topicStats;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.admin = new Resource$Admin(this.context);
           this.cursor = new Resource$Cursor(this.context);
@@ -707826,10 +707826,10 @@ var require_v1179 = __commonJS({
       class Rapidmigrationassessment {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -708401,10 +708401,10 @@ var require_v1180 = __commonJS({
       class Readerrevenuesubscriptionlinking {
         context;
         publications;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.publications = new Resource$Publications(this.context);
         }
@@ -708590,10 +708590,10 @@ var require_v1181 = __commonJS({
         context;
         bidders;
         buyers;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.bidders = new Resource$Bidders(this.context);
           this.buyers = new Resource$Buyers(this.context);
@@ -709824,10 +709824,10 @@ var require_v1alpha34 = __commonJS({
       class Realtimebidding {
         context;
         bidders;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.bidders = new Resource$Bidders(this.context);
         }
@@ -710017,10 +710017,10 @@ var require_v1182 = __commonJS({
       class Recaptchaenterprise {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -710790,10 +710790,10 @@ var require_v1beta149 = __commonJS({
       class Recommendationengine {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -711593,10 +711593,10 @@ var require_v1183 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.billingAccounts = new Resource$Billingaccounts(this.context);
           this.folders = new Resource$Folders(this.context);
@@ -713274,10 +713274,10 @@ var require_v1beta150 = __commonJS({
         organizations;
         projects;
         recommenders;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.billingAccounts = new Resource$Billingaccounts(this.context);
           this.folders = new Resource$Folders(this.context);
@@ -715178,10 +715178,10 @@ var require_v1184 = __commonJS({
       class Redis {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -716194,10 +716194,10 @@ var require_v1beta151 = __commonJS({
       class Redis {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -717244,10 +717244,10 @@ var require_v1185 = __commonJS({
         media;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.media = new Resource$Media(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -717476,10 +717476,10 @@ var require_v1alpha35 = __commonJS({
       class Remotebuildexecution {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -717858,10 +717858,10 @@ var require_v241 = __commonJS({
         blobs;
         operations;
         v2;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.actionResults = new Resource$Actionresults(this.context);
           this.actions = new Resource$Actions(this.context);
@@ -718222,10 +718222,10 @@ var require_v1186 = __commonJS({
         customers;
         resellernotify;
         subscriptions;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.resellernotify = new Resource$Resellernotify(this.context);
@@ -718809,10 +718809,10 @@ var require_v1187 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -719181,10 +719181,10 @@ var require_v242 = __commonJS({
       class Retail {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -721436,10 +721436,10 @@ var require_v2alpha4 = __commonJS({
       class Retail {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -724297,10 +724297,10 @@ var require_v2beta16 = __commonJS({
       class Retail {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -726740,10 +726740,10 @@ var require_v1188 = __commonJS({
         context;
         namespaces;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.namespaces = new Resource$Namespaces(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -728949,10 +728949,10 @@ var require_v1alpha117 = __commonJS({
       class Run {
         context;
         namespaces;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.namespaces = new Resource$Namespaces(this.context);
         }
@@ -729108,10 +729108,10 @@ var require_v1beta152 = __commonJS({
         customresourcedefinitions;
         namespaces;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customresourcedefinitions = new Resource$Customresourcedefinitions(this.context);
           this.namespaces = new Resource$Namespaces(this.context);
@@ -729299,10 +729299,10 @@ var require_v243 = __commonJS({
       class Run {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -730903,10 +730903,10 @@ var require_v1189 = __commonJS({
       class Runtimeconfig {
         context;
         operations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
         }
@@ -731025,10 +731025,10 @@ var require_v1beta153 = __commonJS({
       class Runtimeconfig {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -731785,10 +731785,10 @@ var require_v1beta154 = __commonJS({
       class Saasservicemgmt {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -733191,10 +733191,10 @@ var require_v45 = __commonJS({
         threatLists;
         threatListUpdates;
         threatMatches;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.encodedFullHashes = new Resource$Encodedfullhashes(this.context);
           this.encodedUpdates = new Resource$Encodedupdates(this.context);
@@ -733483,10 +733483,10 @@ var require_v52 = __commonJS({
         hashes;
         hashList;
         hashLists;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.hashes = new Resource$Hashes(this.context);
           this.hashList = new Resource$Hashlist(this.context);
@@ -733687,10 +733687,10 @@ var require_v1alpha118 = __commonJS({
         installer;
         nodes;
         policies;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.deployments = new Resource$Deployments(this.context);
@@ -736375,10 +736375,10 @@ var require_v1190 = __commonJS({
         processes;
         projects;
         scripts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.processes = new Resource$Processes(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -736949,10 +736949,10 @@ var require_v0 = __commonJS({
         context;
         customers;
         searchAds360Fields;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.customers = new Resource$Customers(this.context);
           this.searchAds360Fields = new Resource$Searchads360fields(this.context);
@@ -737218,10 +737218,10 @@ var require_v1191 = __commonJS({
         sites;
         urlInspection;
         urlTestingTools;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.searchanalytics = new Resource$Searchanalytics(this.context);
           this.sitemaps = new Resource$Sitemaps(this.context);
@@ -737657,10 +737657,10 @@ var require_v1192 = __commonJS({
       class Secretmanager {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -738694,10 +738694,10 @@ var require_v1beta155 = __commonJS({
       class Secretmanager {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -739263,10 +739263,10 @@ var require_v1beta215 = __commonJS({
       class Secretmanager {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -740337,10 +740337,10 @@ var require_v1193 = __commonJS({
       class Securesourcemanager {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -742318,10 +742318,10 @@ var require_v1194 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -748057,10 +748057,10 @@ var require_v1beta156 = __commonJS({
       class Securitycenter {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -748817,10 +748817,10 @@ var require_v1beta216 = __commonJS({
         folders;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.folders = new Resource$Folders(this.context);
           this.organizations = new Resource$Organizations(this.context);
@@ -750884,10 +750884,10 @@ var require_v1p1alpha1 = __commonJS({
       class Securitycenter {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -751041,10 +751041,10 @@ var require_v1p1beta12 = __commonJS({
       class Securitycenter {
         context;
         organizations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
         }
@@ -751978,10 +751978,10 @@ var require_v1195 = __commonJS({
         context;
         organizations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.organizations = new Resource$Organizations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -752799,10 +752799,10 @@ var require_v1196 = __commonJS({
         context;
         operations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.services = new Resource$Services(this.context);
@@ -753269,10 +753269,10 @@ var require_v1beta157 = __commonJS({
         context;
         operations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.services = new Resource$Services(this.context);
@@ -753797,10 +753797,10 @@ var require_v1197 = __commonJS({
       class Servicecontrol {
         context;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.services = new Resource$Services(this.context);
         }
@@ -753919,10 +753919,10 @@ var require_v244 = __commonJS({
       class Servicecontrol {
         context;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.services = new Resource$Services(this.context);
         }
@@ -754043,10 +754043,10 @@ var require_v1198 = __commonJS({
       class Servicedirectory {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -754831,10 +754831,10 @@ var require_v1beta158 = __commonJS({
       class Servicedirectory {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -755751,10 +755751,10 @@ var require_v1199 = __commonJS({
         context;
         operations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.services = new Resource$Services(this.context);
@@ -756506,10 +756506,10 @@ var require_v1200 = __commonJS({
         context;
         operations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.services = new Resource$Services(this.context);
@@ -757498,10 +757498,10 @@ var require_v1beta44 = __commonJS({
         context;
         operations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.services = new Resource$Services(this.context);
@@ -757760,10 +757760,10 @@ var require_v1201 = __commonJS({
         context;
         operations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.services = new Resource$Services(this.context);
@@ -758101,10 +758101,10 @@ var require_v1beta159 = __commonJS({
         context;
         operations;
         services;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.services = new Resource$Services(this.context);
@@ -758839,10 +758839,10 @@ var require_v46 = __commonJS({
       class Sheets {
         context;
         spreadsheets;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.spreadsheets = new Resource$Spreadsheets(this.context);
         }
@@ -759435,10 +759435,10 @@ var require_v1202 = __commonJS({
       class Siteverification {
         context;
         webResource;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.webResource = new Resource$Webresource(this.context);
         }
@@ -759704,10 +759704,10 @@ var require_v1203 = __commonJS({
       class Slides {
         context;
         presentations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.presentations = new Resource$Presentations(this.context);
         }
@@ -759922,10 +759922,10 @@ var require_v1204 = __commonJS({
       class Smartdevicemanagement {
         context;
         enterprises;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.enterprises = new Resource$Enterprises(this.context);
         }
@@ -760220,10 +760220,10 @@ var require_v1205 = __commonJS({
         buildingInsights;
         dataLayers;
         geoTiff;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.buildingInsights = new Resource$Buildinginsights(this.context);
           this.dataLayers = new Resource$Datalayers(this.context);
@@ -760385,10 +760385,10 @@ var require_v1206 = __commonJS({
       class Sourcerepo {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -760784,10 +760784,10 @@ var require_v1207 = __commonJS({
         context;
         projects;
         scans;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.scans = new Resource$Scans(this.context);
@@ -763994,10 +763994,10 @@ var require_v1208 = __commonJS({
         operations;
         projects;
         speech;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -764491,10 +764491,10 @@ var require_v1p1beta13 = __commonJS({
         operations;
         projects;
         speech;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -764986,10 +764986,10 @@ var require_v2beta17 = __commonJS({
       class Speech {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -765139,10 +765139,10 @@ var require_v1beta45 = __commonJS({
         sslCerts;
         tiers;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.backupRuns = new Resource$Backupruns(this.context);
           this.databases = new Resource$Databases(this.context);
@@ -766644,10 +766644,10 @@ var require_v1209 = __commonJS({
         sslCerts;
         tiers;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.backupRuns = new Resource$Backupruns(this.context);
           this.Backups = new Resource$Backups(this.context);
@@ -768875,10 +768875,10 @@ var require_v1beta46 = __commonJS({
         sslCerts;
         tiers;
         users;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.backupRuns = new Resource$Backupruns(this.context);
           this.backups = new Resource$Backups(this.context);
@@ -771139,10 +771139,10 @@ var require_v1210 = __commonJS({
         objects;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.anywhereCaches = new Resource$Anywherecaches(this.context);
           this.bucketAccessControls = new Resource$Bucketaccesscontrols(this.context);
@@ -773733,10 +773733,10 @@ var require_v1beta217 = __commonJS({
         defaultObjectAccessControls;
         objectAccessControls;
         objects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.bucketAccessControls = new Resource$Bucketaccesscontrols(this.context);
           this.buckets = new Resource$Buckets(this.context);
@@ -774834,10 +774834,10 @@ var require_v1211 = __commonJS({
       class Storagebatchoperations {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -775253,10 +775253,10 @@ var require_v1212 = __commonJS({
         projects;
         transferJobs;
         transferOperations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.googleServiceAccounts = new Resource$Googleserviceaccounts(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -775858,10 +775858,10 @@ var require_v1213 = __commonJS({
         photos;
         photoSequence;
         photoSequences;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.photo = new Resource$Photo(this.context);
           this.photos = new Resource$Photos(this.context);
@@ -776361,10 +776361,10 @@ var require_v1214 = __commonJS({
       class Sts {
         context;
         v1;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.v1 = new Resource$V1(this.context);
         }
@@ -776423,10 +776423,10 @@ var require_v1beta47 = __commonJS({
       class Sts {
         context;
         v1beta;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.v1beta = new Resource$V1beta(this.context);
         }
@@ -776517,10 +776517,10 @@ var require_v1215 = __commonJS({
       class Tagmanager {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -778118,10 +778118,10 @@ var require_v245 = __commonJS({
       class Tagmanager {
         context;
         accounts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.accounts = new Resource$Accounts(this.context);
         }
@@ -781486,10 +781486,10 @@ var require_v1216 = __commonJS({
         context;
         tasklists;
         tasks;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.tasklists = new Resource$Tasklists(this.context);
           this.tasks = new Resource$Tasks(this.context);
@@ -781975,10 +781975,10 @@ var require_v1217 = __commonJS({
         applicationDetailService;
         projects;
         testEnvironmentCatalog;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.applicationDetailService = new Resource$Applicationdetailservice(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -782371,10 +782371,10 @@ var require_v1218 = __commonJS({
         projects;
         text;
         voices;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -782657,10 +782657,10 @@ var require_v1beta160 = __commonJS({
         projects;
         text;
         voices;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
           this.text = new Resource$Text(this.context);
@@ -782905,10 +782905,10 @@ var require_v1beta310 = __commonJS({
       class Toolresults {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -783977,10 +783977,10 @@ var require_v1219 = __commonJS({
       class Tpu {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -784564,10 +784564,10 @@ var require_v1alpha119 = __commonJS({
       class Tpu {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -785151,10 +785151,10 @@ var require_v246 = __commonJS({
       class Tpu {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -785957,10 +785957,10 @@ var require_v2alpha12 = __commonJS({
       class Tpu {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -786934,10 +786934,10 @@ var require_v247 = __commonJS({
       class Trafficdirector {
         context;
         discovery;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.discovery = new Resource$Discovery(this.context);
         }
@@ -786996,10 +786996,10 @@ var require_v314 = __commonJS({
       class Trafficdirector {
         context;
         discovery;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.discovery = new Resource$Discovery(this.context);
         }
@@ -787090,10 +787090,10 @@ var require_v1220 = __commonJS({
       class Transcoder {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -787389,10 +787389,10 @@ var require_v1beta161 = __commonJS({
       class Transcoder {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -787714,10 +787714,10 @@ var require_v248 = __commonJS({
         detections;
         languages;
         translations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.detections = new Resource$Detections(this.context);
           this.languages = new Resource$Languages(this.context);
@@ -787912,10 +787912,10 @@ var require_v315 = __commonJS({
       class Translate {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -789543,10 +789543,10 @@ var require_v3beta12 = __commonJS({
       class Translate {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -790239,10 +790239,10 @@ var require_v1221 = __commonJS({
       class Travelimpactmodel {
         context;
         flights;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.flights = new Resource$Flights(this.context);
         }
@@ -790359,10 +790359,10 @@ var require_v1222 = __commonJS({
         context;
         matters;
         operations;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.matters = new Resource$Matters(this.context);
           this.operations = new Resource$Operations(this.context);
@@ -791453,10 +791453,10 @@ var require_v1223 = __commonJS({
         context;
         featuretiles;
         terraintiles;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.featuretiles = new Resource$Featuretiles(this.context);
           this.terraintiles = new Resource$Terraintiles(this.context);
@@ -791578,10 +791578,10 @@ var require_v1224 = __commonJS({
       class Verifiedaccess {
         context;
         challenge;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.challenge = new Resource$Challenge(this.context);
         }
@@ -791670,10 +791670,10 @@ var require_v249 = __commonJS({
       class Verifiedaccess {
         context;
         challenge;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.challenge = new Resource$Challenge(this.context);
         }
@@ -791794,10 +791794,10 @@ var require_v1225 = __commonJS({
       class Versionhistory {
         context;
         platforms;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.platforms = new Resource$Platforms(this.context);
         }
@@ -792002,10 +792002,10 @@ var require_v1226 = __commonJS({
         operations;
         projects;
         videos;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -792335,10 +792335,10 @@ var require_v1beta218 = __commonJS({
       class Videointelligence {
         context;
         videos;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.videos = new Resource$Videos(this.context);
         }
@@ -792397,10 +792397,10 @@ var require_v1p1beta14 = __commonJS({
       class Videointelligence {
         context;
         videos;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.videos = new Resource$Videos(this.context);
         }
@@ -792459,10 +792459,10 @@ var require_v1p2beta1 = __commonJS({
       class Videointelligence {
         context;
         videos;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.videos = new Resource$Videos(this.context);
         }
@@ -792521,10 +792521,10 @@ var require_v1p3beta1 = __commonJS({
       class Videointelligence {
         context;
         videos;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.videos = new Resource$Videos(this.context);
         }
@@ -792634,10 +792634,10 @@ var require_v1227 = __commonJS({
         locations;
         operations;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.files = new Resource$Files(this.context);
           this.images = new Resource$Images(this.context);
@@ -793948,10 +793948,10 @@ var require_v1p1beta15 = __commonJS({
         files;
         images;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.files = new Resource$Files(this.context);
           this.images = new Resource$Images(this.context);
@@ -794403,10 +794403,10 @@ var require_v1p2beta12 = __commonJS({
         files;
         images;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.files = new Resource$Files(this.context);
           this.images = new Resource$Images(this.context);
@@ -794893,10 +794893,10 @@ var require_v1228 = __commonJS({
       class Vmmigration {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -796842,10 +796842,10 @@ var require_v1alpha120 = __commonJS({
       class Vmmigration {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -798823,10 +798823,10 @@ var require_v1229 = __commonJS({
       class Vmwareengine {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -801891,10 +801891,10 @@ var require_v1230 = __commonJS({
       class Vpcaccess {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -802190,10 +802190,10 @@ var require_v1beta162 = __commonJS({
       class Vpcaccess {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -802540,10 +802540,10 @@ var require_v1231 = __commonJS({
         transitclass;
         transitobject;
         walletobjects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.eventticketclass = new Resource$Eventticketclass(this.context);
           this.eventticketobject = new Resource$Eventticketobject(this.context);
@@ -805710,10 +805710,10 @@ var require_v1232 = __commonJS({
       class Webfonts {
         context;
         webfonts;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.webfonts = new Resource$Webfonts(this.context);
         }
@@ -805801,10 +805801,10 @@ var require_v316 = __commonJS({
         searchanalytics;
         sitemaps;
         sites;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.searchanalytics = new Resource$Searchanalytics(this.context);
           this.sitemaps = new Resource$Sitemaps(this.context);
@@ -806140,10 +806140,10 @@ var require_v1233 = __commonJS({
         projects;
         threatLists;
         uris;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.hashes = new Resource$Hashes(this.context);
           this.projects = new Resource$Projects(this.context);
@@ -806481,10 +806481,10 @@ var require_v1234 = __commonJS({
       class Websecurityscanner {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -806948,10 +806948,10 @@ var require_v1alpha36 = __commonJS({
       class Websecurityscanner {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -807415,10 +807415,10 @@ var require_v1beta48 = __commonJS({
       class Websecurityscanner {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -807919,10 +807919,10 @@ var require_v1235 = __commonJS({
       class Workflowexecutions {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -808296,10 +808296,10 @@ var require_v1beta49 = __commonJS({
       class Workflowexecutions {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -808507,10 +808507,10 @@ var require_v1236 = __commonJS({
       class Workflows {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -808896,10 +808896,10 @@ var require_v1beta50 = __commonJS({
       class Workflows {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -809287,10 +809287,10 @@ var require_v1237 = __commonJS({
       class Workloadmanager {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -810028,10 +810028,10 @@ var require_v1238 = __commonJS({
         context;
         operations;
         subscriptions;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.operations = new Resource$Operations(this.context);
           this.subscriptions = new Resource$Subscriptions(this.context);
@@ -810305,10 +810305,10 @@ var require_v1239 = __commonJS({
       class Workstations {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -811342,10 +811342,10 @@ var require_v1beta51 = __commonJS({
       class Workstations {
         context;
         projects;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.projects = new Resource$Projects(this.context);
         }
@@ -812382,10 +812382,10 @@ var require_v317 = __commonJS({
         videoTrainability;
         watermarks;
         youtube;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.abuseReports = new Resource$Abusereports(this.context);
           this.activities = new Resource$Activities(this.context);
@@ -815212,10 +815212,10 @@ var require_v1240 = __commonJS({
     (function(youtubeAnalytics_v12) {
       class Youtubeanalytics {
         context;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
         }
       }
@@ -815238,10 +815238,10 @@ var require_v250 = __commonJS({
         groupItems;
         groups;
         reports;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.groupItems = new Resource$Groupitems(this.context);
           this.groups = new Resource$Groups(this.context);
@@ -815560,10 +815560,10 @@ var require_v1241 = __commonJS({
         jobs;
         media;
         reportTypes;
-        constructor(options, google3) {
+        constructor(options, google4) {
           this.context = {
             _options: options || {},
-            google: google3
+            google: google4
           };
           this.jobs = new Resource$Jobs(this.context);
           this.media = new Resource$Media(this.context);
@@ -820415,10 +820415,10 @@ var require_jwtaccess2 = __commonJS({
           if (!inputStream) {
             reject(new Error("Must pass in a stream containing the service account auth settings."));
           }
-          let s3 = "";
-          inputStream.setEncoding("utf8").on("data", (chunk) => s3 += chunk).on("error", reject).on("end", () => {
+          let s4 = "";
+          inputStream.setEncoding("utf8").on("data", (chunk) => s4 += chunk).on("error", reject).on("end", () => {
             try {
-              const data = JSON.parse(s3);
+              const data = JSON.parse(s4);
               this.fromJSON(data);
               resolve3();
             } catch (err) {
@@ -820663,10 +820663,10 @@ var require_jwtclient2 = __commonJS({
           if (!inputStream) {
             throw new Error("Must pass in a stream containing the service account auth settings.");
           }
-          let s3 = "";
-          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s3 += chunk).on("end", () => {
+          let s4 = "";
+          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s4 += chunk).on("end", () => {
             try {
-              const data = JSON.parse(s3);
+              const data = JSON.parse(s4);
               this.fromJSON(data);
               resolve3();
             } catch (e2) {
@@ -820805,10 +820805,10 @@ var require_refreshclient2 = __commonJS({
           if (!inputStream) {
             return reject(new Error("Must pass in a stream containing the user refresh token."));
           }
-          let s3 = "";
-          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s3 += chunk).on("end", () => {
+          let s4 = "";
+          inputStream.setEncoding("utf8").on("error", reject).on("data", (chunk) => s4 += chunk).on("end", () => {
             try {
-              const data = JSON.parse(s3);
+              const data = JSON.parse(s4);
               this.fromJSON(data);
               return resolve3();
             } catch (err) {
@@ -824611,8 +824611,8 @@ var require_src11 = __commonJS({
     Object.defineProperty(exports2, "GoogleApis", { enumerable: true, get: function() {
       return googleapis_1.GoogleApis;
     } });
-    var google3 = new googleapis_1.GoogleApis();
-    exports2.google = google3;
+    var google4 = new googleapis_1.GoogleApis();
+    exports2.google = google4;
     exports2.Common = require_src7();
     exports2.Auth = require_src10();
     var v1_1 = require_v1();
@@ -827005,7 +827005,7 @@ async function getSheetId(ctx) {
       spreadsheetId: ctx.spreadsheetId
     });
     const sheet = spreadsheet.data.sheets?.find(
-      (s3) => s3.properties?.title === ctx.sheetName
+      (s4) => s4.properties?.title === ctx.sheetName
     );
     if (!sheet?.properties?.sheetId && sheet?.properties?.sheetId !== 0) {
       throw new GoogleSheetsRangeError(
@@ -827029,7 +827029,7 @@ async function ensureSheetReady(userId) {
       spreadsheetId: ctx.spreadsheetId
     });
     const existing = spreadsheet.data.sheets?.find(
-      (s3) => s3.properties?.title === ctx.sheetName
+      (s4) => s4.properties?.title === ctx.sheetName
     );
     if (!existing) {
       await ctx.sheets.spreadsheets.batchUpdate({
@@ -827535,37 +827535,37 @@ function calcRemainingDays(dueDate) {
   if (days === 0) return "\u0627\u0644\u064A\u0648\u0645";
   return `${days} \u064A\u0648\u0645`;
 }
-function formatSession(s3) {
-  const hearingAt = s3.hearingAt ? new Date(s3.hearingAt).toISOString() : s3.hearing_at ? new Date(s3.hearing_at).toISOString() : null;
-  const createdAt = s3.createdAt ? new Date(s3.createdAt).toISOString() : s3.created_at ? new Date(s3.created_at).toISOString() : (/* @__PURE__ */ new Date()).toISOString();
+function formatSession(s4) {
+  const hearingAt = s4.hearingAt ? new Date(s4.hearingAt).toISOString() : s4.hearing_at ? new Date(s4.hearing_at).toISOString() : null;
+  const createdAt = s4.createdAt ? new Date(s4.createdAt).toISOString() : s4.created_at ? new Date(s4.created_at).toISOString() : (/* @__PURE__ */ new Date()).toISOString();
   return {
-    id: Number(s3.id),
-    caseNumber: s3.caseNumber ?? s3.case_number ?? null,
-    plaintiff: s3.plaintiff ?? null,
-    defendant: s3.defendant ?? null,
-    court: s3.court ?? null,
-    courtCircuit: s3.courtCircuit ?? s3.court_circuit ?? null,
-    caseSubject: s3.caseSubject ?? s3.case_subject ?? null,
-    sessionType: s3.sessionType ?? s3.session_type ?? null,
-    sessionDateHijri: s3.sessionDateHijri ?? s3.session_date_hijri ?? null,
-    sessionDay: s3.sessionDay ?? s3.session_day ?? null,
-    sessionTime: s3.sessionTime ?? s3.session_time ?? null,
-    notes: s3.notes ?? null,
-    status: s3.status || "Upcoming",
-    reminder24: Boolean(s3.reminder24 ?? s3.reminder_24),
-    reminder6: Boolean(s3.reminder6 ?? s3.reminder_6),
+    id: Number(s4.id),
+    caseNumber: s4.caseNumber ?? s4.case_number ?? null,
+    plaintiff: s4.plaintiff ?? null,
+    defendant: s4.defendant ?? null,
+    court: s4.court ?? null,
+    courtCircuit: s4.courtCircuit ?? s4.court_circuit ?? null,
+    caseSubject: s4.caseSubject ?? s4.case_subject ?? null,
+    sessionType: s4.sessionType ?? s4.session_type ?? null,
+    sessionDateHijri: s4.sessionDateHijri ?? s4.session_date_hijri ?? null,
+    sessionDay: s4.sessionDay ?? s4.session_day ?? null,
+    sessionTime: s4.sessionTime ?? s4.session_time ?? null,
+    notes: s4.notes ?? null,
+    status: s4.status || "Upcoming",
+    reminder24: Boolean(s4.reminder24 ?? s4.reminder_24),
+    reminder6: Boolean(s4.reminder6 ?? s4.reminder_6),
     createdAt,
     hearingAt,
-    clientId: s3.clientId ?? s3.client_id ?? null,
-    client_id: s3.clientId ?? s3.client_id ?? null,
-    caseId: s3.caseId ?? s3.case_id ?? null,
-    case_id: s3.caseId ?? s3.case_id ?? null,
-    assignedLawyerId: s3.assignedLawyerId ?? s3.assigned_lawyer_id ?? null,
-    assigned_lawyer_id: s3.assignedLawyerId ?? s3.assigned_lawyer_id ?? null,
-    clientRole: s3.clientRole ?? s3.client_role ?? null,
-    client_role: s3.clientRole ?? s3.client_role ?? null,
-    createdBy: s3.createdBy ?? s3.created_by ?? null,
-    created_by: s3.createdBy ?? s3.created_by ?? null
+    clientId: s4.clientId ?? s4.client_id ?? null,
+    client_id: s4.clientId ?? s4.client_id ?? null,
+    caseId: s4.caseId ?? s4.case_id ?? null,
+    case_id: s4.caseId ?? s4.case_id ?? null,
+    assignedLawyerId: s4.assignedLawyerId ?? s4.assigned_lawyer_id ?? null,
+    assigned_lawyer_id: s4.assignedLawyerId ?? s4.assigned_lawyer_id ?? null,
+    clientRole: s4.clientRole ?? s4.client_role ?? null,
+    client_role: s4.clientRole ?? s4.client_role ?? null,
+    createdBy: s4.createdBy ?? s4.created_by ?? null,
+    created_by: s4.createdBy ?? s4.created_by ?? null
   };
 }
 function packClientNotes(notes, meta) {
@@ -827916,8 +827916,8 @@ async function listSessions(officeId, statusFilter) {
           }
           return formatted;
         });
-        const memList = (memorySessions.get(officeId) || []).filter((s3) => !statusFilter || statusFilter === "All" || s3.status === statusFilter).map(formatSession);
-        const dbIds = new Set(dbSessions.map((s3) => s3.id));
+        const memList = (memorySessions.get(officeId) || []).filter((s4) => !statusFilter || statusFilter === "All" || s4.status === statusFilter).map(formatSession);
+        const dbIds = new Set(dbSessions.map((s4) => s4.id));
         return [...dbSessions, ...memList.filter((m2) => !dbIds.has(m2.id))];
       }
       if (error) {
@@ -827932,7 +827932,7 @@ async function listSessions(officeId, statusFilter) {
   if (!isInMemoryFallbackAllowed()) {
     return [];
   }
-  return (memorySessions.get(officeId) || []).filter((s3) => !statusFilter || statusFilter === "All" || s3.status === statusFilter).map(formatSession);
+  return (memorySessions.get(officeId) || []).filter((s4) => !statusFilter || statusFilter === "All" || s4.status === statusFilter).map(formatSession);
 }
 async function getSessionById(id, officeId) {
   const memList = memorySessions.get(officeId) || [];
@@ -828137,7 +828137,7 @@ async function updateSession(id, data, officeId) {
     handleSupabaseFailure("updateSession", new Error("Supabase client is not configured"));
   }
   const list = memorySessions.get(officeId) || [];
-  const idx = list.findIndex((s3) => s3.id === id);
+  const idx = list.findIndex((s4) => s4.id === id);
   if (idx === -1) return null;
   const current = list[idx];
   const updated = {
@@ -828176,7 +828176,7 @@ async function deleteSession(id, officeId) {
       if (!error) {
         if (isInMemoryFallbackAllowed()) {
           const list2 = memorySessions.get(officeId) || [];
-          const idx2 = list2.findIndex((s3) => s3.id === id);
+          const idx2 = list2.findIndex((s4) => s4.id === id);
           if (idx2 !== -1) list2.splice(idx2, 1);
         }
         if ((count ?? 0) > 0) return true;
@@ -828193,7 +828193,7 @@ async function deleteSession(id, officeId) {
     handleSupabaseFailure("deleteSession", new Error("Supabase client is not configured"));
   }
   const list = memorySessions.get(officeId) || [];
-  const idx = list.findIndex((s3) => s3.id === id);
+  const idx = list.findIndex((s4) => s4.id === id);
   if (idx === -1) return false;
   list.splice(idx, 1);
   return true;
@@ -828269,9 +828269,9 @@ async function getSessionReportStatusMap(officeId) {
           }
         }
         const memSessions = memorySessions.get(officeId) || [];
-        for (const s3 of memSessions) {
-          if (s3.report && s3.id) {
-            reportedSet.add(Number(s3.id));
+        for (const s4 of memSessions) {
+          if (s4.report && s4.id) {
+            reportedSet.add(Number(s4.id));
           }
         }
       }
@@ -828330,7 +828330,7 @@ async function saveSessionReport(id, report, officeId) {
         }
         memoryReports.set(officeId, reportsList2);
         const sList2 = memorySessions.get(officeId) || [];
-        const sIdx2 = sList2.findIndex((s3) => s3.id === id);
+        const sIdx2 = sList2.findIndex((s4) => s4.id === id);
         if (sIdx2 !== -1) {
           sList2[sIdx2].report = report;
         }
@@ -828359,7 +828359,7 @@ async function saveSessionReport(id, report, officeId) {
   }
   memoryReports.set(officeId, reportsList);
   const sList = memorySessions.get(officeId) || [];
-  const sIdx = sList.findIndex((s3) => s3.id === id);
+  const sIdx = sList.findIndex((s4) => s4.id === id);
   if (sIdx !== -1) {
     sList[sIdx].report = report;
   }
@@ -829297,32 +829297,81 @@ async function exportOfficeDataToGoogleSheets(officeId, options) {
     if (!creds?.sheets || !creds?.spreadsheetId) {
       throw new Error("\u0644\u0645 \u064A\u062A\u0645 \u062A\u0643\u0648\u064A\u0646 \u0631\u0628\u0637 Google Sheets \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0643\u062A\u0628 \u0628\u0639\u062F.");
     }
-    const { sheets, spreadsheetId } = creds;
-    const sessionRows = sessions.map((s3) => [
-      s3.caseNumber || "",
-      s3.plaintiff || "",
-      s3.defendant || "",
-      s3.court || "",
-      s3.courtCircuit || "",
-      s3.caseSubject || "",
-      s3.sessionType || "",
-      s3.sessionDateHijri || "",
-      s3.sessionDay || "",
-      s3.sessionTime || "",
+    const { sheets, spreadsheetId, sheetName: rawSheetName } = creds;
+    const sheetName = rawSheetName || "Sessions";
+    const { ensureSheetReady: ensureSheetReady2 } = await Promise.resolve().then(() => (init_googleSheets_service(), googleSheets_service_exports));
+    await ensureSheetReady2(officeId).catch(() => {
+    });
+    let existingRows = [];
+    try {
+      const getRes = await sheets.spreadsheets.values.get({
+        spreadsheetId,
+        range: `'${sheetName}'!A2:Q`
+      });
+      existingRows = getRes.data.values || [];
+    } catch (readErr) {
+      logger.warn({ readErr, officeId }, "Could not read existing sheet rows before sync; proceeding with DB rows");
+    }
+    const getRowKey = (row) => {
+      const caseNumber = String(row[0] || "").trim().toLowerCase();
+      const plaintiff = String(row[1] || "").trim().toLowerCase();
+      const defendant = String(row[2] || "").trim().toLowerCase();
+      const court = String(row[3] || "").trim().toLowerCase();
+      const sessionDate = String(row[7] || "").trim().toLowerCase();
+      const sessionTime = String(row[9] || "").trim().toLowerCase();
+      if (caseNumber) {
+        return `${caseNumber}|${sessionDate}|${sessionTime}|${court}`;
+      }
+      return `${plaintiff}|${defendant}|${court}|${sessionDate}|${sessionTime}`;
+    };
+    const dbSessionRows = sessions.map((s4) => [
+      s4.caseNumber || "",
+      s4.plaintiff || "",
+      s4.defendant || "",
+      s4.court || "",
+      s4.courtCircuit || "",
+      s4.caseSubject || "",
+      s4.sessionType || "",
+      s4.sessionDateHijri || "",
+      s4.sessionDay || "",
+      s4.sessionTime || "",
       "",
-      s3.notes || "",
-      s3.status || "Upcoming",
-      s3.reminder24 ? "TRUE" : "FALSE",
-      s3.reminder6 ? "TRUE" : "FALSE",
-      String(s3.createdAt || ""),
+      s4.notes || "",
+      s4.status || "Upcoming",
+      s4.reminder24 ? "TRUE" : "FALSE",
+      s4.reminder6 ? "TRUE" : "FALSE",
+      String(s4.createdAt || ""),
       ""
     ]);
-    if (sessionRows.length > 0) {
-      await sheets.spreadsheets.values.append({
+    const seenKeys = /* @__PURE__ */ new Set();
+    const finalRows = [];
+    for (const row of dbSessionRows) {
+      const key = getRowKey(row);
+      if (key && !seenKeys.has(key)) {
+        seenKeys.add(key);
+        finalRows.push(row);
+      }
+    }
+    for (const row of existingRows) {
+      if (!row || row.length === 0 || row.every((c) => !c || String(c).trim() === "")) {
+        continue;
+      }
+      const key = getRowKey(row);
+      if (key && !seenKeys.has(key)) {
+        seenKeys.add(key);
+        finalRows.push(row);
+      }
+    }
+    await sheets.spreadsheets.values.clear({
+      spreadsheetId,
+      range: `'${sheetName}'!A2:Q`
+    });
+    if (finalRows.length > 0) {
+      await sheets.spreadsheets.values.update({
         spreadsheetId,
-        range: "Sessions!A2",
+        range: `'${sheetName}'!A2`,
         valueInputOption: "USER_ENTERED",
-        requestBody: { values: sessionRows }
+        requestBody: { values: finalRows }
       });
     }
     return {
@@ -829782,7 +829831,7 @@ async function searchSessions(officeId, query) {
       if (!error && data) {
         if (isInMemoryFallbackAllowed()) {
           const memMatches2 = (memorySessions.get(officeId) || []).filter(
-            (s3) => s3.caseNumber && s3.caseNumber.toLowerCase().includes(term) || s3.plaintiff && s3.plaintiff.toLowerCase().includes(term) || s3.defendant && s3.defendant.toLowerCase().includes(term)
+            (s4) => s4.caseNumber && s4.caseNumber.toLowerCase().includes(term) || s4.plaintiff && s4.plaintiff.toLowerCase().includes(term) || s4.defendant && s4.defendant.toLowerCase().includes(term)
           ).map(formatSession);
           const dbIds = new Set(data.map((d) => d.id));
           const extra = memMatches2.filter((m2) => !dbIds.has(m2.id));
@@ -829800,7 +829849,7 @@ async function searchSessions(officeId, query) {
     handleSupabaseFailure("searchSessions", new Error("Supabase client is not configured"));
   }
   const memMatches = (memorySessions.get(officeId) || []).filter(
-    (s3) => s3.caseNumber && s3.caseNumber.toLowerCase().includes(term) || s3.plaintiff && s3.plaintiff.toLowerCase().includes(term) || s3.defendant && s3.defendant.toLowerCase().includes(term)
+    (s4) => s4.caseNumber && s4.caseNumber.toLowerCase().includes(term) || s4.plaintiff && s4.plaintiff.toLowerCase().includes(term) || s4.defendant && s4.defendant.toLowerCase().includes(term)
   ).map(formatSession);
   return memMatches;
 }
@@ -830231,9 +830280,9 @@ async function getCaseDetail(id, officeId) {
     listAttachments(officeId, "case", id),
     caseRecord.clientId ? getClientById(caseRecord.clientId, officeId) : Promise.resolve(null)
   ]);
-  const linkedSessions = allSessions.filter((s3) => {
-    const cId = s3.caseId || s3.case_id;
-    return cId && cId === id || s3.caseNumber && s3.caseNumber === caseRecord.caseNumber;
+  const linkedSessions = allSessions.filter((s4) => {
+    const cId = s4.caseId || s4.case_id;
+    return cId && cId === id || s4.caseNumber && s4.caseNumber === caseRecord.caseNumber;
   }).sort((a, b) => {
     const tA = a.hearingAt ? new Date(a.hearingAt).getTime() : 0;
     const tB = b.hearingAt ? new Date(b.hearingAt).getTime() : 0;
@@ -832278,7 +832327,7 @@ async function listSupabaseAdmins() {
   const officeAdmins = allUsers.filter((u) => u.role === "admin");
   const staffUsers = allUsers.filter((u) => u.role === "staff");
   return officeAdmins.map((admin) => {
-    const memberCount = staffUsers.filter((s3) => s3.admin_id === admin.id).length;
+    const memberCount = staffUsers.filter((s4) => s4.admin_id === admin.id).length;
     const resolvedPlanId = admin.plan_id || null;
     const resolvedOverride = admin.ai_quota_limit_override !== null && admin.ai_quota_limit_override !== void 0 ? admin.ai_quota_limit_override : null;
     let plan = plans.find((p) => p.id === resolvedPlanId) || null;
@@ -834452,7 +834501,16 @@ function getSettings() {
     aiBaseUrl: _cache.aiBaseUrl || process.env.AI_BASE_URL || void 0,
     aiModel: _cache.aiModel || process.env.AI_MODEL || void 0,
     googleSpreadsheetId: _cache.googleSpreadsheetId || process.env.GOOGLE_SPREADSHEET_ID || void 0,
-    googleSheetName: _cache.googleSheetName || process.env.GOOGLE_SHEET_NAME || void 0
+    googleSheetName: _cache.googleSheetName || process.env.GOOGLE_SHEET_NAME || void 0,
+    superAdminWhatsappInstanceId: _cache.superAdminWhatsappInstanceId || process.env.SUPERADMIN_WHATSAPP_INSTANCE_ID || void 0,
+    superAdminWhatsappToken: _cache.superAdminWhatsappToken || process.env.SUPERADMIN_WHATSAPP_TOKEN || void 0,
+    superAdminWhatsappApiUrl: _cache.superAdminWhatsappApiUrl || process.env.SUPERADMIN_WHATSAPP_API_URL || void 0,
+    superAdminWhatsappNumber: _cache.superAdminWhatsappNumber || process.env.SUPERADMIN_WHATSAPP_NUMBER || void 0,
+    superAdminWhatsappConnected: _cache.superAdminWhatsappConnected || void 0,
+    superAdminGoogleSpreadsheetId: _cache.superAdminGoogleSpreadsheetId || process.env.SUPERADMIN_GOOGLE_SPREADSHEET_ID || void 0,
+    superAdminGoogleSheetName: _cache.superAdminGoogleSheetName || process.env.SUPERADMIN_GOOGLE_SHEET_NAME || void 0,
+    superAdminGoogleServiceAccountJson: _cache.superAdminGoogleServiceAccountJson || void 0,
+    superAdminGoogleLastSyncAt: _cache.superAdminGoogleLastSyncAt || void 0
   };
 }
 async function saveSettings(patch) {
@@ -834475,6 +834533,13 @@ async function saveSettings(patch) {
   if (patch.whatsappApiUrl === "") delete _cache.whatsappApiUrl;
   if (patch.whatsappToken === "") delete _cache.whatsappToken;
   if (patch.whatsappInstanceId === "") delete _cache.whatsappInstanceId;
+  if (patch.superAdminWhatsappNumber === "") delete _cache.superAdminWhatsappNumber;
+  if (patch.superAdminWhatsappApiUrl === "") delete _cache.superAdminWhatsappApiUrl;
+  if (patch.superAdminWhatsappToken === "") delete _cache.superAdminWhatsappToken;
+  if (patch.superAdminWhatsappInstanceId === "") delete _cache.superAdminWhatsappInstanceId;
+  if (patch.superAdminGoogleSpreadsheetId === "") delete _cache.superAdminGoogleSpreadsheetId;
+  if (patch.superAdminGoogleSheetName === "") delete _cache.superAdminGoogleSheetName;
+  if (patch.superAdminGoogleServiceAccountJson === "") delete _cache.superAdminGoogleServiceAccountJson;
   await saveToSupabase(_cache);
   saveToDisk(_cache);
   return getSettings();
@@ -834494,6 +834559,10 @@ var init_settings_store = __esm({
       "whatsappToken",
       "whatsappInstanceId",
       "whatsappApiUrl",
+      "superAdminWhatsappToken",
+      "superAdminWhatsappInstanceId",
+      "superAdminWhatsappApiUrl",
+      "superAdminGoogleServiceAccountJson",
       "aiApiKey",
       "hfApiToken"
     ];
@@ -834960,29 +835029,29 @@ var require_u64 = __commonJS({
     }
     var toBig = (h2, l) => BigInt(h2 >>> 0) << _32n | BigInt(l >>> 0);
     exports2.toBig = toBig;
-    var shrSH = (h2, _l, s3) => h2 >>> s3;
+    var shrSH = (h2, _l, s4) => h2 >>> s4;
     exports2.shrSH = shrSH;
-    var shrSL = (h2, l, s3) => h2 << 32 - s3 | l >>> s3;
+    var shrSL = (h2, l, s4) => h2 << 32 - s4 | l >>> s4;
     exports2.shrSL = shrSL;
-    var rotrSH = (h2, l, s3) => h2 >>> s3 | l << 32 - s3;
+    var rotrSH = (h2, l, s4) => h2 >>> s4 | l << 32 - s4;
     exports2.rotrSH = rotrSH;
-    var rotrSL = (h2, l, s3) => h2 << 32 - s3 | l >>> s3;
+    var rotrSL = (h2, l, s4) => h2 << 32 - s4 | l >>> s4;
     exports2.rotrSL = rotrSL;
-    var rotrBH = (h2, l, s3) => h2 << 64 - s3 | l >>> s3 - 32;
+    var rotrBH = (h2, l, s4) => h2 << 64 - s4 | l >>> s4 - 32;
     exports2.rotrBH = rotrBH;
-    var rotrBL = (h2, l, s3) => h2 >>> s3 - 32 | l << 64 - s3;
+    var rotrBL = (h2, l, s4) => h2 >>> s4 - 32 | l << 64 - s4;
     exports2.rotrBL = rotrBL;
     var rotr32H = (_h, l) => l;
     exports2.rotr32H = rotr32H;
     var rotr32L = (h2, _l) => h2;
     exports2.rotr32L = rotr32L;
-    var rotlSH = (h2, l, s3) => h2 << s3 | l >>> 32 - s3;
+    var rotlSH = (h2, l, s4) => h2 << s4 | l >>> 32 - s4;
     exports2.rotlSH = rotlSH;
-    var rotlSL = (h2, l, s3) => l << s3 | h2 >>> 32 - s3;
+    var rotlSL = (h2, l, s4) => l << s4 | h2 >>> 32 - s4;
     exports2.rotlSL = rotlSL;
-    var rotlBH = (h2, l, s3) => l << s3 - 32 | h2 >>> 64 - s3;
+    var rotlBH = (h2, l, s4) => l << s4 - 32 | h2 >>> 64 - s4;
     exports2.rotlBH = rotlBH;
-    var rotlBL = (h2, l, s3) => h2 << s3 - 32 | l >>> 64 - s3;
+    var rotlBL = (h2, l, s4) => h2 << s4 - 32 | l >>> 64 - s4;
     exports2.rotlBL = rotlBL;
     function add(Ah, Al, Bh, Bl) {
       const l = (Al >>> 0) + (Bl >>> 0);
@@ -835314,13 +835383,13 @@ var require_sha3 = __commonJS({
     var IOTAS = (0, _u64_ts_1.split)(_SHA3_IOTA, true);
     var SHA3_IOTA_H = IOTAS[0];
     var SHA3_IOTA_L = IOTAS[1];
-    var rotlH = (h2, l, s3) => s3 > 32 ? (0, _u64_ts_1.rotlBH)(h2, l, s3) : (0, _u64_ts_1.rotlSH)(h2, l, s3);
-    var rotlL = (h2, l, s3) => s3 > 32 ? (0, _u64_ts_1.rotlBL)(h2, l, s3) : (0, _u64_ts_1.rotlSL)(h2, l, s3);
-    function keccakP(s3, rounds = 24) {
+    var rotlH = (h2, l, s4) => s4 > 32 ? (0, _u64_ts_1.rotlBH)(h2, l, s4) : (0, _u64_ts_1.rotlSH)(h2, l, s4);
+    var rotlL = (h2, l, s4) => s4 > 32 ? (0, _u64_ts_1.rotlBL)(h2, l, s4) : (0, _u64_ts_1.rotlSL)(h2, l, s4);
+    function keccakP(s4, rounds = 24) {
       const B = new Uint32Array(5 * 2);
       for (let round = 24 - rounds; round < 24; round++) {
         for (let x2 = 0; x2 < 10; x2++)
-          B[x2] = s3[x2] ^ s3[x2 + 10] ^ s3[x2 + 20] ^ s3[x2 + 30] ^ s3[x2 + 40];
+          B[x2] = s4[x2] ^ s4[x2 + 10] ^ s4[x2 + 20] ^ s4[x2 + 30] ^ s4[x2 + 40];
         for (let x2 = 0; x2 < 10; x2 += 2) {
           const idx1 = (x2 + 8) % 10;
           const idx0 = (x2 + 2) % 10;
@@ -835329,30 +835398,30 @@ var require_sha3 = __commonJS({
           const Th = rotlH(B0, B1, 1) ^ B[idx1];
           const Tl = rotlL(B0, B1, 1) ^ B[idx1 + 1];
           for (let y = 0; y < 50; y += 10) {
-            s3[x2 + y] ^= Th;
-            s3[x2 + y + 1] ^= Tl;
+            s4[x2 + y] ^= Th;
+            s4[x2 + y + 1] ^= Tl;
           }
         }
-        let curH = s3[2];
-        let curL = s3[3];
+        let curH = s4[2];
+        let curL = s4[3];
         for (let t2 = 0; t2 < 24; t2++) {
           const shift = SHA3_ROTL[t2];
           const Th = rotlH(curH, curL, shift);
           const Tl = rotlL(curH, curL, shift);
           const PI = SHA3_PI[t2];
-          curH = s3[PI];
-          curL = s3[PI + 1];
-          s3[PI] = Th;
-          s3[PI + 1] = Tl;
+          curH = s4[PI];
+          curL = s4[PI + 1];
+          s4[PI] = Th;
+          s4[PI + 1] = Tl;
         }
         for (let y = 0; y < 50; y += 10) {
           for (let x2 = 0; x2 < 10; x2++)
-            B[x2] = s3[y + x2];
+            B[x2] = s4[y + x2];
           for (let x2 = 0; x2 < 10; x2++)
-            s3[y + x2] ^= ~B[(x2 + 2) % 10] & B[(x2 + 4) % 10];
+            s4[y + x2] ^= ~B[(x2 + 2) % 10] & B[(x2 + 4) % 10];
         }
-        s3[0] ^= SHA3_IOTA_H[round];
-        s3[1] ^= SHA3_IOTA_L[round];
+        s4[0] ^= SHA3_IOTA_H[round];
+        s4[1] ^= SHA3_IOTA_L[round];
       }
       (0, utils_ts_1.clean)(B);
     }
@@ -835771,7 +835840,7 @@ function readSessionToken(req) {
     return null;
   }
   if (!raw && req.headers.cookie) {
-    const match = req.headers.cookie.split(";").map((s3) => s3.trim()).find((s3) => s3.startsWith(`${SESSION_COOKIE_NAME}=`));
+    const match = req.headers.cookie.split(";").map((s4) => s4.trim()).find((s4) => s4.startsWith(`${SESSION_COOKIE_NAME}=`));
     if (match) {
       const cookieValue = decodeURIComponent(match.slice(SESSION_COOKIE_NAME.length + 1));
       if (!cookieValue.startsWith("s:")) {
@@ -836845,10 +836914,10 @@ async function listSessions2(status, userIdOrOfficeId) {
         const rows = await listRows2(officeId);
         if (rows && rows.length > 0) {
           const sheetSessions = rows.map(({ id, values }) => rowToSession(id, values));
-          const filtered = status && status !== "All" ? sheetSessions.filter((s3) => s3.status === status) : sheetSessions;
-          return filtered.map((s3) => ({
-            ...s3,
-            status: deriveEffectiveStatus(s3)
+          const filtered = status && status !== "All" ? sheetSessions.filter((s4) => s4.status === status) : sheetSessions;
+          return filtered.map((s4) => ({
+            ...s4,
+            status: deriveEffectiveStatus(s4)
           }));
         }
       }
@@ -836856,9 +836925,9 @@ async function listSessions2(status, userIdOrOfficeId) {
       logger.debug({ err, officeId }, "Google Sheets fallback check skipped");
     }
   }
-  return sessions.map((s3) => ({
-    ...s3,
-    status: deriveEffectiveStatus(s3)
+  return sessions.map((s4) => ({
+    ...s4,
+    status: deriveEffectiveStatus(s4)
   }));
 }
 async function getSessionById2(id, userIdOrOfficeId) {
@@ -836878,10 +836947,10 @@ async function getSessionById2(id, userIdOrOfficeId) {
       const rows = await listRows2(officeId);
       const match = rows.find((r2) => r2.id === id);
       if (match) {
-        const s3 = rowToSession(match.id, match.values);
+        const s4 = rowToSession(match.id, match.values);
         return {
-          ...s3,
-          status: deriveEffectiveStatus(s3)
+          ...s4,
+          status: deriveEffectiveStatus(s4)
         };
       }
     }
@@ -836986,18 +837055,18 @@ async function getDashboardStats(userIdOrOfficeId, assignee) {
     listSessions(officeId),
     listPoa(officeId)
   ]);
-  const sessions = assignee ? allSessions.filter((s3) => {
-    const text = `${s3.notes || ""} ${s3.plaintiff || ""}`.toLowerCase();
+  const sessions = assignee ? allSessions.filter((s4) => {
+    const text = `${s4.notes || ""} ${s4.plaintiff || ""}`.toLowerCase();
     return text.includes(assignee.toLowerCase());
   }) : allSessions;
   const uniqueCases = new Set(
-    sessions.map((s3) => s3.caseNumber?.trim()).filter(Boolean)
+    sessions.map((s4) => s4.caseNumber?.trim()).filter(Boolean)
   );
   let todayHearings = 0;
   let upcomingHearings = 0;
   let finishedHearings = 0;
-  for (const s3 of sessions) {
-    const status = deriveEffectiveStatus(s3);
+  for (const s4 of sessions) {
+    const status = deriveEffectiveStatus(s4);
     if (status === "Today") todayHearings++;
     else if (status === "Upcoming") upcomingHearings++;
     else if (status === "Finished") finishedHearings++;
@@ -837032,8 +837101,8 @@ async function getDashboardChartsData(userIdOrOfficeId, assignee, isAdmin = fals
     listJudgments(officeId),
     isAdmin ? listOfficeMembers(officeId).catch(() => []) : Promise.resolve([])
   ]);
-  const sessions = assignee ? allSessions.filter((s3) => {
-    const text = `${s3.notes || ""} ${s3.plaintiff || ""}`.toLowerCase();
+  const sessions = assignee ? allSessions.filter((s4) => {
+    const text = `${s4.notes || ""} ${s4.plaintiff || ""}`.toLowerCase();
     return text.includes(assignee.toLowerCase());
   }) : allSessions;
   const tasks3 = assignee ? allTasks.filter((t2) => {
@@ -837055,15 +837124,15 @@ async function getDashboardChartsData(userIdOrOfficeId, assignee, isAdmin = fals
       upcoming: 0
     });
   }
-  for (const s3 of sessions) {
-    if (s3.hearingAt) {
-      const dt = new Date(s3.hearingAt);
+  for (const s4 of sessions) {
+    if (s4.hearingAt) {
+      const dt = new Date(s4.hearingAt);
       if (!isNaN(dt.getTime())) {
         const sKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
         const bucket = trendBuckets.find((b) => b.key === sKey);
         if (bucket) {
           bucket.total += 1;
-          const status = deriveEffectiveStatus(s3);
+          const status = deriveEffectiveStatus(s4);
           if (status === "Finished") {
             bucket.finished += 1;
           } else {
@@ -837083,8 +837152,8 @@ async function getDashboardChartsData(userIdOrOfficeId, assignee, isAdmin = fals
   let todayCount = 0;
   let finishedCount = 0;
   let otherCount = 0;
-  for (const s3 of sessions) {
-    const status = deriveEffectiveStatus(s3);
+  for (const s4 of sessions) {
+    const status = deriveEffectiveStatus(s4);
     if (status === "Upcoming") upcomingCount++;
     else if (status === "Today") todayCount++;
     else if (status === "Finished") finishedCount++;
@@ -837102,12 +837171,12 @@ async function getDashboardChartsData(userIdOrOfficeId, assignee, isAdmin = fals
   let overdueTasks = 0;
   const nowMs = Date.now();
   for (const t2 of tasks3) {
-    const s3 = String(t2.status || "");
+    const s4 = String(t2.status || "");
     const dueMs = t2.dueDate ? new Date(t2.dueDate).getTime() : NaN;
-    const isOverdue = !isNaN(dueMs) && dueMs < nowMs && s3 !== "\u0645\u0643\u062A\u0645\u0644\u0629";
-    if (s3 === "\u0645\u0643\u062A\u0645\u0644\u0629") completedTasks++;
+    const isOverdue = !isNaN(dueMs) && dueMs < nowMs && s4 !== "\u0645\u0643\u062A\u0645\u0644\u0629";
+    if (s4 === "\u0645\u0643\u062A\u0645\u0644\u0629") completedTasks++;
     else if (isOverdue) overdueTasks++;
-    else if (s3 === "\u0642\u064A\u062F \u0627\u0644\u062A\u0646\u0641\u064A\u0630") inProgressTasks++;
+    else if (s4 === "\u0642\u064A\u062F \u0627\u0644\u062A\u0646\u0641\u064A\u0630") inProgressTasks++;
     else pendingTasks++;
   }
   const tasksStatusDistribution = [
@@ -837128,8 +837197,8 @@ async function getDashboardChartsData(userIdOrOfficeId, assignee, isAdmin = fals
     { priority: "\u0639\u0627\u062F\u064A\u0629", count: regularPriority, fill: "#C9A449" }
   ];
   const courtFrequency = {};
-  for (const s3 of sessions) {
-    const c = s3.court?.trim() || "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
+  for (const s4 of sessions) {
+    const c = s4.court?.trim() || "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
     courtFrequency[c] = (courtFrequency[c] || 0) + 1;
   }
   const sortedCourts = Object.entries(courtFrequency).sort(([, a], [, b]) => b - a).map(([court, count]) => ({ court, count }));
@@ -838489,7 +838558,7 @@ var FalAIAutomaticSpeechRecognitionTask = class extends FalAITask {
       throw new InferenceClientProviderOutputError(`Received malformed response from Fal.ai Automatic Speech Recognition API: expected { text: string } or { output: string } format, got instead: ${JSON.stringify(response)}`);
     }
     const output = { text };
-    const chunks = Array.isArray(res.chunks) ? res.chunks.filter((c) => typeof c?.text === "string" && Array.isArray(c.timestamp)).map((c) => ({ text: c.text, timestamp: c.timestamp })) : Array.isArray(res.segments) ? res.segments.filter((s3) => typeof s3?.text === "string").map((s3) => ({ text: s3.text, timestamp: [s3.start ?? 0, s3.end ?? 0] })) : [];
+    const chunks = Array.isArray(res.chunks) ? res.chunks.filter((c) => typeof c?.text === "string" && Array.isArray(c.timestamp)).map((c) => ({ text: c.text, timestamp: c.timestamp })) : Array.isArray(res.segments) ? res.segments.filter((s4) => typeof s4?.text === "string").map((s4) => ({ text: s4.text, timestamp: [s4.start ?? 0, s4.end ?? 0] })) : [];
     if (chunks.length > 0) {
       output.chunks = chunks;
     }
@@ -841980,8 +842049,8 @@ function strftime(date, format2) {
     }
   });
 }
-function escapeRegExp(s3) {
-  return s3.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegExp(s4) {
+  return s4.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function replace(str, oldvalue, newvalue, count) {
   if (count === 0)
@@ -843679,10 +843748,10 @@ function formatExpression(node, parentPrec = -1) {
     }
     case "SliceExpression": {
       const n = node;
-      const s3 = n.start ? formatExpression(n.start) : "";
+      const s4 = n.start ? formatExpression(n.start) : "";
       const t2 = n.stop ? formatExpression(n.stop) : "";
       const st = n.step ? `:${formatExpression(n.step)}` : "";
-      return `${s3}:${t2}${st}`;
+      return `${s4}:${t2}${st}`;
     }
     case "KeywordArgumentExpression": {
       const n = node;
@@ -844457,7 +844526,7 @@ var PIPELINE_DATA = {
   }
 };
 var PIPELINE_TYPES = Object.keys(PIPELINE_DATA);
-var SUBTASK_TYPES = Object.values(PIPELINE_DATA).flatMap((data) => "subtasks" in data ? data.subtasks : []).map((s3) => s3.type);
+var SUBTASK_TYPES = Object.values(PIPELINE_DATA).flatMap((data) => "subtasks" in data ? data.subtasks : []).map((s4) => s4.type);
 var PIPELINE_TYPES_SET = new Set(PIPELINE_TYPES);
 
 // ../../node_modules/.pnpm/@huggingface+tasks@0.21.25/node_modules/@huggingface/tasks/dist/esm/tasks/any-to-any/data.js
@@ -853453,9 +853522,9 @@ async function getStaffAccessibleClientIds(officeId, authUser) {
     listCases(officeId)
   ]);
   const set = /* @__PURE__ */ new Set();
-  for (const s3 of sessions) {
-    const cId = s3.clientId || s3.client_id;
-    if (cId && canUserAccessRecord(s3, authUser)) {
+  for (const s4 of sessions) {
+    const cId = s4.clientId || s4.client_id;
+    if (cId && canUserAccessRecord(s4, authUser)) {
       set.add(cId);
     }
   }
@@ -853696,23 +853765,23 @@ async function findConflictingSession(officeId, assignedLawyerId, sessionDateHij
   }
   const normDate = sessionDateHijri.trim();
   const existingSessions = await listSessions(officeId);
-  for (const s3 of existingSessions) {
-    if (excludeSessionId && Number(s3.id) === Number(excludeSessionId)) {
+  for (const s4 of existingSessions) {
+    if (excludeSessionId && Number(s4.id) === Number(excludeSessionId)) {
       continue;
     }
-    if (s3.status === "Cancelled") {
+    if (s4.status === "Cancelled") {
       continue;
     }
-    const sLawyerId = s3.assignedLawyerId || s3.assigned_lawyer_id;
+    const sLawyerId = s4.assignedLawyerId || s4.assigned_lawyer_id;
     if (sLawyerId !== assignedLawyerId) {
       continue;
     }
-    const sDate = s3.sessionDateHijri ? s3.sessionDateHijri.trim() : "";
+    const sDate = s4.sessionDateHijri ? s4.sessionDateHijri.trim() : "";
     if (sDate !== normDate) {
       continue;
     }
-    if (areTimesOverlapping(s3.sessionTime, sessionTime)) {
-      return s3;
+    if (areTimesOverlapping(s4.sessionTime, sessionTime)) {
+      return s4;
     }
   }
   return null;
@@ -853731,30 +853800,30 @@ router5.get("/sessions", async (req, res) => {
     }
     let sessions = await listSessions2(parseResult.data.status, officeId);
     if (req.authUser?.role === "staff") {
-      sessions = sessions.filter((s3) => canUserAccessRecord(s3, req.authUser));
+      sessions = sessions.filter((s4) => canUserAccessRecord(s4, req.authUser));
     }
     if (req.query.scope === "personal") {
       const username = (req.authUser?.username || "").toLowerCase();
       const displayName = (req.authUser?.displayName || "").toLowerCase();
-      sessions = sessions.filter((s3) => {
-        const text = `${s3.notes || ""} ${s3.plaintiff || ""}`.toLowerCase();
+      sessions = sessions.filter((s4) => {
+        const text = `${s4.notes || ""} ${s4.plaintiff || ""}`.toLowerCase();
         return username && text.includes(username) || displayName && text.includes(displayName);
       });
     }
     const parsedList = ListSessionsResponse.parse(sessions);
     const reportStatusSet = await getSessionReportStatusMap(officeId);
-    const data = sessions.map((s3, idx) => {
-      const hasReport = Boolean(s3.report || reportStatusSet.has(Number(s3.id)));
+    const data = sessions.map((s4, idx) => {
+      const hasReport = Boolean(s4.report || reportStatusSet.has(Number(s4.id)));
       return {
         ...parsedList[idx],
-        clientId: s3.clientId || s3.client_id || null,
-        client_id: s3.clientId || s3.client_id || null,
-        assignedLawyerId: s3.assignedLawyerId || s3.assigned_lawyer_id || null,
-        assigned_lawyer_id: s3.assignedLawyerId || s3.assigned_lawyer_id || null,
-        clientRole: s3.clientRole || s3.client_role || null,
-        client_role: s3.clientRole || s3.client_role || null,
-        createdBy: s3.createdBy || s3.created_by || null,
-        created_by: s3.createdBy || s3.created_by || null,
+        clientId: s4.clientId || s4.client_id || null,
+        client_id: s4.clientId || s4.client_id || null,
+        assignedLawyerId: s4.assignedLawyerId || s4.assigned_lawyer_id || null,
+        assigned_lawyer_id: s4.assignedLawyerId || s4.assigned_lawyer_id || null,
+        clientRole: s4.clientRole || s4.client_role || null,
+        client_role: s4.clientRole || s4.client_role || null,
+        createdBy: s4.createdBy || s4.created_by || null,
+        created_by: s4.createdBy || s4.created_by || null,
         has_report: hasReport,
         hasReport
       };
@@ -854327,7 +854396,7 @@ async function verifyGoogleSheetAccess(params) {
       status >= 400 && status < 600 ? status : 500
     );
   }
-  const sheetTabs = metadata.sheets?.map((s3) => s3.properties?.title) || [];
+  const sheetTabs = metadata.sheets?.map((s4) => s4.properties?.title) || [];
   const tabExists = sheetTabs.includes(targetSheetName);
   if (!tabExists) {
     try {
@@ -854472,29 +854541,29 @@ function maskToken(token) {
   if (token.length <= 6) return "***";
   return token.slice(0, 6) + "***";
 }
-function buildSettingsResponse(s3) {
+function buildSettingsResponse(s4) {
   return {
-    aiApiKey: s3.aiApiKey ? maskToken(s3.aiApiKey) : "",
-    aiApiKeyIsSet: Boolean(s3.aiApiKey),
-    aiModel: s3.aiModel ?? "",
-    aiBaseUrl: s3.aiBaseUrl ?? "",
-    googleSpreadsheetId: s3.googleSpreadsheetId ?? "",
-    googleSheetName: s3.googleSheetName ?? "",
-    hfApiToken: s3.hfApiToken ? maskToken(s3.hfApiToken) : "",
-    hfApiTokenIsSet: Boolean(s3.hfApiToken),
-    hfModel: s3.hfModel ?? "",
-    whatsappNumber: s3.whatsappNumber ?? "",
-    whatsappApiUrl: s3.whatsappApiUrl ?? "",
-    whatsappToken: s3.whatsappToken ? maskToken(s3.whatsappToken) : "",
-    whatsappTokenIsSet: Boolean(s3.whatsappToken),
-    whatsappInstanceId: s3.whatsappInstanceId ?? "",
-    whatsappConnected: Boolean(s3.whatsappConnected)
+    aiApiKey: s4.aiApiKey ? maskToken(s4.aiApiKey) : "",
+    aiApiKeyIsSet: Boolean(s4.aiApiKey),
+    aiModel: s4.aiModel ?? "",
+    aiBaseUrl: s4.aiBaseUrl ?? "",
+    googleSpreadsheetId: s4.googleSpreadsheetId ?? "",
+    googleSheetName: s4.googleSheetName ?? "",
+    hfApiToken: s4.hfApiToken ? maskToken(s4.hfApiToken) : "",
+    hfApiTokenIsSet: Boolean(s4.hfApiToken),
+    hfModel: s4.hfModel ?? "",
+    whatsappNumber: s4.whatsappNumber ?? "",
+    whatsappApiUrl: s4.whatsappApiUrl ?? "",
+    whatsappToken: s4.whatsappToken ? maskToken(s4.whatsappToken) : "",
+    whatsappTokenIsSet: Boolean(s4.whatsappToken),
+    whatsappInstanceId: s4.whatsappInstanceId ?? "",
+    whatsappConnected: Boolean(s4.whatsappConnected)
   };
 }
 router6.get("/settings", async (_req, res) => {
   await refreshSettingsFromSupabase();
-  const s3 = getSettings();
-  res.json(buildSettingsResponse(s3));
+  const s4 = getSettings();
+  res.json(buildSettingsResponse(s4));
 });
 router6.put("/settings", async (req, res) => {
   const parseResult = UpdateSettingsSchema.safeParse(req.body);
@@ -854594,13 +854663,13 @@ router6.post("/settings/test-whatsapp-connection", async (req, res) => {
     res.status(400).json({ error: "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u062E\u062A\u0628\u0627\u0631 \u0627\u062A\u0635\u0627\u0644 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629." });
     return;
   }
-  const s3 = await ensureSettingsLoaded();
+  const s4 = await ensureSettingsLoaded();
   const rawInstanceId = req.body?.instanceId !== void 0 ? String(req.body.instanceId).trim() : void 0;
   const rawToken = req.body?.token !== void 0 ? String(req.body.token).trim() : void 0;
   const isMaskedToken = rawToken ? rawToken.includes("\u2022") || rawToken.includes("*") : false;
-  const instanceId = rawInstanceId !== void 0 ? rawInstanceId : s3.whatsappInstanceId || "";
-  const token = rawToken !== void 0 ? isMaskedToken ? s3.whatsappToken || "" : rawToken : s3.whatsappToken || "";
-  const rawApiUrl = String(req.body?.apiUrl || s3.whatsappApiUrl || "https://api.green-api.com").trim();
+  const instanceId = rawInstanceId !== void 0 ? rawInstanceId : s4.whatsappInstanceId || "";
+  const token = rawToken !== void 0 ? isMaskedToken ? s4.whatsappToken || "" : rawToken : s4.whatsappToken || "";
+  const rawApiUrl = String(req.body?.apiUrl || s4.whatsappApiUrl || "https://api.green-api.com").trim();
   if (!instanceId || !token) {
     res.status(400).json({
       success: false,
@@ -854652,7 +854721,7 @@ router6.post("/settings/test-whatsapp-connection", async (req, res) => {
       } catch (e2) {
         logger.warn({ e: e2 }, "Failed to fetch getWaSettings from Green API");
       }
-      const phoneToSave = connectedPhone || s3.whatsappNumber || "970567603295";
+      const phoneToSave = connectedPhone || s4.whatsappNumber || "970567603295";
       await saveSettings({
         whatsappNumber: phoneToSave,
         whatsappConnected: true,
@@ -854718,13 +854787,13 @@ router6.post("/settings/disconnect-whatsapp", async (_req, res) => {
   }
 });
 router6.post("/settings/whatsapp-qr", async (req, res) => {
-  const s3 = await ensureSettingsLoaded();
+  const s4 = await ensureSettingsLoaded();
   const rawInstanceId = String(req.body?.instanceId ?? "").trim();
   const rawToken = String(req.body?.token ?? "").trim();
   const isMaskedToken = rawToken.includes("\u2022") || rawToken.includes("*");
-  const instanceId = rawInstanceId || s3.whatsappInstanceId || "";
-  const token = !rawToken || isMaskedToken ? s3.whatsappToken || "" : rawToken;
-  const rawApiUrl = String(req.body?.apiUrl || s3.whatsappApiUrl || "https://api.green-api.com").trim();
+  const instanceId = rawInstanceId || s4.whatsappInstanceId || "";
+  const token = !rawToken || isMaskedToken ? s4.whatsappToken || "" : rawToken;
+  const rawApiUrl = String(req.body?.apiUrl || s4.whatsappApiUrl || "https://api.green-api.com").trim();
   if (!instanceId || !token) {
     res.status(400).json({ error: "\u0645\u0639\u0631\u0641 \u0627\u0644\u0646\u0633\u062E\u0629 \u0648\u0631\u0645\u0632 \u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629 \u0645\u0637\u0644\u0648\u0628\u0627\u0646." });
     return;
@@ -854754,7 +854823,7 @@ router6.post("/settings/whatsapp-qr", async (req, res) => {
     res.json({
       type: data.type || "unknown",
       message: data.message,
-      phone: phone || s3.whatsappNumber || "970567603295",
+      phone: phone || s4.whatsappNumber || "970567603295",
       deviceId
     });
   } catch (err) {
@@ -854768,20 +854837,20 @@ router6.post("/settings/test-whatsapp", async (req, res) => {
     res.status(400).json({ error: "\u0628\u064A\u0627\u0646\u0627\u062A \u0625\u0631\u0633\u0627\u0644 \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629." });
     return;
   }
-  const s3 = await ensureSettingsLoaded();
+  const s4 = await ensureSettingsLoaded();
   const phone = String(
-    req.body?.whatsappNumber ?? req.body?.number ?? req.body?.recipientPhone ?? s3.whatsappNumber ?? ""
+    req.body?.whatsappNumber ?? req.body?.number ?? req.body?.recipientPhone ?? s4.whatsappNumber ?? ""
   ).trim();
   if (!phone) {
     res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0643\u062A\u0627\u0628\u0629 \u0631\u0642\u0645 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u0648\u062A\u062D\u062F\u064A\u062F \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0623\u0648\u0644\u0627\u064B." });
     return;
   }
-  const rawApiUrl = String(req.body?.whatsappApiUrl ?? req.body?.apiUrl ?? s3.whatsappApiUrl ?? "").trim();
+  const rawApiUrl = String(req.body?.whatsappApiUrl ?? req.body?.apiUrl ?? s4.whatsappApiUrl ?? "").trim();
   const rawToken = String(req.body?.whatsappToken ?? req.body?.token ?? "").trim();
   const isMaskedToken = rawToken.includes("\u2022") || rawToken.includes("*");
-  const token = !rawToken || isMaskedToken ? s3.whatsappToken ?? "" : rawToken;
+  const token = !rawToken || isMaskedToken ? s4.whatsappToken ?? "" : rawToken;
   const rawInstance = String(req.body?.whatsappInstanceId ?? req.body?.instanceId ?? "").trim();
-  const instanceId = rawInstance || (s3.whatsappInstanceId ?? "");
+  const instanceId = rawInstance || (s4.whatsappInstanceId ?? "");
   try {
     const channel = new WhatsappReminderChannel();
     const nowHijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
@@ -854931,10 +855000,10 @@ router6.post("/settings/notification-templates/test-send", async (req, res) => {
   }
 });
 router6.get("/settings/whatsapp-logs", async (req, res) => {
-  const s3 = await ensureSettingsLoaded();
-  const instanceId = s3.whatsappInstanceId || "";
-  const token = s3.whatsappToken || "";
-  const rawApiUrl = s3.whatsappApiUrl || "https://api.green-api.com";
+  const s4 = await ensureSettingsLoaded();
+  const instanceId = s4.whatsappInstanceId || "";
+  const token = s4.whatsappToken || "";
+  const rawApiUrl = s4.whatsappApiUrl || "https://api.green-api.com";
   if (!instanceId || !token) {
     res.json({
       success: true,
@@ -855123,9 +855192,9 @@ router7.get("/reports/monthly", attachAuthUser, requireAdmin, blockSuperAdminFro
       if (isNaN(d.getTime())) return false;
       return d.getFullYear() === year && d.getMonth() + 1 === month;
     };
-    const isSessionHeldInPeriod = (s3) => {
-      if (s3.status !== "Finished") return false;
-      return matchesMonthYear(s3.hearingAt) || matchesMonthYear(s3.createdAt);
+    const isSessionHeldInPeriod = (s4) => {
+      if (s4.status !== "Finished") return false;
+      return matchesMonthYear(s4.hearingAt) || matchesMonthYear(s4.createdAt);
     };
     const isJudgmentClosedInPeriod = (j) => {
       if (matchesMonthYear(j.createdAt)) return true;
@@ -855154,7 +855223,7 @@ router7.get("/reports/monthly", attachAuthUser, requireAdmin, blockSuperAdminFro
     const byLawyer = officeMembers.map((m2) => {
       const mId = m2.id;
       const sessionsHeld = periodSessions.filter(
-        (s3) => s3.assignedLawyerId === mId || s3.assigned_lawyer_id === mId
+        (s4) => s4.assignedLawyerId === mId || s4.assigned_lawyer_id === mId
       ).length;
       const judgmentsClosed = periodJudgments.filter(
         (j) => j.assignedLawyerId === mId || j.assigned_lawyer_id === mId
@@ -855171,7 +855240,7 @@ router7.get("/reports/monthly", attachAuthUser, requireAdmin, blockSuperAdminFro
         tasksCompleted
       };
     });
-    const unassignedSessions = periodSessions.filter((s3) => !s3.assignedLawyerId && !s3.assigned_lawyer_id).length;
+    const unassignedSessions = periodSessions.filter((s4) => !s4.assignedLawyerId && !s4.assigned_lawyer_id).length;
     const unassignedJudgments = periodJudgments.filter((j) => !j.assignedLawyerId && !j.assigned_lawyer_id).length;
     const unassignedTasks = periodTasks.filter((t2) => !t2.assignedLawyerId && !t2.assigned_lawyer_id).length;
     if (unassignedSessions > 0 || unassignedJudgments > 0 || unassignedTasks > 0) {
@@ -857502,12 +857571,16 @@ var users_default = router12;
 
 // src/routes/super-admin.ts
 var import_express13 = __toESM(require_express2(), 1);
+var import_googleapis3 = __toESM(require_src11(), 1);
 init_zod();
 init_src();
 init_supabase_service();
 init_env();
 init_logger();
 init_notification_template_service();
+init_postgres_service();
+init_settings_store();
+init_whatsappChannel();
 var SetupFirstSuperAdminSchema = external_exports.object({
   username: external_exports.string().trim().min(1, "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0645\u0637\u0644\u0648\u0628."),
   password: external_exports.string().min(1, "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0645\u0637\u0644\u0648\u0628\u0629."),
@@ -858290,6 +858363,822 @@ router13.get("/super-admin/reports/overview", async (_req, res) => {
     res.status(500).json({ error: err.message || "\u0641\u0634\u0644 \u062C\u0644\u0628 \u0645\u0644\u062E\u0635 \u0627\u0644\u062A\u0642\u0627\u0631\u064A\u0631." });
   }
 });
+var defaultSuperAdminTemplates = [
+  {
+    id: "welcome_office",
+    name: "\u0631\u0633\u0627\u0644\u0629 \u062A\u0631\u062D\u064A\u0628 \u0628\u0627\u0646\u0636\u0645\u0627\u0645 \u0645\u0643\u062A\u0628 \u0645\u062D\u0627\u0645\u0627\u0629 \u062C\u062F\u064A\u062F",
+    category: "onboarding",
+    categoryArabic: "\u0627\u0644\u062A\u0631\u062D\u064A\u0628 \u0648\u0627\u0644\u062A\u0641\u0639\u064A\u0644",
+    title: "\u0645\u0631\u062D\u0628\u0627\u064B \u0628\u0643\u0645 \u0641\u064A \u0645\u0646\u0635\u0629 \u0631\u064E\u0633\u064E\u0646\u062F \u0627\u0644\u0642\u0636\u0627\u0626\u064A\u0629",
+    body: "\u0623\u0647\u0644\u0627\u064B \u0628\u0643\u0645 \u0623\u0633\u062A\u0627\u0630 {{adminName}} \u0648\u0645\u0643\u062A\u0628 {{officeName}} \u0641\u064A \u0645\u0646\u0635\u0629 \u0631\u064E\u0633\u064E\u0646\u062F \u0644\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0643\u0627\u062A\u0628 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A\u0629. \u062A\u0645 \u062A\u0641\u0639\u064A\u0644 \u0627\u0634\u062A\u0631\u0627\u0643\u0643\u0645 \u0641\u064A \u0628\u0627\u0642\u0629 {{planName}} \u0628\u0646\u062C\u0627\u062D. \u0646\u062A\u0645\u0646\u0649 \u0644\u0643\u0645 \u062A\u062C\u0631\u0628\u0629 \u0639\u0645\u0644 \u0627\u0633\u062A\u062B\u0646\u0627\u0626\u064A\u0629 \u0648\u0646\u062D\u0646 \u062F\u0648\u0645\u0627\u064B \u0641\u064A \u062E\u062F\u0645\u062A\u0643\u0645 \u0639\u0628\u0631 \u0627\u0644\u062F\u0639\u0645 \u0627\u0644\u0641\u0646\u064A: {{supportPhone}}.",
+    channels: { in_app: true, whatsapp: true },
+    placeholders: ["officeName", "adminName", "planName", "supportPhone", "expiryDate"]
+  },
+  {
+    id: "subscription_expiring_soon",
+    name: "\u062A\u0646\u0628\u064A\u0647: \u0627\u0642\u062A\u0631\u0627\u0628 \u0627\u0646\u062A\u0647\u0627\u0621 \u0645\u062F\u0629 \u0627\u0634\u062A\u0631\u0627\u0643 \u0627\u0644\u0645\u0643\u062A\u0628",
+    category: "subscriptions",
+    categoryArabic: "\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u062F\u064A\u062F",
+    title: "\u062A\u0646\u0628\u064A\u0647: \u0627\u0634\u062A\u0631\u0627\u0643 \u0645\u0643\u062A\u0628\u0643\u0645 \u064A\u0648\u0634\u0643 \u0639\u0644\u0649 \u0627\u0644\u0627\u0646\u062A\u0647\u0627\u0621",
+    body: "\u0646\u0648\u062F \u0625\u0634\u0639\u0627\u0631\u0643\u0645 \u0628\u0623\u0646 \u0627\u0634\u062A\u0631\u0627\u0643 \u0645\u0643\u062A\u0628 {{officeName}} \u0641\u064A \u0628\u0627\u0642\u0629 {{planName}} \u0633\u064A\u0646\u062A\u0647\u064A \u062E\u0644\u0627\u0644 {{daysRemaining}} \u064A\u0648\u0645\u0627\u064B (\u0628\u062A\u0627\u0631\u064A\u062E {{expiryDate}}). \u064A\u0631\u062C\u0649 \u0627\u0644\u0645\u0628\u0627\u062F\u0631\u0629 \u0628\u0627\u0644\u062A\u062C\u062F\u064A\u062F \u0644\u0636\u0645\u0627\u0646 \u0627\u0633\u062A\u0645\u0631\u0627\u0631\u064A\u0629 \u0627\u0644\u0648\u0635\u0648\u0644 \u0644\u0643\u0627\u0641\u0629 \u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u062F\u0648\u0646 \u0623\u064A \u0627\u0646\u0642\u0637\u0627\u0639.",
+    channels: { in_app: true, whatsapp: true },
+    placeholders: ["officeName", "planName", "daysRemaining", "expiryDate", "supportPhone"]
+  },
+  {
+    id: "subscription_renewed",
+    name: "\u0625\u0634\u0639\u0627\u0631: \u062A\u0645 \u062A\u062C\u062F\u064A\u062F \u0627\u0634\u062A\u0631\u0627\u0643 \u0627\u0644\u0645\u0643\u062A\u0628 \u0628\u0646\u062C\u0627\u062D",
+    category: "subscriptions",
+    categoryArabic: "\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u062F\u064A\u062F",
+    title: "\u062A\u0645 \u062A\u062C\u062F\u064A\u062F \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0628\u0646\u062C\u0627\u062D \u2713",
+    body: "\u062A\u0645 \u062A\u062C\u062F\u064A\u062F \u0627\u0634\u062A\u0631\u0627\u0643 \u0645\u0643\u062A\u0628 {{officeName}} \u0628\u0646\u062C\u0627\u062D \u0641\u064A \u0628\u0627\u0642\u0629 {{planName}}. \u0635\u0644\u0627\u062D\u064A\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u062A\u0645\u062A\u062F \u062D\u062A\u0649 \u062A\u0627\u0631\u064A\u062E {{expiryDate}}. \u0634\u0643\u0631\u0627\u064B \u0644\u062B\u0642\u062A\u0643\u0645 \u0627\u0644\u0645\u0633\u062A\u0645\u0631\u0629 \u0628\u0646\u0627.",
+    channels: { in_app: true, whatsapp: true },
+    placeholders: ["officeName", "planName", "expiryDate", "supportPhone"]
+  },
+  {
+    id: "subscription_suspended",
+    name: "\u0625\u0634\u0639\u0627\u0631: \u0627\u0646\u062A\u0647\u0627\u0621 \u0648\u062A\u0639\u0644\u064A\u0642 \u0627\u0634\u062A\u0631\u0627\u0643 \u0627\u0644\u0645\u0643\u062A\u0628",
+    category: "subscriptions",
+    categoryArabic: "\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A \u0648\u0627\u0644\u062A\u062C\u062F\u064A\u062F",
+    title: "\u0625\u0634\u0639\u0627\u0631: \u0627\u0646\u062A\u0647\u0627\u0621 \u0635\u0644\u0627\u062D\u064A\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0648\u062A\u0648\u0642\u0641 \u0627\u0644\u062E\u062F\u0645\u0627\u062A",
+    body: "\u0646\u0644\u0641\u062A \u0627\u0646\u062A\u0628\u0627\u0647\u0643\u0645 \u0625\u0644\u0649 \u0623\u0646 \u0627\u0634\u062A\u0631\u0627\u0643 \u0645\u0643\u062A\u0628 {{officeName}} \u0642\u062F \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0647 \u0648\u062A\u0648\u0642\u0641\u062A \u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0645\u0624\u0642\u062A\u0627\u064B. \u0644\u062A\u062C\u062F\u064A\u062F \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0648\u0627\u0633\u062A\u0639\u0627\u062F\u0629 \u0635\u0644\u0627\u062D\u064A\u0627\u062A \u0627\u0644\u0648\u0635\u0648\u0644\u060C \u064A\u0631\u062C\u0649 \u0633\u062F\u0627\u062F \u0627\u0644\u0631\u0633\u0648\u0645 \u0623\u0648 \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u0635\u0629: {{supportPhone}}.",
+    channels: { in_app: true, whatsapp: true },
+    placeholders: ["officeName", "planName", "supportPhone"]
+  },
+  {
+    id: "payment_confirmed",
+    name: "\u0625\u0634\u0639\u0627\u0631: \u062A\u0623\u0643\u064A\u062F \u0627\u0633\u062A\u0644\u0627\u0645 \u0648\u0633\u062F\u0627\u062F \u062F\u0641\u0639\u0629 \u0645\u0627\u0644\u064A\u0629",
+    category: "payments",
+    categoryArabic: "\u0627\u0644\u0645\u062F\u0641\u0648\u0639\u0627\u062A \u0648\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631",
+    title: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0648\u062A\u0623\u0643\u064A\u062F \u0633\u062F\u0627\u062F \u0627\u0644\u062F\u0641\u0639\u0629",
+    body: "\u062A\u0645 \u0628\u0646\u062C\u0627\u062D \u062A\u0633\u062C\u064A\u0644 \u0648\u062A\u0623\u0643\u064A\u062F \u0627\u0633\u062A\u0644\u0627\u0645 \u062F\u0641\u0639\u0629 \u0645\u0627\u0644\u064A\u0629 \u0628\u0642\u064A\u0645\u0629 {{amount}} {{currency}} \u0644\u0645\u0643\u062A\u0628 {{officeName}}. \u0634\u0643\u0631\u0627\u064B \u0644\u0627\u0644\u062A\u0632\u0627\u0645\u0643\u0645 \u0648\u0646\u062A\u0645\u0646\u0649 \u0644\u0643\u0645 \u0645\u0632\u064A\u062F\u0627\u064B \u0645\u0646 \u0627\u0644\u062A\u0648\u0641\u064A\u0642 \u0648\u0627\u0644\u0646\u062C\u0627\u062D.",
+    channels: { in_app: true, whatsapp: true },
+    placeholders: ["officeName", "amount", "currency", "supportPhone"]
+  },
+  {
+    id: "ai_quota_warning",
+    name: "\u062A\u0646\u0628\u064A\u0647: \u0627\u0642\u062A\u0631\u0627\u0628 \u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u062D\u0635\u0629 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+    category: "usage",
+    categoryArabic: "\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u062D\u0635\u0635",
+    title: "\u062A\u0646\u0628\u064A\u0647: \u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u062D\u0635\u0629 \u062A\u062D\u0644\u064A\u0644\u0627\u062A \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+    body: "\u062A\u0646\u0628\u064A\u0647 \u0644\u0645\u0643\u062A\u0628 {{officeName}}: \u0644\u0642\u062F \u062A\u0645 \u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u0645\u0639\u0638\u0645 \u062D\u0635\u062A\u0643\u0645 \u0627\u0644\u0634\u0647\u0631\u064A\u0629 \u0644\u062A\u062D\u0644\u064A\u0644\u0627\u062A \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0644\u0628\u0627\u0642\u0629 {{planName}}. \u064A\u0645\u0643\u0646\u0643\u0645 \u062A\u0631\u0642\u064A\u0629 \u0627\u0644\u0628\u0627\u0642\u0629 \u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0631\u0635\u064A\u062F \u0641\u0648\u0631\u0627\u064B.",
+    channels: { in_app: true, whatsapp: false },
+    placeholders: ["officeName", "planName", "supportPhone"]
+  },
+  {
+    id: "system_announcement",
+    name: "\u0625\u0639\u0644\u0627\u0646 \u0639\u0627\u0645 / \u0635\u064A\u0627\u0646\u0629 \u0648\u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0629",
+    category: "announcements",
+    categoryArabic: "\u0625\u0639\u0644\u0627\u0646\u0627\u062A \u0648\u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0629",
+    title: "\u0625\u0639\u0644\u0627\u0646 \u0647\u0627\u0645 \u0645\u0646 \u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u0635\u0629",
+    body: "\u0627\u0644\u0633\u0627\u062F\u0629 \u0645\u062F\u0631\u0627\u0621 \u0648\u0623\u0639\u0636\u0627\u0621 \u0645\u0643\u0627\u062A\u0628 \u0627\u0644\u0645\u062D\u0627\u0645\u0627\u0629\u060C \u0646\u0648\u062F \u0625\u062D\u0627\u0637\u062A\u0643\u0645 \u0639\u0644\u0645\u0627\u064B \u0628\u0640: {{announcementContent}}. \u0634\u0627\u0643\u0631\u064A\u0646 \u0644\u0643\u0645 \u062D\u0633\u0646 \u062A\u0639\u0627\u0648\u0646\u0643\u0645 \u0627\u0644\u062F\u0627\u0626\u0645.",
+    channels: { in_app: true, whatsapp: true },
+    placeholders: ["officeName", "announcementContent", "supportPhone"]
+  }
+];
+var superAdminTemplatesState = [...defaultSuperAdminTemplates];
+var superAdminMessagesLog = [
+  {
+    id: "log-seed-1",
+    sent_at: new Date(Date.now() - 3600 * 1e3 * 24 * 2).toISOString(),
+    title: "\u0645\u0631\u062D\u0628\u0627\u064B \u0628\u0643\u0645 \u0641\u064A \u0645\u0646\u0635\u0629 \u0631\u064E\u0633\u064E\u0646\u062F \u0627\u0644\u0642\u0636\u0627\u0626\u064A\u0629",
+    body: "\u0623\u0647\u0644\u0627\u064B \u0628\u0643\u0645 \u0641\u064A \u0645\u0646\u0635\u0629 \u0631\u064E\u0633\u064E\u0646\u062F \u0644\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0643\u0627\u062A\u0628 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A\u0629...",
+    target_type: "all",
+    recipients_count: 3,
+    channels: { in_app: true, whatsapp: true },
+    template_id: "welcome_office",
+    status: "sent"
+  }
+];
+router13.get("/super-admin/messages/templates", async (_req, res) => {
+  res.json(superAdminTemplatesState);
+});
+router13.patch("/super-admin/messages/templates/:id", async (req, res) => {
+  const { id } = req.params;
+  const idx = superAdminTemplatesState.findIndex((t2) => t2.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: "\u0627\u0644\u0642\u0627\u0644\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F." });
+    return;
+  }
+  const current = superAdminTemplatesState[idx];
+  const updated = {
+    ...current,
+    title: typeof req.body.title === "string" ? req.body.title : current.title,
+    body: typeof req.body.body === "string" ? req.body.body : current.body,
+    channels: req.body.channels ? { ...current.channels, ...req.body.channels } : current.channels
+  };
+  superAdminTemplatesState[idx] = updated;
+  await recordAuditLog({
+    action: "super_admin_update_message_template",
+    actor_id: req.authUser?.userId || "super_admin",
+    details: { template_id: id, name: updated.name }
+  });
+  res.json(updated);
+});
+router13.post("/super-admin/messages/send", async (req, res) => {
+  try {
+    const {
+      targetType = "all",
+      officeId,
+      templateId,
+      title,
+      body,
+      channels: channels2 = { in_app: true, whatsapp: false },
+      customPlaceholders = {}
+    } = req.body;
+    if (!title || !body) {
+      res.status(400).json({ error: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0648\u0646\u0635\u0647\u0627 \u062D\u0642\u0648\u0644 \u0625\u062C\u0628\u0627\u0631\u064A\u0629." });
+      return;
+    }
+    const allAdmins = await listSupabaseAdmins();
+    const settings = await getPlatformSettings();
+    const supportPhone = settings.support_contact_phone || "+966500000000";
+    let targetAdmins = allAdmins;
+    let targetOfficeName = void 0;
+    if (targetType === "specific" && officeId) {
+      targetAdmins = allAdmins.filter(
+        (a) => a.id === officeId || a.username === officeId
+      );
+      if (targetAdmins.length > 0) {
+        targetOfficeName = targetAdmins[0].office_name || targetAdmins[0].username;
+      }
+    } else if (targetType === "active") {
+      targetAdmins = allAdmins.filter(
+        (a) => a.status !== "suspended" && (!a.subscription_expires_at || new Date(a.subscription_expires_at) > /* @__PURE__ */ new Date())
+      );
+    } else if (targetType === "expiring") {
+      targetAdmins = allAdmins.filter((a) => {
+        if (!a.subscription_expires_at) return false;
+        const diffDays = Math.ceil((new Date(a.subscription_expires_at).getTime() - Date.now()) / (1e3 * 60 * 60 * 24));
+        return diffDays >= 0 && diffDays <= 14;
+      });
+    } else if (targetType === "expired") {
+      targetAdmins = allAdmins.filter(
+        (a) => a.status === "suspended" || a.subscription_expires_at && new Date(a.subscription_expires_at) < /* @__PURE__ */ new Date()
+      );
+    }
+    let dispatchedCount = 0;
+    for (const admin of targetAdmins) {
+      const officeName = admin.office_name || admin.username || "\u0645\u0643\u062A\u0628 \u0627\u0644\u0645\u062D\u0627\u0645\u0627\u0629";
+      const adminName = admin.display_name || admin.username || "\u0627\u0644\u0623\u0633\u062A\u0627\u0630 \u0627\u0644\u0645\u062D\u0627\u0645\u064A";
+      const planName = admin.plan_slug || "\u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629";
+      const expiryDate = admin.subscription_expires_at ? new Date(admin.subscription_expires_at).toISOString().slice(0, 10) : "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
+      const daysRemaining = admin.subscription_expires_at ? Math.max(0, Math.ceil((new Date(admin.subscription_expires_at).getTime() - Date.now()) / (1e3 * 60 * 60 * 24))) : 30;
+      const resolvedTitle = title.replace(/{{officeName}}/g, officeName).replace(/{{adminName}}/g, adminName).replace(/{{planName}}/g, planName).replace(/{{expiryDate}}/g, expiryDate).replace(/{{daysRemaining}}/g, String(daysRemaining)).replace(/{{supportPhone}}/g, supportPhone);
+      const resolvedBody = body.replace(/{{officeName}}/g, officeName).replace(/{{adminName}}/g, adminName).replace(/{{planName}}/g, planName).replace(/{{expiryDate}}/g, expiryDate).replace(/{{daysRemaining}}/g, String(daysRemaining)).replace(/{{amount}}/g, String(customPlaceholders.amount || "1,500")).replace(/{{currency}}/g, String(customPlaceholders.currency || "\u0631.\u0633")).replace(/{{announcementContent}}/g, String(customPlaceholders.announcementContent || body)).replace(/{{supportPhone}}/g, supportPhone);
+      if (channels2.in_app) {
+        try {
+          await createNotification({
+            officeId: admin.id,
+            userId: admin.id,
+            type: "super_admin_broadcast",
+            title: resolvedTitle,
+            body: resolvedBody
+          });
+          dispatchedCount++;
+        } catch (nErr) {
+          logger.warn({ nErr, adminId: admin.id }, "Could not write in-app notification for admin");
+        }
+      } else {
+        dispatchedCount++;
+      }
+      if (channels2.whatsapp && admin.phone) {
+        try {
+          const appSettings = await ensureSettingsLoaded();
+          if (appSettings.superAdminWhatsappInstanceId && appSettings.superAdminWhatsappToken) {
+            const channel = new WhatsappReminderChannel();
+            await channel.sendRaw(resolvedBody, admin.phone, {
+              apiUrl: appSettings.superAdminWhatsappApiUrl || "https://api.green-api.com",
+              token: appSettings.superAdminWhatsappToken,
+              instanceId: appSettings.superAdminWhatsappInstanceId
+            });
+            logger.info({ phone: admin.phone, adminId: admin.id }, "Dispatched WhatsApp message via Super Admin dedicated Green API");
+          } else {
+            logger.warn({ phone: admin.phone }, "Super Admin dedicated Green API not configured; skipped WhatsApp dispatch");
+          }
+        } catch (waErr) {
+          logger.warn({ waErr, phone: admin.phone }, "Failed to send WhatsApp message via Super Admin dedicated Green API");
+        }
+      }
+    }
+    const logEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      sent_at: (/* @__PURE__ */ new Date()).toISOString(),
+      title,
+      body,
+      target_type: targetType,
+      target_office_name: targetOfficeName,
+      recipients_count: dispatchedCount,
+      channels: channels2,
+      template_id: templateId,
+      status: "sent"
+    };
+    superAdminMessagesLog.unshift(logEntry);
+    await recordAuditLog({
+      action: "super_admin_broadcast_dispatched",
+      actor_id: req.authUser?.userId || "super_admin",
+      details: {
+        target_type: targetType,
+        recipients_count: dispatchedCount,
+        title,
+        channels: channels2
+      }
+    });
+    res.json({
+      success: true,
+      recipientsCount: dispatchedCount,
+      log: logEntry
+    });
+  } catch (err) {
+    logger.error({ err }, "Failed to send super admin broadcast message");
+    res.status(500).json({ error: err.message || "\u0641\u0634\u0644 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0644\u0644\u0645\u0643\u0627\u062A\u0628." });
+  }
+});
+router13.get("/super-admin/messages/history", async (_req, res) => {
+  res.json(superAdminMessagesLog);
+});
+router13.get("/super-admin/green-api/settings", async (_req, res) => {
+  try {
+    const s4 = await ensureSettingsLoaded();
+    res.json({
+      instanceId: s4.superAdminWhatsappInstanceId || "",
+      apiUrl: s4.superAdminWhatsappApiUrl || "https://api.green-api.com",
+      tokenMasked: s4.superAdminWhatsappToken ? `${s4.superAdminWhatsappToken.slice(0, 4)}\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022` : "",
+      hasToken: !!s4.superAdminWhatsappToken,
+      whatsappNumber: s4.superAdminWhatsappNumber || "",
+      connected: !!s4.superAdminWhatsappConnected,
+      isDedicated: true
+    });
+  } catch (err) {
+    logger.error({ err }, "Failed to fetch Super Admin Green API settings");
+    res.status(500).json({ error: err.message || "\u0641\u0634\u0644 \u062C\u0644\u0628 \u0625\u0639\u062F\u0627\u062F\u0627\u062A Green API \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646." });
+  }
+});
+router13.post("/super-admin/green-api/settings", async (req, res) => {
+  try {
+    const { instanceId, token, apiUrl, whatsappNumber } = req.body;
+    const current = await ensureSettingsLoaded();
+    const patch = {};
+    if (instanceId !== void 0) patch.superAdminWhatsappInstanceId = String(instanceId).trim();
+    if (apiUrl !== void 0) patch.superAdminWhatsappApiUrl = String(apiUrl).trim();
+    if (whatsappNumber !== void 0) patch.superAdminWhatsappNumber = String(whatsappNumber).trim();
+    if (token && !token.includes("\u2022") && !token.includes("*")) {
+      patch.superAdminWhatsappToken = String(token).trim();
+    }
+    const updated = await saveSettings(patch);
+    await recordAuditLog({
+      action: "super_admin_update_green_api_settings",
+      actor_id: req.authUser?.userId || "super_admin",
+      details: {
+        instanceId: patch.superAdminWhatsappInstanceId || current.superAdminWhatsappInstanceId,
+        apiUrl: patch.superAdminWhatsappApiUrl || current.superAdminWhatsappApiUrl
+      }
+    });
+    res.json({
+      success: true,
+      message: "\u062A\u0645 \u062D\u0641\u0638 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0628\u0648\u0627\u0628\u0629 Green API \u0627\u0644\u0645\u062E\u0635\u0635\u0629 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u0628\u0646\u062C\u0627\u062D (\u0645\u0639\u0632\u0648\u0644\u0629 \u0639\u0646 \u0627\u0644\u0645\u0643\u0627\u062A\u0628).",
+      settings: {
+        instanceId: updated.superAdminWhatsappInstanceId || "",
+        apiUrl: updated.superAdminWhatsappApiUrl || "https://api.green-api.com",
+        tokenMasked: updated.superAdminWhatsappToken ? `${updated.superAdminWhatsappToken.slice(0, 4)}\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022` : "",
+        hasToken: !!updated.superAdminWhatsappToken,
+        whatsappNumber: updated.superAdminWhatsappNumber || "",
+        connected: !!updated.superAdminWhatsappConnected,
+        isDedicated: true
+      }
+    });
+  } catch (err) {
+    logger.error({ err }, "Failed to save Super Admin Green API settings");
+    res.status(500).json({ error: err.message || "\u0641\u0634\u0644 \u062D\u0641\u0638 \u0625\u0639\u062F\u0627\u062F\u0627\u062A Green API." });
+  }
+});
+router13.post("/super-admin/green-api/test", async (req, res) => {
+  try {
+    const s4 = await ensureSettingsLoaded();
+    const rawInstanceId = req.body?.instanceId !== void 0 ? String(req.body.instanceId).trim() : s4.superAdminWhatsappInstanceId;
+    const rawToken = req.body?.token !== void 0 ? String(req.body.token).trim() : s4.superAdminWhatsappToken;
+    const isMaskedToken = rawToken ? rawToken.includes("\u2022") || rawToken.includes("*") : false;
+    const token = isMaskedToken ? s4.superAdminWhatsappToken || "" : rawToken || s4.superAdminWhatsappToken || "";
+    const instanceId = rawInstanceId || s4.superAdminWhatsappInstanceId || "";
+    const rawApiUrl = String(req.body?.apiUrl || s4.superAdminWhatsappApiUrl || "https://api.green-api.com").trim();
+    if (!instanceId || !token) {
+      res.status(400).json({
+        success: false,
+        connected: false,
+        error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0645\u0639\u0631\u0641 \u0627\u0644\u0646\u0633\u062E\u0629 (Instance ID) \u0648\u0631\u0645\u0632 \u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629 (Token) \u0644\u0628\u0648\u0627\u0628\u0629 \u0627\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u0623\u0648\u0644\u0627\u064B."
+      });
+      return;
+    }
+    const base = (rawApiUrl || "https://api.green-api.com").replace(/\/+$/, "");
+    const targetUrl = `${base}/waInstance${instanceId}/getStateInstance/${token}`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8e3);
+    const response = await fetch(targetUrl, {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+    if (!response.ok) {
+      const errJson = await response.json().catch(() => ({}));
+      const message = errJson.message || `\u0641\u0634\u0644\u062A \u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629 \u0645\u0639 \u0645\u0632\u0648\u062F Green API (\u0631\u0645\u0632 \u0627\u0644\u062E\u0637\u0623: ${response.status})`;
+      res.status(400).json({
+        success: false,
+        connected: false,
+        stateInstance: "unauthorized",
+        error: message
+      });
+      return;
+    }
+    const data = await response.json();
+    const state = data?.stateInstance || "unknown";
+    if (state === "authorized") {
+      let connectedPhone = null;
+      let deviceId = null;
+      try {
+        const waRes = await fetch(`${base}/waInstance${instanceId}/getWaSettings/${token}`);
+        if (waRes.ok) {
+          const waData = await waRes.json();
+          if (waData?.phone) {
+            connectedPhone = String(waData.phone).replace(/\D/g, "");
+          }
+          if (waData?.deviceId) {
+            deviceId = String(waData.deviceId);
+          }
+        }
+      } catch (e2) {
+        logger.warn({ e: e2 }, "Failed to fetch getWaSettings from Super Admin Green API");
+      }
+      await saveSettings({
+        superAdminWhatsappConnected: true,
+        superAdminWhatsappNumber: connectedPhone || s4.superAdminWhatsappNumber || "966500000000",
+        ...instanceId && token && !isMaskedToken ? {
+          superAdminWhatsappInstanceId: instanceId,
+          superAdminWhatsappToken: token,
+          superAdminWhatsappApiUrl: rawApiUrl
+        } : {}
+      });
+      res.json({
+        success: true,
+        connected: true,
+        stateInstance: "authorized",
+        phone: connectedPhone || s4.superAdminWhatsappNumber,
+        deviceId,
+        message: "\u0628\u0648\u0627\u0628\u0629 Green API \u0627\u0644\u0645\u062E\u0635\u0635\u0629 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u0645\u062A\u0635\u0644\u0629 \u0648\u062A\u0639\u0645\u0644 \u0628\u0646\u062C\u0627\u062D (\u0645\u0639\u0632\u0648\u0644\u0629 \u0639\u0646 \u0627\u0644\u0645\u0643\u0627\u062A\u0628) \u2713"
+      });
+    } else {
+      await saveSettings({ superAdminWhatsappConnected: false });
+      let message = "\u0627\u0644\u0645\u062B\u064A\u0644 \u063A\u064A\u0631 \u0645\u0642\u062A\u0631\u0646 \u062D\u0627\u0644\u064A\u0627\u064B. \u064A\u0631\u062C\u0649 \u0645\u0633\u062D \u0631\u0645\u0632 \u0627\u0644\u0640 QR \u0644\u0631\u0628\u0637 \u0627\u0644\u062D\u0633\u0627\u0628 \u0627\u0644\u062E\u0627\u0635 \u0628\u0627\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646.";
+      if (state === "notAuthorized") {
+        message = "\u0627\u0644\u0645\u062B\u064A\u0644 \u063A\u064A\u0631 \u0645\u0635\u0631\u062D. \u064A\u0631\u062C\u0649 \u0627\u0644\u0636\u063A\u0637 \u0639\u0644\u0649 \u0632\u0631 \xAB\u0639\u0631\u0636 \u0631\u0645\u0632 QR\xBB \u0648\u0645\u0633\u062D\u0647 \u0645\u0646 \u062A\u0637\u0628\u064A\u0642 \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u0627\u0644\u0647\u0627\u062A\u0641.";
+      } else if (state === "blocked") {
+        message = "\u062D\u0633\u0627\u0628 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u0645\u062D\u0638\u0648\u0631 \u0645\u0646 \u0645\u0632\u0648\u062F \u0627\u0644\u062E\u062F\u0645\u0629.";
+      } else if (state === "sleepMode") {
+        message = "\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A \u0648\u0636\u0639 \u0627\u0644\u0633\u0643\u0648\u0646. \u064A\u0631\u062C\u0649 \u0641\u062A\u062D \u0648\u0627\u062A\u0633\u0627\u0628 \u0639\u0644\u0649 \u0647\u0627\u062A\u0641\u0643 \u0644\u062A\u0646\u0634\u064A\u0637\u0647\u0627.";
+      } else if (state === "starting") {
+        message = "\u062C\u0627\u0631\u064D \u0628\u062F\u0621 \u062A\u0634\u063A\u064A\u0644 \u0646\u0633\u062E\u0629 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u0639\u0644\u0649 \u062E\u0648\u0627\u062F\u0645 Green API...";
+      }
+      res.json({
+        success: false,
+        connected: false,
+        stateInstance: state,
+        message
+      });
+    }
+  } catch (err) {
+    logger.error({ err }, "Super Admin Green API test connection failed");
+    res.status(500).json({
+      success: false,
+      connected: false,
+      error: err.name === "AbortError" ? "\u0627\u0646\u062A\u0647\u062A \u0645\u0647\u0644\u0629 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0645\u0632\u0648\u062F Green API. \u062A\u0623\u0643\u062F \u0645\u0646 \u0635\u062D\u0629 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A." : err.message || "\u0641\u0634\u0644 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0640 Green API."
+    });
+  }
+});
+router13.post("/super-admin/green-api/qr", async (req, res) => {
+  try {
+    const s4 = await ensureSettingsLoaded();
+    const rawInstanceId = String(req.body?.instanceId ?? "").trim();
+    const rawToken = String(req.body?.token ?? "").trim();
+    const isMaskedToken = rawToken.includes("\u2022") || rawToken.includes("*");
+    const instanceId = rawInstanceId || s4.superAdminWhatsappInstanceId || "";
+    const token = !rawToken || isMaskedToken ? s4.superAdminWhatsappToken || "" : rawToken;
+    const rawApiUrl = String(req.body?.apiUrl || s4.superAdminWhatsappApiUrl || "https://api.green-api.com").trim();
+    if (!instanceId || !token) {
+      res.status(400).json({ error: "\u0645\u0639\u0631\u0641 \u0627\u0644\u0646\u0633\u062E\u0629 (Instance ID) \u0648\u0631\u0645\u0632 \u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629 (Token) \u0645\u0637\u0644\u0648\u0628\u0627\u0646 \u0644\u0628\u0648\u0627\u0628\u0629 \u0627\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646." });
+      return;
+    }
+    const base = rawApiUrl.replace(/\/+$/, "");
+    const qrResponse = await fetch(`${base}/waInstance${instanceId}/qr/${token}`);
+    if (!qrResponse.ok) {
+      const err = await qrResponse.json().catch(() => ({}));
+      res.status(400).json({ error: err.message || "\u0641\u0634\u0644 \u062C\u0644\u0628 \u0631\u0645\u0632 QR \u0645\u0646 Green API." });
+      return;
+    }
+    const data = await qrResponse.json();
+    let phone = null;
+    if (data.type === "alreadyLogged") {
+      try {
+        const waRes = await fetch(`${base}/waInstance${instanceId}/getWaSettings/${token}`);
+        if (waRes.ok) {
+          const waData = await waRes.json();
+          phone = waData?.phone ? String(waData.phone).replace(/\D/g, "") : null;
+        }
+      } catch {
+      }
+      await saveSettings({
+        superAdminWhatsappConnected: true,
+        superAdminWhatsappNumber: phone || s4.superAdminWhatsappNumber || void 0
+      });
+    }
+    res.json({
+      type: data.type || "unknown",
+      message: data.message,
+      phone: phone || s4.superAdminWhatsappNumber
+    });
+  } catch (err) {
+    logger.error({ err }, "WhatsApp QR fetch failed in super admin");
+    res.status(500).json({ error: err.message || "\u0641\u0634\u0644 \u062C\u0644\u0628 \u0631\u0645\u0632 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0627\u0644\u0633\u0631\u064A\u0639\u0629 \u0645\u0646 Green API." });
+  }
+});
+router13.post("/super-admin/green-api/send-test", async (req, res) => {
+  try {
+    const { phone, message } = req.body;
+    if (!phone || !message) {
+      res.status(400).json({ error: "\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 \u0627\u0644\u0645\u0633\u062A\u0644\u0645 \u0648\u0646\u0635 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u062D\u0642\u0648\u0644 \u0645\u0637\u0644\u0648\u0628\u0629." });
+      return;
+    }
+    const s4 = await ensureSettingsLoaded();
+    if (!s4.superAdminWhatsappInstanceId || !s4.superAdminWhatsappToken) {
+      res.status(400).json({
+        success: false,
+        error: "\u064A\u0631\u062C\u0649 \u062A\u0647\u064A\u0626\u0629 \u0648\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A Green API \u0627\u0644\u0645\u062E\u0635\u0635\u0629 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u0623\u0648\u0644\u0627\u064B."
+      });
+      return;
+    }
+    const channel = new WhatsappReminderChannel();
+    const sendRes = await channel.sendRaw(message, phone, {
+      apiUrl: s4.superAdminWhatsappApiUrl || "https://api.green-api.com",
+      token: s4.superAdminWhatsappToken,
+      instanceId: s4.superAdminWhatsappInstanceId
+    });
+    if (sendRes.success) {
+      res.json({
+        success: true,
+        messageId: sendRes.messageId,
+        message: "\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0628\u0646\u062C\u0627\u062D \u0639\u0628\u0631 \u0628\u0648\u0627\u0628\u0629 Green API \u0627\u0644\u0645\u062E\u0635\u0635\u0629 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u2713"
+      });
+    } else {
+      res.status(400).json({
+        success: false,
+        error: sendRes.error || "\u0641\u0634\u0644 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0639\u0628\u0631 Green API."
+      });
+    }
+  } catch (err) {
+    logger.error({ err }, "Super admin Green API send-test failed");
+    res.status(500).json({ error: err.message || "\u0641\u0634\u0644 \u0625\u0631\u0633\u0627\u0644 \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631." });
+  }
+});
+function getSuperAdminSheetsClient(settings) {
+  let credentials = null;
+  if (settings?.superAdminGoogleServiceAccountJson) {
+    try {
+      credentials = typeof settings.superAdminGoogleServiceAccountJson === "string" ? JSON.parse(settings.superAdminGoogleServiceAccountJson) : settings.superAdminGoogleServiceAccountJson;
+    } catch {
+    }
+  }
+  if (!credentials || !credentials.client_email || !credentials.private_key) {
+    credentials = env.googleServiceAccountJson;
+  }
+  if (!credentials || !credentials.client_email || !credentials.private_key) {
+    throw new Error(
+      "\u0628\u064A\u0627\u0646\u0627\u062A \u062D\u0633\u0627\u0628 \u0627\u0644\u062E\u062F\u0645\u0629 (Google Service Account JSON) \u063A\u064A\u0631 \u0645\u062A\u0648\u0641\u0631\u0629 \u0641\u064A \u0627\u0644\u0646\u0638\u0627\u0645."
+    );
+  }
+  const privateKey = credentials.private_key.replace(/\\n/g, "\n");
+  const auth = new import_googleapis3.google.auth.JWT({
+    email: credentials.client_email,
+    key: privateKey,
+    scopes: ["https://www.googleapis.com/auth/spreadsheets"]
+  });
+  return {
+    sheets: import_googleapis3.google.sheets({ version: "v4", auth }),
+    clientEmail: credentials.client_email
+  };
+}
+function extractSpreadsheetId2(input) {
+  const trimmed = input.trim();
+  const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (match && match[1]) {
+    return match[1];
+  }
+  return trimmed;
+}
+router13.get("/super-admin/google-sheets/settings", async (_req, res) => {
+  try {
+    const s4 = await ensureSettingsLoaded();
+    let clientEmail = "";
+    if (s4.superAdminGoogleServiceAccountJson) {
+      try {
+        const parsed = JSON.parse(s4.superAdminGoogleServiceAccountJson);
+        clientEmail = parsed.client_email || "";
+      } catch {
+      }
+    }
+    if (!clientEmail) {
+      const serviceAccount = env.googleServiceAccountJson;
+      clientEmail = serviceAccount?.client_email || "";
+    }
+    res.json({
+      spreadsheetId: s4.superAdminGoogleSpreadsheetId || "",
+      sheetName: s4.superAdminGoogleSheetName || "\u0645\u0643\u0627\u062A\u0628 \u0627\u0644\u0645\u062D\u0627\u0645\u0627\u0629 \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A",
+      clientEmail,
+      hasServiceAccount: Boolean(clientEmail),
+      hasCustomServiceAccount: Boolean(s4.superAdminGoogleServiceAccountJson),
+      lastSyncAt: s4.superAdminGoogleLastSyncAt || null,
+      isDedicated: true
+    });
+  } catch (err) {
+    logger.error({ err }, "Failed to get super admin Google Sheets settings");
+    res.status(500).json({ error: "\u0641\u0634\u0644 \u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0625\u0639\u062F\u0627\u062F\u0627\u062A Google Sheets." });
+  }
+});
+router13.post("/super-admin/google-sheets/settings", async (req, res) => {
+  try {
+    const rawId = String(req.body.spreadsheetId || "").trim();
+    const sheetName = String(req.body.sheetName || "\u0645\u0643\u0627\u062A\u0628 \u0627\u0644\u0645\u062D\u0627\u0645\u0627\u0629 \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A").trim();
+    const serviceAccountJson = req.body.serviceAccountJson !== void 0 ? req.body.serviceAccountJson : void 0;
+    if (!rawId) {
+      res.status(400).json({ error: "\u0645\u0639\u0631\u0641 \u062C\u062F\u0648\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062E\u0635\u0635 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 (Spreadsheet ID \u0623\u0648 \u0627\u0644\u0631\u0627\u0628\u0637) \u0645\u0637\u0644\u0648\u0628." });
+      return;
+    }
+    const spreadsheetId = extractSpreadsheetId2(rawId);
+    const patch = {
+      superAdminGoogleSpreadsheetId: spreadsheetId,
+      superAdminGoogleSheetName: sheetName || "\u0645\u0643\u0627\u062A\u0628 \u0627\u0644\u0645\u062D\u0627\u0645\u0627\u0629 \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A"
+    };
+    if (serviceAccountJson !== void 0) {
+      patch.superAdminGoogleServiceAccountJson = serviceAccountJson ? String(serviceAccountJson).trim() : "";
+    }
+    await saveSettings(patch);
+    const user = req.user;
+    await recordAuditLog({
+      action: "google_sheets_settings_updated",
+      entity_type: "settings",
+      user_id: user?.id,
+      username: user?.username,
+      details: { spreadsheetId, sheetName, isDedicated: true }
+    });
+    res.json({
+      success: true,
+      message: "\u062A\u0645 \u062D\u0641\u0638 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0631\u0628\u0637 \u0627\u0644\u0645\u062E\u0635\u0635\u0629 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u0645\u0639 Google Sheets \u0628\u0646\u062C\u0627\u062D (\u0645\u0639\u0632\u0648\u0644\u0629 \u0639\u0646 \u0627\u0644\u0645\u0643\u0627\u062A\u0628).",
+      spreadsheetId,
+      sheetName,
+      isDedicated: true
+    });
+  } catch (err) {
+    logger.error({ err }, "Failed to save super admin Google Sheets settings");
+    res.status(500).json({ error: "\u0641\u0634\u0644 \u062D\u0641\u0638 \u0625\u0639\u062F\u0627\u062F\u0627\u062A Google Sheets." });
+  }
+});
+router13.post("/super-admin/google-sheets/test", async (req, res) => {
+  try {
+    const s4 = await ensureSettingsLoaded();
+    const rawId = String(
+      req.body.spreadsheetId || s4.superAdminGoogleSpreadsheetId || ""
+    ).trim();
+    if (!rawId) {
+      res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0623\u0648 \u062D\u0641\u0638 \u0645\u0639\u0631\u0651\u0641 \u062C\u062F\u0648\u0644 \u0628\u064A\u0627\u0646\u0627\u062A Google \u0627\u0644\u0645\u062E\u0635\u0635 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u0623\u0648\u0644\u0627\u064B." });
+      return;
+    }
+    const spreadsheetId = extractSpreadsheetId2(rawId);
+    const { sheets } = getSuperAdminSheetsClient(s4);
+    const meta = await sheets.spreadsheets.get({
+      spreadsheetId
+    });
+    const title = meta.data.properties?.title || "\u062C\u062F\u0648\u0644 \u0628\u064A\u0627\u0646\u0627\u062A Google";
+    const existingSheets = (meta.data.sheets || []).map((sh) => sh.properties?.title || "");
+    res.json({
+      success: true,
+      message: `\u062A\u0645 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0646\u062C\u0627\u062D \u0628\u062C\u062F\u0648\u0644 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646: "${title}" \u2713`,
+      title,
+      sheets: existingSheets,
+      spreadsheetId,
+      url: `https://docs.google.com/spreadsheets/d/${spreadsheetId}`
+    });
+  } catch (err) {
+    logger.error({ err }, "Super admin Google Sheets test failed");
+    const rawMsg = String(err?.message || err || "");
+    const status = Number(err?.status || err?.code || 0);
+    let errorArabic = "\u0641\u0634\u0644 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u062C\u062F\u0648\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u062E\u0635\u0635 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646.";
+    if (status === 403 || rawMsg.includes("caller does not have permission") || rawMsg.includes("PERMISSION_DENIED")) {
+      let clientEmail = env.googleServiceAccountJson?.client_email || "\u062D\u0633\u0627\u0628 \u0627\u0644\u062E\u062F\u0645\u0629";
+      if (s.superAdminGoogleServiceAccountJson) {
+        try {
+          const parsed = JSON.parse(s.superAdminGoogleServiceAccountJson);
+          if (parsed.client_email) clientEmail = parsed.client_email;
+        } catch {
+        }
+      }
+      errorArabic = `\u0644\u0627 \u062A\u0645\u0644\u0643 \u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0629 \u0644\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u062F\u0648\u0644. \u064A\u0631\u062C\u0649 \u0641\u062A\u062D \u0627\u0644\u062C\u062F\u0648\u0644 \u0641\u064A Google Sheets \u0648\u0627\u0644\u0646\u0642\u0631 \u0639\u0644\u0649 \u0645\u0634\u0627\u0631\u0643\u0629 (Share) \u0648\u0625\u0636\u0627\u0641\u0629 \u0628\u0631\u064A\u062F \u0627\u0644\u062E\u062F\u0645\u0629 \u0627\u0644\u062A\u0627\u0644\u064A \u0628\u0635\u0644\u0627\u062D\u064A\u0629 \u0645\u062D\u0631\u0631 (Editor):
+${clientEmail}`;
+    } else if (status === 404 || rawMsg.includes("not found")) {
+      errorArabic = "\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u062C\u062F\u0648\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A. \u062A\u0623\u0643\u062F \u0645\u0646 \u0635\u062D\u0629 \u0645\u0639\u0631\u0641 \u0627\u0644\u062C\u062F\u0648\u0644 (Spreadsheet ID).";
+    } else if (rawMsg.includes("JSON") || rawMsg.includes("\u062D\u0633\u0627\u0628 \u0627\u0644\u062E\u062F\u0645\u0629")) {
+      errorArabic = "\u0628\u064A\u0627\u0646\u0627\u062A \u062D\u0633\u0627\u0628 \u0627\u0644\u062E\u062F\u0645\u0629 (Google Service Account) \u063A\u064A\u0631 \u0645\u0647\u064A\u0623\u0629 \u0628\u0634\u0643\u0644 \u0635\u062D\u064A\u062D \u0641\u064A \u0627\u0644\u062E\u0627\u062F\u0645.";
+    }
+    res.status(400).json({
+      success: false,
+      error: errorArabic,
+      details: rawMsg
+    });
+  }
+});
+router13.post("/super-admin/google-sheets/sync", async (req, res) => {
+  try {
+    const s4 = await ensureSettingsLoaded();
+    const rawId = String(
+      req.body.spreadsheetId || s4.superAdminGoogleSpreadsheetId || ""
+    ).trim();
+    const targetSheetName = String(
+      req.body.sheetName || s4.superAdminGoogleSheetName || "\u0645\u0643\u0627\u062A\u0628 \u0627\u0644\u0645\u062D\u0627\u0645\u0627\u0629 \u0648\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643\u0627\u062A"
+    ).trim();
+    if (!rawId) {
+      res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u062A\u062D\u062F\u064A\u062F \u0648\u062D\u0641\u0638 \u0645\u0639\u0631\u0641 \u062C\u062F\u0648\u0644 Google \u0627\u0644\u0645\u062E\u0635\u0635 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646 \u0644\u0644\u0628\u062F\u0621 \u0641\u064A \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629." });
+      return;
+    }
+    const spreadsheetId = extractSpreadsheetId2(rawId);
+    const { sheets, clientEmail } = getSuperAdminSheetsClient(s4);
+    const meta = await sheets.spreadsheets.get({ spreadsheetId });
+    const existingSheets = (meta.data.sheets || []).map((sh) => sh.properties?.title || "");
+    if (!existingSheets.includes(targetSheetName)) {
+      await sheets.spreadsheets.batchUpdate({
+        spreadsheetId,
+        requestBody: {
+          requests: [
+            {
+              addSheet: {
+                properties: {
+                  title: targetSheetName,
+                  rightToLeft: true
+                }
+              }
+            }
+          ]
+        }
+      });
+    }
+    const [admins, allPayments] = await Promise.all([
+      listSupabaseAdmins(),
+      listPayments()
+    ]);
+    const officePaymentsMap = /* @__PURE__ */ new Map();
+    for (const p of allPayments) {
+      const officeId = p.office_id || p.officeId || "";
+      if (!officeId) continue;
+      const current = officePaymentsMap.get(officeId) || { totalPaid: 0, count: 0 };
+      const amt = Number(p.amount) || 0;
+      if (p.status === "completed" || p.status === "paid") {
+        current.totalPaid += amt;
+      }
+      current.count += 1;
+      officePaymentsMap.set(officeId, current);
+    }
+    const headers = [
+      "\u0645\u0639\u0631\u0651\u0641 \u0627\u0644\u0645\u0643\u062A\u0628 (Office ID)",
+      "\u0627\u0633\u0645 \u0645\u0643\u062A\u0628 \u0627\u0644\u0645\u062D\u0627\u0645\u0627\u0629 (Office Name)",
+      "\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0644\u0644\u0645\u0634\u0631\u0641 (Admin Username)",
+      "\u0627\u0633\u0645 \u0627\u0644\u0645\u0634\u0631\u0641 \u0627\u0644\u0645\u0633\u0624\u0648\u0644 (Admin Full Name)",
+      "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A (Email)",
+      "\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 / \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 (Phone)",
+      "\u0631\u0642\u0645 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u062A\u062C\u0627\u0631\u064A (Commercial Registration)",
+      "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u0642\u0631 (Office Address)",
+      "\u0627\u0633\u0645 \u0645\u0633\u0624\u0648\u0644 \u0627\u0644\u0641\u0648\u062A\u0631\u0629 (Billing Contact Name)",
+      "\u0647\u0627\u062A\u0641 \u0627\u0644\u0641\u0648\u062A\u0631\u0629 (Billing Phone)",
+      "\u0628\u0631\u064A\u062F \u0627\u0644\u0641\u0648\u062A\u0631\u0629 (Billing Email)",
+      "\u0628\u0627\u0642\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 (Subscription Plan)",
+      "\u062F\u0648\u0631\u0629 \u0627\u0644\u0641\u0648\u062A\u0631\u0629 (Billing Cycle)",
+      "\u0633\u0639\u0631 \u0627\u0644\u0628\u0627\u0642\u0629 (Plan Price)",
+      "\u062A\u0627\u0631\u064A\u062E \u0627\u0646\u062A\u0647\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 (Expires At)",
+      "\u0627\u0644\u0623\u064A\u0627\u0645 \u0627\u0644\u0645\u062A\u0628\u0642\u064A\u0629 (Days Remaining)",
+      "\u062D\u0627\u0644\u0629 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 (Status)",
+      "\u062D\u0635\u0629 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A (AI Quota Limit)",
+      "\u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A (AI Quota Used)",
+      "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u062F\u0641\u0648\u0639\u0627\u062A \u0627\u0644\u0645\u0633\u062C\u0644\u0629 (Total Paid SAR)",
+      "\u0639\u062F\u062F \u0627\u0644\u062F\u0641\u0639\u0627\u062A (Payments Count)",
+      "\u0639\u062F\u062F \u0645\u0648\u0638\u0641\u064A \u0627\u0644\u0645\u0643\u062A\u0628 (Staff Members)",
+      "\u062A\u0627\u0631\u064A\u062E \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u0645\u0643\u062A\u0628 (Created At)",
+      "\u0622\u062E\u0631 \u0645\u0632\u0627\u0645\u0646\u0629 \u0648\u062A\u062D\u062F\u064A\u062B (Last Sync)"
+    ];
+    const now = /* @__PURE__ */ new Date();
+    const nowIso = now.toISOString();
+    const nowArabic = now.toLocaleString("ar-SA", { timeZone: "Asia/Riyadh" });
+    const rows = admins.map((admin) => {
+      const expiry = admin.subscription_end_date || admin.subscription_expires_at || null;
+      let daysRemainingStr = "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
+      if (expiry) {
+        const expDate = new Date(expiry);
+        const diffTime = expDate.getTime() - now.getTime();
+        const diffDays = Math.ceil(diffTime / (1e3 * 60 * 60 * 24));
+        daysRemainingStr = diffDays > 0 ? `${diffDays} \u064A\u0648\u0645` : `\u0645\u0646\u062A\u0647\u064A (${Math.abs(diffDays)} \u064A\u0648\u0645 \u0645\u0636\u062A)`;
+      }
+      const paymentInfo = officePaymentsMap.get(admin.id) || { totalPaid: 0, count: 0 };
+      const planName = admin.plan?.name || (admin.plan_tier ? `\u0628\u0627\u0642\u0629 ${admin.plan_tier}` : "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F");
+      const planPrice = admin.plan?.price ? `${admin.plan.price} \u0631.\u0633` : "-";
+      const billingCycleStr = admin.billing_cycle === "annual" ? "\u0633\u0646\u0648\u064A" : admin.billing_cycle === "monthly" ? "\u0634\u0647\u0631\u064A" : "-";
+      const statusStr = admin.status === "active" ? "\u0646\u0634\u0637" : admin.status === "suspended" ? "\u0645\u0648\u0642\u0648\u0641" : "\u0646\u0634\u0637";
+      return [
+        admin.id || "",
+        admin.office_name || admin.display_name || "\u0628\u062F\u0648\u0646 \u0627\u0633\u0645",
+        admin.username || "",
+        admin.display_name || "",
+        admin.email || "",
+        admin.phone || "",
+        admin.commercial_registration_number || admin.commercialRegistrationNumber || "",
+        admin.office_address || admin.officeAddress || "",
+        admin.billing_contact_name || admin.billingContactName || "",
+        admin.billing_contact_phone || admin.billingContactPhone || "",
+        admin.billing_contact_email || admin.billingContactEmail || "",
+        planName,
+        billingCycleStr,
+        planPrice,
+        expiry ? new Date(expiry).toLocaleDateString("ar-SA") : "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F",
+        daysRemainingStr,
+        statusStr,
+        admin.ai_quota_limit != null ? String(admin.ai_quota_limit) : "100",
+        admin.ai_quota_used != null ? String(admin.ai_quota_used) : "0",
+        paymentInfo.totalPaid > 0 ? `${paymentInfo.totalPaid.toFixed(2)} \u0631.\u0633` : "0.00 \u0631.\u0633",
+        String(paymentInfo.count),
+        String(admin.member_count ?? 0),
+        admin.created_at ? new Date(admin.created_at).toLocaleDateString("ar-SA") : "",
+        nowArabic
+      ];
+    });
+    try {
+      await sheets.spreadsheets.values.clear({
+        spreadsheetId,
+        range: `'${targetSheetName}'!A1:Z${Math.max(rows.length + 50, 500)}`
+      });
+    } catch {
+    }
+    await sheets.spreadsheets.values.update({
+      spreadsheetId,
+      range: `'${targetSheetName}'!A1`,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values: [headers, ...rows]
+      }
+    });
+    await saveSettings({
+      superAdminGoogleSpreadsheetId: spreadsheetId,
+      superAdminGoogleSheetName: targetSheetName,
+      superAdminGoogleLastSyncAt: nowIso
+    });
+    const user = req.user;
+    await recordAuditLog({
+      action: "google_sheets_synced",
+      entity_type: "google_sheets",
+      user_id: user?.id,
+      username: user?.username,
+      details: {
+        spreadsheetId,
+        sheetName: targetSheetName,
+        syncedOfficesCount: admins.length,
+        isDedicated: true
+      }
+    });
+    res.json({
+      success: true,
+      message: `\u062A\u0645\u062A \u0645\u0632\u0627\u0645\u0646\u0629 \u0628\u064A\u0627\u0646\u0627\u062A ${admins.length} \u0645\u0643\u062A\u0628 \u0645\u062D\u0627\u0645\u0627\u0629 \u0628\u0646\u062C\u0627\u062D \u0645\u0639 Google Sheets (\u0627\u0644\u062C\u062F\u0648\u0644 \u0627\u0644\u0645\u062E\u0635\u0635 \u0644\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646) \u2713`,
+      syncedCount: admins.length,
+      lastSyncAt: nowIso,
+      sheetUrl: `https://docs.google.com/spreadsheets/d/${spreadsheetId}`
+    });
+  } catch (err) {
+    logger.error({ err }, "Super admin Google Sheets sync failed");
+    const rawMsg = String(err?.message || err || "");
+    const status = Number(err?.status || err?.code || 0);
+    let errorArabic = "\u0641\u0634\u0644\u062A \u0639\u0645\u0644\u064A\u0629 \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u0645\u0639 \u062C\u062F\u0648\u0644 Google Sheets \u0627\u0644\u062E\u0627\u0635 \u0628\u0627\u0644\u0633\u0648\u0628\u0631 \u0623\u062F\u0645\u0646.";
+    if (status === 403 || rawMsg.includes("caller does not have permission") || rawMsg.includes("PERMISSION_DENIED")) {
+      let clientEmail = env.googleServiceAccountJson?.client_email || "\u062D\u0633\u0627\u0628 \u0627\u0644\u062E\u062F\u0645\u0629";
+      if (s.superAdminGoogleServiceAccountJson) {
+        try {
+          const parsed = JSON.parse(s.superAdminGoogleServiceAccountJson);
+          if (parsed.client_email) clientEmail = parsed.client_email;
+        } catch {
+        }
+      }
+      errorArabic = `\u0644\u0627 \u062A\u0645\u0644\u0643 \u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0629 \u0644\u0644\u0643\u062A\u0627\u0628\u0629 \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u062C\u062F\u0648\u0644. \u064A\u0631\u062C\u0649 \u0627\u0644\u062A\u0623\u0643\u062F \u0645\u0646 \u0645\u0634\u0627\u0631\u0643\u0629 \u0627\u0644\u062C\u062F\u0648\u0644 \u0645\u0639 \u0627\u0644\u0628\u0631\u064A\u062F:
+${clientEmail}
+\u0628\u0635\u0644\u0627\u062D\u064A\u0629 \u0645\u062D\u0631\u0631 (Editor).`;
+    } else if (status === 404 || rawMsg.includes("not found")) {
+      errorArabic = "\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u062C\u062F\u0648\u0644 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A. \u062A\u0623\u0643\u062F \u0645\u0646 \u0635\u062D\u0629 \u0645\u0639\u0631\u0641 \u0627\u0644\u062C\u062F\u0648\u0644 (Spreadsheet ID).";
+    }
+    res.status(400).json({
+      success: false,
+      error: errorArabic,
+      details: rawMsg
+    });
+  }
+});
 var super_admin_default = router13;
 
 // src/routes/subscription.ts
@@ -858415,7 +859304,7 @@ router15.get("/clients/legacy-unassigned", async (req, res) => {
       listJudgments(officeId)
     ]);
     const unassignedSessions = sessions.filter(
-      (s3) => !s3.clientId && !s3.client_id || !s3.assignedLawyerId && !s3.assigned_lawyer_id
+      (s4) => !s4.clientId && !s4.client_id || !s4.assignedLawyerId && !s4.assigned_lawyer_id
     );
     const unassignedTasks = tasks3.filter(
       (t2) => !t2.clientId && !t2.client_id || !t2.assignedLawyerId && !t2.assigned_lawyer_id
@@ -858659,12 +859548,12 @@ router15.get("/clients/:id/timeline", async (req, res) => {
       listPoa(officeId),
       listJudgments(officeId)
     ]);
-    let sessions = allSessions.filter((s3) => (s3.clientId || s3.client_id) === id);
+    let sessions = allSessions.filter((s4) => (s4.clientId || s4.client_id) === id);
     let tasks3 = allTasks.filter((t2) => (t2.clientId || t2.client_id) === id);
     let poa = allPoas.filter((p) => (p.clientId || p.client_id) === id);
     let judgments = allJudgments.filter((j) => (j.clientId || j.client_id) === id);
     if (req.authUser?.role === "staff") {
-      sessions = sessions.filter((s3) => canUserAccessRecord(s3, req.authUser));
+      sessions = sessions.filter((s4) => canUserAccessRecord(s4, req.authUser));
       tasks3 = tasks3.filter((t2) => canUserAccessRecord(t2, req.authUser));
       poa = poa.filter((p) => canUserAccessRecord(p, req.authUser));
       judgments = judgments.filter((j) => canUserAccessRecord(j, req.authUser));
@@ -859059,21 +859948,21 @@ var Dummy_default = DummyParser;
 
 // ../../node_modules/.pnpm/formidable@3.5.4/node_modules/formidable/src/parsers/Multipart.js
 var import_node_stream4 = require("node:stream");
-var s2 = 0;
+var s3 = 0;
 var STATE = {
-  PARSER_UNINITIALIZED: s2++,
-  START: s2++,
-  START_BOUNDARY: s2++,
-  HEADER_FIELD_START: s2++,
-  HEADER_FIELD: s2++,
-  HEADER_VALUE_START: s2++,
-  HEADER_VALUE: s2++,
-  HEADER_VALUE_ALMOST_DONE: s2++,
-  HEADERS_ALMOST_DONE: s2++,
-  PART_DATA_START: s2++,
-  PART_DATA: s2++,
-  PART_END: s2++,
-  END: s2++
+  PARSER_UNINITIALIZED: s3++,
+  START: s3++,
+  START_BOUNDARY: s3++,
+  HEADER_FIELD_START: s3++,
+  HEADER_FIELD: s3++,
+  HEADER_VALUE_START: s3++,
+  HEADER_VALUE: s3++,
+  HEADER_VALUE_ALMOST_DONE: s3++,
+  HEADERS_ALMOST_DONE: s3++,
+  PART_DATA_START: s3++,
+  PART_DATA: s3++,
+  PART_END: s3++,
+  END: s3++
 };
 var f3 = 1;
 var FBOUNDARY = { PART_BOUNDARY: f3, LAST_BOUNDARY: f3 *= 2 };
@@ -860647,7 +861536,7 @@ router18.get("/search", async (req, res) => {
     const clients = isStaff ? rawClients.filter((c) => accessibleClientIds?.has(c.id)).slice(0, 5) : rawClients.slice(0, 5);
     const poa = isStaff ? rawPoa.filter((p) => canUserAccessRecord(p, req.authUser)).slice(0, 5) : rawPoa.slice(0, 5);
     const judgments = isStaff ? rawJudgments.filter((j) => canUserAccessRecord(j, req.authUser)).slice(0, 5) : rawJudgments.slice(0, 5);
-    const sessions = isStaff ? rawSessions.filter((s3) => canUserAccessRecord(s3, req.authUser)).slice(0, 5) : rawSessions.slice(0, 5);
+    const sessions = isStaff ? rawSessions.filter((s4) => canUserAccessRecord(s4, req.authUser)).slice(0, 5) : rawSessions.slice(0, 5);
     const tasks3 = isStaff ? rawTasks.filter((t2) => canUserAccessRecord(t2, req.authUser)).slice(0, 5) : rawTasks.slice(0, 5);
     res.json({
       clients,
@@ -860700,7 +861589,7 @@ router19.get("/workload", async (req, res) => {
       listPoa(officeId),
       listTasks(officeId)
     ]);
-    const isActiveSession = (s3) => s3.status !== "Finished" && s3.status !== "Cancelled";
+    const isActiveSession = (s4) => s4.status !== "Finished" && s4.status !== "Cancelled";
     const isOpenPoa = (p) => {
       const days = p.daysRemaining ?? p.days_remaining ?? 0;
       return days > 0;
@@ -860709,7 +861598,7 @@ router19.get("/workload", async (req, res) => {
     const membersWorkload = officeMembers.map((m2) => {
       const mId = m2.id;
       const activeSessions = allSessions.filter(
-        (s3) => (s3.assignedLawyerId === mId || s3.assigned_lawyer_id === mId) && isActiveSession(s3)
+        (s4) => (s4.assignedLawyerId === mId || s4.assigned_lawyer_id === mId) && isActiveSession(s4)
       ).length;
       const openPoa = allPoas.filter(
         (p) => (p.assignedLawyerId === mId || p.assigned_lawyer_id === mId) && isOpenPoa(p)
@@ -860731,7 +861620,7 @@ router19.get("/workload", async (req, res) => {
       };
     });
     const unassignedSessions = allSessions.filter(
-      (s3) => !s3.assignedLawyerId && !s3.assigned_lawyer_id && isActiveSession(s3)
+      (s4) => !s4.assignedLawyerId && !s4.assigned_lawyer_id && isActiveSession(s4)
     ).length;
     const unassignedPoa = allPoas.filter(
       (p) => !p.assignedLawyerId && !p.assigned_lawyer_id && isOpenPoa(p)
@@ -860943,7 +861832,7 @@ router20.get("/cases/:id/detail", async (req, res) => {
       return;
     }
     if (req.authUser?.role === "staff") {
-      detail.sessions = detail.sessions.filter((s3) => canUserAccessRecord(s3, req.authUser));
+      detail.sessions = detail.sessions.filter((s4) => canUserAccessRecord(s4, req.authUser));
       detail.judgments = detail.judgments.filter((j) => canUserAccessRecord(j, req.authUser));
     }
     res.json(detail);
@@ -861558,28 +862447,28 @@ router22.get("/landing/data", async (_req, res) => {
       const todayStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
       const { data: recentSessions } = await client.from("sessions").select("id, case_number, court, court_circuit, case_subject, hearing_at, session_time, plaintiff, defendant, status, notes").order("id", { ascending: false }).limit(10);
       if (recentSessions && recentSessions.length > 0) {
-        for (const s3 of recentSessions) {
-          const sDate = s3.hearing_at ? String(s3.hearing_at).split("T")[0] : "";
+        for (const s4 of recentSessions) {
+          const sDate = s4.hearing_at ? String(s4.hearing_at).split("T")[0] : "";
           if (sDate === todayStr) {
             todaySessionsCount++;
-          } else if (sDate > todayStr || s3.status === "Upcoming") {
+          } else if (sDate > todayStr || s4.status === "Upcoming") {
             upcomingSessionsCount++;
           } else {
             finishedSessionsCount++;
           }
         }
-        featuredSessions = recentSessions.slice(0, 3).map((s3) => ({
-          id: s3.id,
-          caseNumber: s3.case_number || "\u0642\u0636\u064A\u0629 \u0631\u0642\u0645 4821/2026",
-          court: s3.court || "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u062A\u062C\u0627\u0631\u064A\u0629 \u0628\u0627\u0644\u0631\u064A\u0627\u0636",
-          circuit: s3.court_circuit || "\u0627\u0644\u062F\u0627\u0626\u0631\u0629 \u0627\u0644\u062D\u0642\u0648\u0642\u064A\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
-          subject: s3.case_subject || "\u062F\u0639\u0648\u0649 \u062A\u062C\u0627\u0631\u064A\u0629 \u0648\u0645\u0637\u0627\u0644\u0628\u0629 \u0645\u0627\u0644\u064A\u0629",
-          date: s3.hearing_at ? String(s3.hearing_at).split("T")[0] : todayStr,
-          time: s3.session_time || "10:30 \u0635",
-          status: s3.status || "Upcoming",
-          plaintiff: s3.plaintiff || "\u0627\u0644\u0645\u062F\u0639\u064A",
-          defendant: s3.defendant || "\u0627\u0644\u0645\u062F\u0639\u0649 \u0639\u0644\u064A\u0647",
-          notes: s3.notes || "\u0645\u062A\u0627\u0628\u0639\u0629 \u0648\u0625\u0639\u062F\u0627\u062F \u0645\u0630\u0643\u0631\u0629 \u0627\u0644\u062F\u0641\u0627\u0639 \u0627\u0644\u0642\u0636\u0627\u0626\u064A\u0629"
+        featuredSessions = recentSessions.slice(0, 3).map((s4) => ({
+          id: s4.id,
+          caseNumber: s4.case_number || "\u0642\u0636\u064A\u0629 \u0631\u0642\u0645 4821/2026",
+          court: s4.court || "\u0627\u0644\u0645\u062D\u0643\u0645\u0629 \u0627\u0644\u062A\u062C\u0627\u0631\u064A\u0629 \u0628\u0627\u0644\u0631\u064A\u0627\u0636",
+          circuit: s4.court_circuit || "\u0627\u0644\u062F\u0627\u0626\u0631\u0629 \u0627\u0644\u062D\u0642\u0648\u0642\u064A\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
+          subject: s4.case_subject || "\u062F\u0639\u0648\u0649 \u062A\u062C\u0627\u0631\u064A\u0629 \u0648\u0645\u0637\u0627\u0644\u0628\u0629 \u0645\u0627\u0644\u064A\u0629",
+          date: s4.hearing_at ? String(s4.hearing_at).split("T")[0] : todayStr,
+          time: s4.session_time || "10:30 \u0635",
+          status: s4.status || "Upcoming",
+          plaintiff: s4.plaintiff || "\u0627\u0644\u0645\u062F\u0639\u064A",
+          defendant: s4.defendant || "\u0627\u0644\u0645\u062F\u0639\u0649 \u0639\u0644\u064A\u0647",
+          notes: s4.notes || "\u0645\u062A\u0627\u0628\u0639\u0629 \u0648\u0625\u0639\u062F\u0627\u062F \u0645\u0630\u0643\u0631\u0629 \u0627\u0644\u062F\u0641\u0627\u0639 \u0627\u0644\u0642\u0636\u0627\u0626\u064A\u0629"
         }));
       }
     }

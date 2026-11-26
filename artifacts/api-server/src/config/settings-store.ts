@@ -43,12 +43,34 @@ export interface AppSettings {
   whatsappInstanceId?: string;
   /** Whether WhatsApp instance was verified and connected */
   whatsappConnected?: boolean;
+  /** Dedicated Super Admin Green API Instance ID (isolated from offices) */
+  superAdminWhatsappInstanceId?: string;
+  /** Dedicated Super Admin Green API Token (isolated from offices) */
+  superAdminWhatsappToken?: string;
+  /** Dedicated Super Admin Green API URL */
+  superAdminWhatsappApiUrl?: string;
+  /** Dedicated Super Admin WhatsApp Phone Number */
+  superAdminWhatsappNumber?: string;
+  /** Whether Super Admin WhatsApp instance is verified and connected */
+  superAdminWhatsappConnected?: boolean;
+  /** Dedicated Super Admin Google Spreadsheet ID for central offices & subscriptions sync */
+  superAdminGoogleSpreadsheetId?: string;
+  /** Dedicated Super Admin Sheet tab name (e.g. "مكاتب المحاماة والاشتراكات") */
+  superAdminGoogleSheetName?: string;
+  /** Dedicated Super Admin Google Service Account JSON (optional override) */
+  superAdminGoogleServiceAccountJson?: string;
+  /** Timestamp of last successful Super Admin Google Sheets sync */
+  superAdminGoogleLastSyncAt?: string;
 }
 
 const SENSITIVE_KEYS: (keyof AppSettings)[] = [
   "whatsappToken",
   "whatsappInstanceId",
   "whatsappApiUrl",
+  "superAdminWhatsappToken",
+  "superAdminWhatsappInstanceId",
+  "superAdminWhatsappApiUrl",
+  "superAdminGoogleServiceAccountJson",
   "aiApiKey",
   "hfApiToken",
 ];
@@ -346,6 +368,15 @@ export function getSettings(): AppSettings {
     aiModel:             _cache.aiModel              || process.env.AI_MODEL               || undefined,
     googleSpreadsheetId: _cache.googleSpreadsheetId  || process.env.GOOGLE_SPREADSHEET_ID  || undefined,
     googleSheetName:     _cache.googleSheetName      || process.env.GOOGLE_SHEET_NAME      || undefined,
+    superAdminWhatsappInstanceId: _cache.superAdminWhatsappInstanceId || process.env.SUPERADMIN_WHATSAPP_INSTANCE_ID || undefined,
+    superAdminWhatsappToken:      _cache.superAdminWhatsappToken      || process.env.SUPERADMIN_WHATSAPP_TOKEN       || undefined,
+    superAdminWhatsappApiUrl:     _cache.superAdminWhatsappApiUrl     || process.env.SUPERADMIN_WHATSAPP_API_URL     || undefined,
+    superAdminWhatsappNumber:     _cache.superAdminWhatsappNumber     || process.env.SUPERADMIN_WHATSAPP_NUMBER     || undefined,
+    superAdminWhatsappConnected:  _cache.superAdminWhatsappConnected  || undefined,
+    superAdminGoogleSpreadsheetId: _cache.superAdminGoogleSpreadsheetId || process.env.SUPERADMIN_GOOGLE_SPREADSHEET_ID || undefined,
+    superAdminGoogleSheetName:    _cache.superAdminGoogleSheetName     || process.env.SUPERADMIN_GOOGLE_SHEET_NAME    || undefined,
+    superAdminGoogleServiceAccountJson: _cache.superAdminGoogleServiceAccountJson || undefined,
+    superAdminGoogleLastSyncAt:   _cache.superAdminGoogleLastSyncAt   || undefined,
   };
 }
 
@@ -379,6 +410,13 @@ export async function saveSettings(patch: Partial<AppSettings>): Promise<AppSett
   if (patch.whatsappApiUrl === "") delete _cache.whatsappApiUrl;
   if (patch.whatsappToken === "") delete _cache.whatsappToken;
   if (patch.whatsappInstanceId === "") delete _cache.whatsappInstanceId;
+  if (patch.superAdminWhatsappNumber === "") delete _cache.superAdminWhatsappNumber;
+  if (patch.superAdminWhatsappApiUrl === "") delete _cache.superAdminWhatsappApiUrl;
+  if (patch.superAdminWhatsappToken === "") delete _cache.superAdminWhatsappToken;
+  if (patch.superAdminWhatsappInstanceId === "") delete _cache.superAdminWhatsappInstanceId;
+  if (patch.superAdminGoogleSpreadsheetId === "") delete _cache.superAdminGoogleSpreadsheetId;
+  if (patch.superAdminGoogleSheetName === "") delete _cache.superAdminGoogleSheetName;
+  if (patch.superAdminGoogleServiceAccountJson === "") delete _cache.superAdminGoogleServiceAccountJson;
 
   // 1. Persist encrypted to Supabase platform_settings
   await saveToSupabase(_cache);
