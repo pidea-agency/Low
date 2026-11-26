@@ -500,6 +500,101 @@ interface SuperAdminMessageLog {
   status: 'sent' | 'failed';
 }
 
+function TablePagination({
+  currentPage,
+  totalPages,
+  totalItems,
+  pageSize,
+  onPageChange,
+  itemName = 'عنصر',
+}: {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  itemName?: string;
+}) {
+  if (totalItems === 0) return null;
+  const startItem = (currentPage - 1) * pageSize + 1;
+  const endItem = Math.min(currentPage * pageSize, totalItems);
+
+  const getPageNumbers = () => {
+    const pages: (number | string)[] = [];
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (currentPage > 3) pages.push('...');
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(totalPages - 1, currentPage + 1);
+      for (let i = start; i <= end; i++) {
+        if (!pages.includes(i)) pages.push(i);
+      }
+      if (currentPage < totalPages - 2) pages.push('...');
+      if (!pages.includes(totalPages)) pages.push(totalPages);
+    }
+    return pages;
+  };
+
+  return (
+    <div className="p-3.5 border-t border-[#e5eeff] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#757682] bg-white">
+      <div className="flex items-center gap-1.5 font-medium">
+        <span>عرض</span>
+        <span className="font-bold text-[#0b1c30] font-mono">{startItem} - {endItem}</span>
+        <span>من إجمالي</span>
+        <span className="font-bold text-[#00236f] font-mono">{totalItems}</span>
+        <span>{itemName}</span>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={currentPage <= 1}
+            onClick={() => onPageChange(currentPage - 1)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#0b1c30] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+            <span>السابق</span>
+          </button>
+
+          <div className="flex items-center gap-1 mx-1">
+            {getPageNumbers().map((p, idx) =>
+              p === '...' ? (
+                <span key={`dots-${idx}`} className="px-2 py-1 text-slate-400">...</span>
+              ) : (
+                <button
+                  key={`page-${p}`}
+                  type="button"
+                  onClick={() => onPageChange(p as number)}
+                  className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    currentPage === p
+                      ? 'bg-[#00236f] text-white shadow-xs'
+                      : 'border border-slate-200 text-[#0b1c30] hover:bg-slate-50'
+                  }`}
+                >
+                  {p}
+                </button>
+              )
+            )}
+          </div>
+
+          <button
+            type="button"
+            disabled={currentPage >= totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-[#0b1c30] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+          >
+            <span>التالي</span>
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SuperAdminPage() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -507,6 +602,15 @@ export default function SuperAdminPage() {
   const { data: currentUser } = useGetCurrentUser();
   const logoutMutation = useLogout();
   const { theme, setTheme } = useTheme();
+
+  // Pagination states for all tables
+  const [officesPage, setOfficesPage] = useState(1);
+  const [unlinkedPage, setUnlinkedPage] = useState(1);
+  const [usersPage, setUsersPage] = useState(1);
+  const [paymentsPage, setPaymentsPage] = useState(1);
+  const [messagesPage, setMessagesPage] = useState(1);
+  const [sheetsPage, setSheetsPage] = useState(1);
+  const PAGE_SIZE = 10;
 
   // Sidebar section state (9 reference sections + audit + google_sheets)
   const [currentSection, setCurrentSection] = useState<
@@ -2767,24 +2871,37 @@ export default function SuperAdminPage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#e5eeff]">
-                          {[
-                            { num: 1, name: 'مكتب الشام للمحاماة', date: '2025/04/10', users: 8, status: 'نشط' },
-                            { num: 2, name: 'مكتب البيان القانوني', date: '2025/04/08', users: 5, status: 'نشط' },
-                            { num: 3, name: 'مؤسسة الأمل للاستشارات', date: '2025/04/05', users: 12, status: 'نشط' },
-                            { num: 4, name: 'مكتب الإتحاد للمحاماة', date: '2025/04/02', users: 6, status: 'نشط' },
-                          ].map((row) => (
-                            <tr key={row.num} className="hover:bg-[#f8f9ff] transition-colors">
-                              <td className="p-3 font-mono text-[#757682]">{row.num}</td>
-                              <td className="p-3 font-bold text-[#0b1c30]">{row.name}</td>
-                              <td className="p-3 font-mono text-[#757682]">{row.date}</td>
-                              <td className="p-3 text-center font-bold font-mono text-[#0b1c30]">{row.users}</td>
-                              <td className="p-3 text-center">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  {row.status}
-                                </span>
+                          {admins.length === 0 ? (
+                            <tr>
+                              <td colSpan={5} className="p-6 text-center text-[#757682]">
+                                لا توجد مؤسسات مضافة حالياً.
                               </td>
                             </tr>
-                          ))}
+                          ) : (
+                            admins.slice(0, 5).map((adm, idx) => (
+                              <tr key={adm.id} className="hover:bg-[#f8f9ff] transition-colors">
+                                <td className="p-3 font-mono text-[#757682]">{idx + 1}</td>
+                                <td className="p-3 font-bold text-[#0b1c30]">
+                                  {adm.office_name || adm.display_name || adm.username}
+                                </td>
+                                <td className="p-3 font-mono text-[#757682]">{formatDateDisplay(adm.created_at)}</td>
+                                <td className="p-3 text-center font-bold font-mono text-[#0b1c30]">
+                                  {(adm.member_count ?? 0) + 1}
+                                </td>
+                                <td className="p-3 text-center">
+                                  <span
+                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                      adm.status === 'suspended'
+                                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    }`}
+                                  >
+                                    {adm.status === 'suspended' ? 'موقوف' : 'نشط'}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
@@ -2821,23 +2938,51 @@ export default function SuperAdminPage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#e5eeff]">
-                          {[
-                            { name: 'مكتب العدالة للمحاماة', plan: 'مؤسسية', date: '2025/06/30', status: 'نشط', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-                            { name: 'مكتب النور القانوني', plan: 'احترافية', date: '2025/05/20', status: 'نشط', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-                            { name: 'شركة الريان للمحاماة', plan: 'أساسية', date: '2025/04/28', status: 'قريب الانتهاء', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
-                            { name: 'مكتب الحق والقانون', plan: 'احترافية', date: '2025/04/15', status: 'منتهي', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
-                          ].map((row, idx) => (
-                            <tr key={idx} className="hover:bg-[#f8f9ff] transition-colors">
-                              <td className="p-3 font-bold text-[#0b1c30]">{row.name}</td>
-                              <td className="p-3 font-semibold text-[#757682]">{row.plan}</td>
-                              <td className="p-3 font-mono text-[#757682]">{row.date}</td>
-                              <td className="p-3 text-center">
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${row.badge}`}>
-                                  {row.status}
-                                </span>
+                          {admins.length === 0 ? (
+                            <tr>
+                              <td colSpan={4} className="p-6 text-center text-[#757682]">
+                                لا توجد اشتراكات مسجلة حالياً.
                               </td>
                             </tr>
-                          ))}
+                          ) : (
+                            admins.slice(0, 5).map((adm) => {
+                              const sub = getSubscriptionInfo(adm);
+                              return (
+                                <tr key={adm.id} className="hover:bg-[#f8f9ff] transition-colors">
+                                  <td className="p-3 font-bold text-[#0b1c30]">
+                                    {adm.office_name || adm.display_name || adm.username}
+                                  </td>
+                                  <td className="p-3 font-semibold text-[#757682]">
+                                    {adm.plan?.name || (adm.plan_tier ? `باقة ${adm.plan_tier}` : 'افتراضية')}
+                                  </td>
+                                  <td className="p-3 font-mono text-[#757682]">
+                                    {sub.formattedDate || 'غير محدد'}
+                                  </td>
+                                  <td className="p-3 text-center">
+                                    <span
+                                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                        adm.status === 'suspended'
+                                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                          : sub.isExpired
+                                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                          : sub.isExpiringSoon
+                                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                      }`}
+                                    >
+                                      {adm.status === 'suspended'
+                                        ? 'موقوف'
+                                        : sub.isExpired
+                                        ? 'منتهي'
+                                        : sub.isExpiringSoon
+                                        ? 'قريب الانتهاء'
+                                        : 'نشط'}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
                         </tbody>
                       </table>
                     </div>
@@ -3057,7 +3202,9 @@ export default function SuperAdminPage() {
                                 </td>
                               </tr>
                             ) : (
-                              filteredAdmins.map((admin) => {
+                              filteredAdmins
+                                .slice((officesPage - 1) * PAGE_SIZE, officesPage * PAGE_SIZE)
+                                .map((admin) => {
                                 const sub = getSubscriptionInfo(admin);
                                 const quotaLimit = admin.ai_quota_limit ?? 100;
                                 const usage = admin.ai_usage_count || 0;
@@ -3241,6 +3388,15 @@ export default function SuperAdminPage() {
                           </tbody>
                         </table>
                       </div>
+
+                      <TablePagination
+                        currentPage={officesPage}
+                        totalPages={Math.ceil(filteredAdmins.length / PAGE_SIZE) || 1}
+                        totalItems={filteredAdmins.length}
+                        pageSize={PAGE_SIZE}
+                        onPageChange={setOfficesPage}
+                        itemName="مكتب"
+                      />
                     </div>
                   </div>
                 )}
@@ -3279,7 +3435,9 @@ export default function SuperAdminPage() {
                                 </td>
                               </tr>
                             ) : (
-                              unlinkedMembers.map((member) => (
+                              unlinkedMembers
+                                .slice((unlinkedPage - 1) * PAGE_SIZE, unlinkedPage * PAGE_SIZE)
+                                .map((member) => (
                                 <tr key={member.id} className="hover:bg-[#f8f9ff] transition-colors">
                                   <td className="p-3.5 font-bold text-[#0b1c30]">
                                     {member.display_name || member.username}
@@ -3330,6 +3488,15 @@ export default function SuperAdminPage() {
                           </tbody>
                         </table>
                       </div>
+
+                      <TablePagination
+                        currentPage={unlinkedPage}
+                        totalPages={Math.ceil(unlinkedMembers.length / PAGE_SIZE) || 1}
+                        totalItems={unlinkedMembers.length}
+                        pageSize={PAGE_SIZE}
+                        onPageChange={setUnlinkedPage}
+                        itemName="عضو"
+                      />
                     </div>
                   </div>
                 )}
@@ -3496,22 +3663,34 @@ export default function SuperAdminPage() {
                               لا يوجد مستخدمون مسجلون حالياً.
                             </td>
                           </tr>
-                        ) : (
-                          usersList
-                            .filter((u) => {
-                              if (usersRoleFilter !== 'all' && u.role !== usersRoleFilter) return false;
-                              if (usersStatusFilter !== 'all' && u.status !== usersStatusFilter) return false;
-                              if (usersSearchQuery.trim()) {
-                                const q = usersSearchQuery.toLowerCase();
-                                const matchName = (u.display_name || '').toLowerCase().includes(q);
-                                const matchUser = u.username.toLowerCase().includes(q);
-                                const matchEmail = (u.email || '').toLowerCase().includes(q);
-                                const matchPhone = (u.phone || '').toLowerCase().includes(q);
-                                const matchOffice = (u.office_name || '').toLowerCase().includes(q);
-                                if (!matchName && !matchUser && !matchEmail && !matchPhone && !matchOffice) return false;
-                              }
-                              return true;
-                            })
+                        ) : (() => {
+                          const filteredUsersList = usersList.filter((u) => {
+                            if (usersRoleFilter !== 'all' && u.role !== usersRoleFilter) return false;
+                            if (usersStatusFilter !== 'all' && u.status !== usersStatusFilter) return false;
+                            if (usersSearchQuery.trim()) {
+                              const q = usersSearchQuery.toLowerCase();
+                              const matchName = (u.display_name || '').toLowerCase().includes(q);
+                              const matchUser = u.username.toLowerCase().includes(q);
+                              const matchEmail = (u.email || '').toLowerCase().includes(q);
+                              const matchPhone = (u.phone || '').toLowerCase().includes(q);
+                              const matchOffice = (u.office_name || '').toLowerCase().includes(q);
+                              if (!matchName && !matchUser && !matchEmail && !matchPhone && !matchOffice) return false;
+                            }
+                            return true;
+                          });
+
+                          if (filteredUsersList.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan={6} className="text-center p-8 text-[#64748B]">
+                                  لا يوجد مستخدمون يطابقون شروط البحث المحددة.
+                                </td>
+                              </tr>
+                            );
+                          }
+
+                          return filteredUsersList
+                            .slice((usersPage - 1) * PAGE_SIZE, usersPage * PAGE_SIZE)
                             .map((u) => (
                               <tr key={u.id} className="hover:bg-slate-50/60 transition-colors">
                                 <td className="p-3.5">
@@ -3575,11 +3754,39 @@ export default function SuperAdminPage() {
                                   {formatDateDisplay(u.created_at)}
                                 </td>
                               </tr>
-                            ))
-                        )}
+                            ));
+                        })()}
                       </tbody>
                     </table>
                   </div>
+
+                  {(() => {
+                    const filteredCount = usersList.filter((u) => {
+                      if (usersRoleFilter !== 'all' && u.role !== usersRoleFilter) return false;
+                      if (usersStatusFilter !== 'all' && u.status !== usersStatusFilter) return false;
+                      if (usersSearchQuery.trim()) {
+                        const q = usersSearchQuery.toLowerCase();
+                        const matchName = (u.display_name || '').toLowerCase().includes(q);
+                        const matchUser = u.username.toLowerCase().includes(q);
+                        const matchEmail = (u.email || '').toLowerCase().includes(q);
+                        const matchPhone = (u.phone || '').toLowerCase().includes(q);
+                        const matchOffice = (u.office_name || '').toLowerCase().includes(q);
+                        if (!matchName && !matchUser && !matchEmail && !matchPhone && !matchOffice) return false;
+                      }
+                      return true;
+                    }).length;
+
+                    return (
+                      <TablePagination
+                        currentPage={usersPage}
+                        totalPages={Math.ceil(filteredCount / PAGE_SIZE) || 1}
+                        totalItems={filteredCount}
+                        pageSize={PAGE_SIZE}
+                        onPageChange={setUsersPage}
+                        itemName="مستخدم"
+                      />
+                    );
+                  })()}
                 </div>
               </div>
             )}
@@ -4092,25 +4299,38 @@ export default function SuperAdminPage() {
                               لا توجد سجلات مدفوعات مسجلة حالياً. اضغط "+ تسجيل دفعة جديدة" لإضافة معاملة.
                             </td>
                           </tr>
-                        ) : (
-                          paymentsList
-                            .filter((p) => {
-                              if (paymentStatusFilter !== 'all' && p.status !== paymentStatusFilter) return false;
-                              if (paymentOfficeFilter !== 'all' && p.office_id !== paymentOfficeFilter) return false;
-                              if (paymentSearchQuery.trim()) {
-                                const q = paymentSearchQuery.toLowerCase();
-                                const matchOff = (p.office_name || '').toLowerCase().includes(q);
-                                const matchNotes = (p.notes || '').toLowerCase().includes(q);
-                                const matchAmt = String(p.amount).includes(q);
-                                if (!matchOff && !matchNotes && !matchAmt) return false;
-                              }
-                              return true;
-                            })
+                        ) : (() => {
+                          const filteredPaymentsList = paymentsList.filter((p) => {
+                            if (paymentStatusFilter !== 'all' && p.status !== paymentStatusFilter) return false;
+                            if (paymentOfficeFilter !== 'all' && p.office_id !== paymentOfficeFilter) return false;
+                            if (paymentSearchQuery.trim()) {
+                              const q = paymentSearchQuery.toLowerCase();
+                              const matchOff = (p.office_name || '').toLowerCase().includes(q);
+                              const matchNotes = (p.notes || '').toLowerCase().includes(q);
+                              const matchAmt = String(p.amount).includes(q);
+                              if (!matchOff && !matchNotes && !matchAmt) return false;
+                            }
+                            return true;
+                          });
+
+                          if (filteredPaymentsList.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan={8} className="text-center p-8 text-[#64748B]">
+                                  لا توجد مدفوعات تطابق معايير الفلترة المحددة.
+                                </td>
+                              </tr>
+                            );
+                          }
+
+                          const startIndex = (paymentsPage - 1) * PAGE_SIZE;
+                          return filteredPaymentsList
+                            .slice(startIndex, startIndex + PAGE_SIZE)
                             .map((p, idx) => {
                               const stBadge = formatPaymentStatusBadge(p.status);
                               return (
                                 <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
-                                  <td className="p-3.5 font-mono text-[#64748B]">{idx + 1}</td>
+                                  <td className="p-3.5 font-mono text-[#64748B]">{startIndex + idx + 1}</td>
                                   <td className="p-3.5 font-bold text-[#10233F]">{p.office_name || '—'}</td>
                                   <td className="p-3.5 font-bold text-sm text-[#0B2A4A]">
                                     {Number(p.amount).toLocaleString()} {p.currency || 'ر.س'}
@@ -4147,11 +4367,37 @@ export default function SuperAdminPage() {
                                   </td>
                                 </tr>
                               );
-                            })
-                        )}
+                            });
+                        })()}
                       </tbody>
                     </table>
                   </div>
+
+                  {(() => {
+                    const filteredCount = paymentsList.filter((p) => {
+                      if (paymentStatusFilter !== 'all' && p.status !== paymentStatusFilter) return false;
+                      if (paymentOfficeFilter !== 'all' && p.office_id !== paymentOfficeFilter) return false;
+                      if (paymentSearchQuery.trim()) {
+                        const q = paymentSearchQuery.toLowerCase();
+                        const matchOff = (p.office_name || '').toLowerCase().includes(q);
+                        const matchNotes = (p.notes || '').toLowerCase().includes(q);
+                        const matchAmt = String(p.amount).includes(q);
+                        if (!matchOff && !matchNotes && !matchAmt) return false;
+                      }
+                      return true;
+                    }).length;
+
+                    return (
+                      <TablePagination
+                        currentPage={paymentsPage}
+                        totalPages={Math.ceil(filteredCount / PAGE_SIZE) || 1}
+                        totalItems={filteredCount}
+                        pageSize={PAGE_SIZE}
+                        onPageChange={setPaymentsPage}
+                        itemName="معاملة دفع"
+                      />
+                    );
+                  })()}
                 </div>
               </div>
             )}
@@ -5357,8 +5603,9 @@ export default function SuperAdminPage() {
                         </Button>
                       </div>
                     ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-right text-xs">
+                      <>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-right text-xs">
                           <thead>
                             <tr className="bg-[#eff4ff] text-[#00236f] font-bold border-b border-[#e5eeff]">
                               <th className="p-3.5">تاريخ ووقت الإرسال</th>
@@ -5370,7 +5617,9 @@ export default function SuperAdminPage() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-[#e5eeff]">
-                            {messagesHistory.map((item) => (
+                            {messagesHistory
+                              .slice((messagesPage - 1) * PAGE_SIZE, messagesPage * PAGE_SIZE)
+                              .map((item) => (
                               <tr key={item.id} className="hover:bg-[#f8f9ff] transition-colors">
                                 <td className="p-3.5 text-slate-500 font-mono text-[11px] whitespace-nowrap">
                                   {new Date(item.sent_at).toLocaleString('ar-SA')}
@@ -5424,7 +5673,17 @@ export default function SuperAdminPage() {
                           </tbody>
                         </table>
                       </div>
-                    )}
+
+                      <TablePagination
+                        currentPage={messagesPage}
+                        totalPages={Math.ceil(messagesHistory.length / PAGE_SIZE) || 1}
+                        totalItems={messagesHistory.length}
+                        pageSize={PAGE_SIZE}
+                        onPageChange={setMessagesPage}
+                        itemName="رسالة"
+                      />
+                    </>
+                  )}
                   </div>
                 )}
               </div>
@@ -6191,7 +6450,9 @@ export default function SuperAdminPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#e5eeff]">
-                        {admins.map((admin) => {
+                        {admins
+                          .slice((sheetsPage - 1) * PAGE_SIZE, sheetsPage * PAGE_SIZE)
+                          .map((admin) => {
                           const sub = getSubscriptionInfo(admin);
                           return (
                             <tr key={admin.id} className="hover:bg-[#f8f9ff] transition-colors">
@@ -6252,6 +6513,15 @@ export default function SuperAdminPage() {
                       </tbody>
                     </table>
                   </div>
+
+                  <TablePagination
+                    currentPage={sheetsPage}
+                    totalPages={Math.ceil(admins.length / PAGE_SIZE) || 1}
+                    totalItems={admins.length}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setSheetsPage}
+                    itemName="مكتب"
+                  />
                 </div>
               </div>
             )}

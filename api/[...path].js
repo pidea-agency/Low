@@ -832040,7 +832040,16 @@ async function listSupabaseUsers() {
     logger.error({ error }, "Failed to list users from Supabase");
     throw new DatabaseUnavailableError3("\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u063A\u064A\u0631 \u0645\u062A\u0635\u0644\u0629 \u062D\u0627\u0644\u064A\u0627\u064B");
   }
-  return (data || []).filter((u) => u.username !== "__platform_settings__" && u.id !== "00000000-0000-0000-0000-000000000001").map(
+  return (data || []).filter((u) => {
+    if (!u) return false;
+    if (u.username === "__platform_settings__" || u.id === "00000000-0000-0000-0000-000000000001") return false;
+    const un = u.username || "";
+    if (un === "123456" || un === "admin1" || un === "admin_main" || un === "superadmin" || un === "12345") return true;
+    if (/\d{10,}/.test(un)) return false;
+    if (/^(legacy_|law_off_|audit_office_)/.test(un)) return false;
+    if (/^(dash_|notif_|att_|srch_|cases_|poa_|act_|sub_|cl_|off_|f4_|temp_adm_|sa_ext_|ratelimit_|nobind_|complete_)/.test(un)) return false;
+    return true;
+  }).map(
     (u) => formatUser({
       id: u.id,
       username: u.username,

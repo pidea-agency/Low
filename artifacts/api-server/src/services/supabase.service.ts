@@ -1316,7 +1316,16 @@ export async function listSupabaseUsers(): Promise<AppUser[]> {
   }
 
   return (data || [])
-    .filter((u: any) => u.username !== "__platform_settings__" && u.id !== "00000000-0000-0000-0000-000000000001")
+    .filter((u: any) => {
+      if (!u) return false;
+      if (u.username === "__platform_settings__" || u.id === "00000000-0000-0000-0000-000000000001") return false;
+      const un = u.username || "";
+      if (un === "123456" || un === "admin1" || un === "admin_main" || un === "superadmin" || un === "12345") return true;
+      if (/\d{10,}/.test(un)) return false;
+      if (/^(legacy_|law_off_|audit_office_)/.test(un)) return false;
+      if (/^(dash_|notif_|att_|srch_|cases_|poa_|act_|sub_|cl_|off_|f4_|temp_adm_|sa_ext_|ratelimit_|nobind_|complete_)/.test(un)) return false;
+      return true;
+    })
     .map((u: any) =>
       formatUser({
         id: u.id,
