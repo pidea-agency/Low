@@ -48,6 +48,12 @@ import {
   CheckCheck,
   XCircle,
   X,
+  Building2,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Save,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -185,8 +191,203 @@ export default function OfficeSettingsPage() {
   const { data: currentUser } = useGetCurrentUser();
   const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'super_admin';
 
-  // Navigation tab state: 'google' | 'whatsapp'
-  const [activeTab, setActiveTab] = useState<'google' | 'whatsapp'>('whatsapp');
+  // Navigation tab state: 'profile' | 'whatsapp' | 'google'
+  const [activeTab, setActiveTab] = useState<'profile' | 'whatsapp' | 'google'>('profile');
+
+  // Profile & Office Information state
+  const [profileForm, setProfileForm] = useState({
+    office_name: '',
+    display_name: '',
+    username: '',
+    email: '',
+    phone: '',
+    commercial_registration_number: '',
+    office_address: '',
+    billing_contact_name: '',
+    billing_contact_phone: '',
+    billing_contact_email: '',
+    plan_tier: '',
+    subscription_end_date: '',
+    ai_quota_limit: 100,
+    ai_usage_count: 0,
+    status: 'active',
+  });
+
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const fetchProfile = async () => {
+    setIsLoadingProfile(true);
+    try {
+      const res = await fetch('/api/settings/profile');
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.profile) {
+          setProfileForm({
+            office_name: data.profile.office_name || '',
+            display_name: data.profile.display_name || '',
+            username: data.profile.username || '',
+            email: data.profile.email || '',
+            phone: data.profile.phone || '',
+            commercial_registration_number: data.profile.commercial_registration_number || '',
+            office_address: data.profile.office_address || '',
+            billing_contact_name: data.profile.billing_contact_name || '',
+            billing_contact_phone: data.profile.billing_contact_phone || '',
+            billing_contact_email: data.profile.billing_contact_email || '',
+            plan_tier: data.profile.plan_tier || 'الباقة المتقدمة للمكاتب',
+            subscription_end_date: data.profile.subscription_end_date || '',
+            ai_quota_limit: data.profile.ai_quota_limit ?? 100,
+            ai_usage_count: data.profile.ai_usage_count ?? 0,
+            status: data.profile.status || 'active',
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching office profile:', err);
+    } finally {
+      setIsLoadingProfile(false);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    setIsSavingProfile(true);
+    try {
+      const res = await fetch('/api/settings/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          office_name: profileForm.office_name,
+          display_name: profileForm.display_name,
+          email: profileForm.email,
+          phone: profileForm.phone,
+          commercial_registration_number: profileForm.commercial_registration_number,
+          office_address: profileForm.office_address,
+          billing_contact_name: profileForm.billing_contact_name,
+          billing_contact_phone: profileForm.billing_contact_phone,
+          billing_contact_email: profileForm.billing_contact_email,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast({
+          title: 'تم حفظ البيانات بنجاح',
+          description: 'تم تحديث معلومات المكتب وأرقام التواصل بنجاح في السجل المركزي.',
+        });
+        if (data.profile) {
+          setProfileForm((prev) => ({
+            ...prev,
+            office_name: data.profile.office_name || prev.office_name,
+            display_name: data.profile.display_name || prev.display_name,
+            email: data.profile.email || prev.email,
+            phone: data.profile.phone || prev.phone,
+            commercial_registration_number: data.profile.commercial_registration_number || prev.commercial_registration_number,
+            office_address: data.profile.office_address || prev.office_address,
+            billing_contact_name: data.profile.billing_contact_name || prev.billing_contact_name,
+            billing_contact_phone: data.profile.billing_contact_phone || prev.billing_contact_phone,
+            billing_contact_email: data.profile.billing_contact_email || prev.billing_contact_email,
+          }));
+        }
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'تعذر حفظ البيانات',
+          description: data.error || 'حدث خطأ أثناء حفظ بيانات الملف الشخصي.',
+        });
+      }
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'خطأ في الاتصال',
+        description: err.message || 'تعذر الاتصال بالخادم لحفظ التعديلات.',
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handleChangePassword = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!passwordForm.currentPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'تنبيه الأمان',
+        description: 'يرجى إدخال كلمة المرور الحالية لتأكيد هويتك.',
+      });
+      return;
+    }
+    if (!passwordForm.newPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'تنبيه الأمان',
+        description: 'يرجى كتابة كلمة المرور الجديدة.',
+      });
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'عدم تطابق كلمة المرور',
+        description: 'كلمة المرور الجديدة وتأكيدها غير متطابقين، يرجى إعادة التأكد.',
+      });
+      return;
+    }
+    if (passwordForm.newPassword.length < 8) {
+      toast({
+        variant: 'destructive',
+        title: 'كلمة المرور قصيرة',
+        description: 'يجب أن لا تقل كلمة المرور عن 8 خانات وتحتوي على أرقام وحروف.',
+      });
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const res = await fetch('/api/settings/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: passwordForm.currentPassword,
+          newPassword: passwordForm.newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        toast({
+          title: 'تم تحديث كلمة المرور',
+          description: 'تم تغيير كلمة مرور حساب المكتب بنجاح. يرجى استخدامها في تسجيل الدخول القادم.',
+        });
+        setPasswordForm({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'فشل تغيير كلمة المرور',
+          description: data.error || 'تعذر تغيير كلمة المرور، يرجى التأكد من كلمة المرور الحالية.',
+        });
+      }
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'خطأ أثناء التغيير',
+        description: err.message || 'تعذر الاتصال بالخادم لتحديث كلمة المرور.',
+      });
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
 
   // Google Sheet state
   const [binding, setBinding] = useState<GoogleBindingState | null>(null);
@@ -380,6 +581,7 @@ export default function OfficeSettingsPage() {
   };
 
   useEffect(() => {
+    fetchProfile();
     fetchBinding();
     fetchSettings();
     fetchWhatsappLogs();
@@ -981,26 +1183,36 @@ export default function OfficeSettingsPage() {
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="w-2 h-6 rounded-full bg-[#00236f]" />
               <h1 className="text-xl sm:text-2xl font-bold text-[#10233F]">
-                إعدادات المنظومة وقنوات التواصل السحابية
+                إعدادات المنظومة والملف التعريفي للمكتب
               </h1>
-              
             </div>
             <p className="text-xs text-[#64748B] leading-relaxed mr-4.5 max-w-3xl">
-              تهيئة مزامنة البيانات عبر Google Sheets وتفعيل إشعارات الواتساب المباشرة وتخصيص قوالب التنبيه التلقائية للمكتب.
+              إدارة بيانات المكتب القضائي، كلمات المرور وأرقام التواصل المعتمدة، وتهيئة مزامنة البيانات عبر Google Sheets وتفعيل إشعارات الواتساب المباشرة.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 self-start xl:self-center flex-wrap">
             <Button
               onClick={() => {
-                if (activeTab === 'whatsapp') handleSaveWhatsapp();
+                if (activeTab === 'profile') handleSaveProfile();
+                else if (activeTab === 'whatsapp') handleSaveWhatsapp();
                 else handleExportToSheets();
               }}
-              disabled={isSavingWhatsapp || isExporting}
+              disabled={isSavingProfile || isSavingWhatsapp || isExporting}
               className="bg-[#00236f] hover:bg-[#001c59] text-white text-xs font-semibold h-10 px-4 gap-2 rounded-xl shadow-xs cursor-pointer"
             >
-              <Check className="w-4 h-4" />
-              <span>حفظ كافة التغييرات</span>
+              {isSavingProfile ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Check className="w-4 h-4" />
+              )}
+              <span>
+                {activeTab === 'profile'
+                  ? 'حفظ بيانات المكتب'
+                  : activeTab === 'whatsapp'
+                  ? 'حفظ إعدادات الواتساب'
+                  : 'تصدير شامل للجدول'}
+              </span>
             </Button>
 
             <Button
@@ -1016,34 +1228,42 @@ export default function OfficeSettingsPage() {
 
         {/* ── 3 Top Mini Status Cards matching Image 1 & 2 ── */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Card 1: Google Sheets مزامنة الجداول */}
+          {/* Card 1: الملف التعريفي وحساب المكتب */}
           <div
-            onClick={() => setActiveTab('google')}
+            onClick={() => setActiveTab('profile')}
             className={`p-4 rounded-2xl border transition-all cursor-pointer bg-white shadow-2xs hover:shadow-xs ${
-              activeTab === 'google' ? 'border-[#00236f] ring-2 ring-[#00236f]/10' : 'border-[#D6E0EC]'
+              activeTab === 'profile' ? 'border-[#00236f] ring-2 ring-[#00236f]/10' : 'border-[#D6E0EC]'
             }`}
           >
             <div className="flex items-start justify-between">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-[#64748B]">مزامنة الجداول Google Sheets</span>
+                  <span className="text-xs font-medium text-[#64748B]">الملف التعريفي وحساب المكتب</span>
                   <span className="bg-emerald-50 text-emerald-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-emerald-200">
-                    {binding?.is_connected ? 'جاهز ومفعل ✓' : 'غير مربوط'}
+                    حساب نشط ومفعل ✓
                   </span>
                 </div>
                 <p className="text-[11px] text-[#475569]">
-                  آخر تصدير شامل: <strong className="text-[#10233F]">اليوم، 09:42 ص</strong>
+                  {profileForm.office_name ? (
+                    <>
+                      المكتب: <strong className="text-[#10233F]">{profileForm.office_name}</strong>
+                    </>
+                  ) : (
+                    <span className="text-[#94A3B8]">جاري تحميل بيانات المكتب...</span>
+                  )}
                 </p>
               </div>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <FileSpreadsheet className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5" />
               </div>
             </div>
             <div className="mt-3 pt-2.5 border-t border-[#f1f5fd] flex items-center justify-between text-[11px]">
               <span className="text-[#00236f] font-semibold hover:underline">
-                {binding?.is_connected ? 'مراجعة الجداول وتصدير' : 'إعداد الربط الآن'}
+                تعديل الاسم والبيانات وكلمة المرور
               </span>
-              <span className="text-[#94A3B8]">خادم المزامنة التلقائي</span>
+              <span className="text-[#94A3B8]">
+                {profileForm.display_name ? `المدير: ${profileForm.display_name}` : 'إدارة الحساب'}
+              </span>
             </div>
           </div>
 
@@ -1092,32 +1312,79 @@ export default function OfficeSettingsPage() {
             </div>
           </div>
 
-          {/* Card 3: Supabase Vault أمان السجلات */}
-          <div className="p-4 rounded-2xl border border-[#D6E0EC] bg-white shadow-2xs">
+          {/* Card 3: Google Sheets مزامنة الجداول */}
+          <div
+            onClick={() => setActiveTab('google')}
+            className={`p-4 rounded-2xl border transition-all cursor-pointer bg-white shadow-2xs hover:shadow-xs ${
+              activeTab === 'google' ? 'border-[#00236f] ring-2 ring-[#00236f]/10' : 'border-[#D6E0EC]'
+            }`}
+          >
             <div className="flex items-start justify-between">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-[#64748B]">أمان السجلات Supabase Vault</span>
-                  <span className="bg-blue-50 text-blue-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-blue-200">
-                    تشفير AES-256 محمي
+                  <span className="text-xs font-medium text-[#64748B]">مزامنة الجداول Google Sheets</span>
+                  <span className="bg-emerald-50 text-emerald-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-emerald-200">
+                    {binding?.is_connected ? 'جاهز ومفعل ✓' : 'غير مربوط'}
                   </span>
                 </div>
-                
+                <p className="text-[11px] text-[#475569]">
+                  حالة الربط: <strong className="text-[#10233F]">{binding?.is_connected ? 'سحابي متزامن' : 'بانتظار الإعداد'}</strong>
+                </p>
               </div>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <FileSpreadsheet className="w-5 h-5" />
               </div>
             </div>
             <div className="mt-3 pt-2.5 border-t border-[#f1f5fd] flex items-center justify-between text-[11px]">
-              <span className="text-emerald-700 font-medium">آمن 100% معزول</span>
-              <span className="text-[#94A3B8]">خادم الرياض المعتمد</span>
+              <span className="text-[#00236f] font-semibold hover:underline">
+                {binding?.is_connected ? 'مراجعة الجداول وتصدير' : 'إعداد الربط الآن'}
+              </span>
+              <span className="text-[#94A3B8]">خادم المزامنة التلقائي</span>
             </div>
           </div>
         </div>
 
-        {/* ── 3 Main Navigation Tabs Bar matching screenshots ── */}
+        {/* ── 3 Main Navigation Tabs Bar ── */}
         <div className="flex items-center gap-2 p-1.5 bg-white border border-[#D6E0EC] rounded-2xl shadow-2xs overflow-x-auto">
-          {/* Tab 1: Google Sheet */}
+          {/* Tab 1: Profile & Office Settings */}
+          <button
+            onClick={() => setActiveTab('profile')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'profile'
+                ? 'bg-[#00236f] text-white shadow-xs'
+                : 'text-[#556480] hover:bg-[#eff4ff] hover:text-[#00236f]'
+            }`}
+          >
+            <Building2 className="w-4 h-4" />
+            <span>الملف التعريفي وحساب المكتب</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.2 rounded ${
+                activeTab === 'profile' ? 'bg-white/20 text-white' : 'bg-[#e2e8f0] text-[#64748B]'
+              }`}
+            >
+              الأساسي
+            </span>
+          </button>
+
+          {/* Tab 2: WhatsApp Green API */}
+          <button
+            onClick={() => setActiveTab('whatsapp')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              activeTab === 'whatsapp'
+                ? 'bg-[#00236f] text-white shadow-xs'
+                : 'text-[#556480] hover:bg-[#eff4ff] hover:text-[#00236f]'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>خدمة وإعدادات الواتساب</span>
+            <span
+              className={`w-2 h-2 rounded-full ${
+                connectionStatus?.connected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+              }`}
+            />
+          </button>
+
+          {/* Tab 3: Google Sheet */}
           <button
             onClick={() => setActiveTab('google')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
@@ -1133,31 +1400,437 @@ export default function OfficeSettingsPage() {
                 activeTab === 'google' ? 'bg-white/20 text-white' : 'bg-[#e2e8f0] text-[#64748B]'
               }`}
             >
-              اختياري
+              سحابي
             </span>
           </button>
-
-          {/* Tab 2: WhatsApp Green API */}
-          <button
-            onClick={() => setActiveTab('whatsapp')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'whatsapp'
-                ? 'bg-[#00236f] text-white shadow-xs'
-                : 'text-[#556480] hover:bg-[#eff4ff] hover:text-[#00236f]'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>خدمة وإعدادات الواتساب  </span>
-            <span
-              className={`w-2 h-2 rounded-full ${
-                connectionStatus?.connected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-              }`}
-            />
-          </button>
-
-          {/* Dedicated Page Link: Notification Templates & Messaging Control */}
-         
         </div>
+
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {/* TAB 0: PROFILE & OFFICE SETTINGS                                       */}
+      {/* ══════════════════════════════════════════════════════════════════════ */}
+      {activeTab === 'profile' && (
+        <div className="space-y-6 animate-in fade-in-50 duration-200">
+          {/* Welcome & Overview Card */}
+          <div className="bg-gradient-to-r from-[#00236f] to-[#103a8a] rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center shrink-0 border border-white/20">
+                <Building2 className="w-7 h-7 text-white" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-lg font-bold">
+                    {profileForm.office_name || 'مكتب المحاماة والاستشارات'}
+                  </h2>
+                  <Badge className="bg-emerald-500/20 text-emerald-200 border-emerald-400/30 text-[10px] font-semibold">
+                    {profileForm.status === 'active' ? 'حساب نشط ومفعل ✓' : profileForm.status}
+                  </Badge>
+                  <Badge className="bg-white/15 text-white border-white/20 text-[10px]">
+                    {profileForm.plan_tier || 'الباقة المتقدمة للمكاتب'}
+                  </Badge>
+                </div>
+                <p className="text-xs text-blue-100 flex items-center gap-3 flex-wrap">
+                  <span>المدير المسؤول: <strong className="text-white">{profileForm.display_name || 'غير محدد'}</strong></span>
+                  <span>•</span>
+                  <span>اسم الدخول: <code className="bg-black/20 px-1.5 py-0.5 rounded text-[11px] text-blue-200 font-mono">{profileForm.username || 'admin'}</code></span>
+                  {profileForm.subscription_end_date && (
+                    <>
+                      <span>•</span>
+                      <span>تاريخ التجديد: <span className="text-white font-medium">{profileForm.subscription_end_date}</span></span>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <Button
+              onClick={handleSaveProfile}
+              disabled={isSavingProfile || isLoadingProfile}
+              className="bg-white hover:bg-blue-50 text-[#00236f] font-semibold text-xs h-10 px-5 gap-2 rounded-xl shadow-xs cursor-pointer shrink-0"
+            >
+              {isSavingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              <span>حفظ بيانات المكتب</span>
+            </Button>
+          </div>
+
+          {isLoadingProfile ? (
+            <div className="bg-white rounded-2xl border border-[#D6E0EC] p-12 text-center shadow-2xs">
+              <Loader2 className="w-8 h-8 text-[#00236f] animate-spin mx-auto mb-3" />
+              <p className="text-sm font-semibold text-[#10233F]">جاري تحميل بيانات الملف التعريفي للمكتب...</p>
+              <p className="text-xs text-[#64748B] mt-1">يتم استرجاع الإعدادات من قاعدة البيانات المركزية</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Left/Main Column: Basic Info & Contacts (8 cols) */}
+              <div className="lg:col-span-8 space-y-6">
+                {/* 1. Basic Office Details */}
+                <div className="bg-white rounded-2xl border border-[#D6E0EC] p-5 sm:p-6 shadow-2xs space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#f1f5fd] pb-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-[#eff4ff] text-[#00236f] flex items-center justify-center">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#10233F]">بيانات المكتب والمدير الأساسية</h3>
+                        <p className="text-[11px] text-[#64748B]">الاسم الرسمي ورقم الترخيص المعتمد للمكتب القضائي</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        اسم المكتب أو الشركة القانونية <span className="text-red-500">*</span>
+                      </Label>
+                      <div className="relative">
+                        <Building2 className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.office_name}
+                          onChange={(e) => setProfileForm({ ...profileForm, office_name: e.target.value })}
+                          placeholder="مثال: مكتب المنصوري للمحاماة والاستشارات القانونية"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        اسم مدير المكتب / المحامي المسؤول <span className="text-red-500">*</span>
+                      </Label>
+                      <div className="relative">
+                        <User className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.display_name}
+                          onChange={(e) => setProfileForm({ ...profileForm, display_name: e.target.value })}
+                          placeholder="مثال: أ. عبدالله المنصوري"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        اسم المستخدم لتسجيل الدخول <span className="text-slate-400 font-normal">(ثابت)</span>
+                      </Label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.username}
+                          disabled
+                          className="pr-9 text-xs h-10 bg-slate-50 border-[#e2e8f0] text-slate-500 cursor-not-allowed font-mono"
+                          dir="ltr"
+                        />
+                      </div>
+                      <p className="text-[10px] text-[#94A3B8]">معرّف النظام ثابت لتسجيل الدخول ولا يمكن تغييره</p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        رقم السجل التجاري / رخصة المحاماة
+                      </Label>
+                      <div className="relative">
+                        <FileText className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.commercial_registration_number}
+                          onChange={(e) => setProfileForm({ ...profileForm, commercial_registration_number: e.target.value })}
+                          placeholder="مثال: 1010894521 أو رخصة رقم 44/1209"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        العنوان والمقر الرئيسي
+                      </Label>
+                      <div className="relative">
+                        <MapPin className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.office_address}
+                          onChange={(e) => setProfileForm({ ...profileForm, office_address: e.target.value })}
+                          placeholder="مثال: الرياض - طريق الملك فهد - برج المجد د 12"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Contact & Billing Information */}
+                <div className="bg-white rounded-2xl border border-[#D6E0EC] p-5 sm:p-6 shadow-2xs space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#f1f5fd] pb-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <Phone className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#10233F]">أرقام التواصل والفوترة</h3>
+                        <p className="text-[11px] text-[#64748B]">أرقام الجوال والإيميلات المعتمدة للمكتب والتنبيهات المالية</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        رقم جوال المكتب المعتمد <span className="text-red-500">*</span>
+                      </Label>
+                      <div className="relative">
+                        <Smartphone className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.phone}
+                          onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                          placeholder="مثال: +966 50 123 4567"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                          dir="ltr"
+                        />
+                      </div>
+                      <p className="text-[10px] text-[#94A3B8]">يستخدم لإشعارات النظام الأساسية والتنسيق القضائي</p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        البريد الإلكتروني الرسمي للمكتب
+                      </Label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.email}
+                          onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                          placeholder="مثال: info@law-office.sa"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                          dir="ltr"
+                        />
+                      </div>
+                      <p className="text-[10px] text-[#94A3B8]">لتلقي التقارير الدورية وإشعارات الحساب</p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        اسم مسؤول الفوترة والحسابات
+                      </Label>
+                      <div className="relative">
+                        <User className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.billing_contact_name}
+                          onChange={(e) => setProfileForm({ ...profileForm, billing_contact_name: e.target.value })}
+                          placeholder="مثال: المحاسب فهد الحربي"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        جوال مسؤول الفوترة
+                      </Label>
+                      <div className="relative">
+                        <Phone className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.billing_contact_phone}
+                          onChange={(e) => setProfileForm({ ...profileForm, billing_contact_phone: e.target.value })}
+                          placeholder="مثال: +966 55 987 6543"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                          dir="ltr"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        بريد الفوترة واستلام الفواتير الإلكترونية
+                      </Label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[#94a3b8] absolute right-3 top-3" />
+                        <Input
+                          value={profileForm.billing_contact_email}
+                          onChange={(e) => setProfileForm({ ...profileForm, billing_contact_email: e.target.value })}
+                          placeholder="مثال: billing@law-office.sa"
+                          className="pr-9 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                          dir="ltr"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex justify-end">
+                    <Button
+                      onClick={handleSaveProfile}
+                      disabled={isSavingProfile}
+                      className="bg-[#00236f] hover:bg-[#001c59] text-white text-xs font-semibold h-10 px-5 gap-2 rounded-xl shadow-xs cursor-pointer"
+                    >
+                      {isSavingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                      <span>حفظ تعديلات المكتب والأرقام</span>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Password Change & Subscription Summary (4 cols) */}
+              <div className="lg:col-span-4 space-y-6">
+                {/* 3. Security & Password Change */}
+                <div className="bg-white rounded-2xl border border-[#D6E0EC] p-5 sm:p-6 shadow-2xs space-y-5">
+                  <div className="flex items-center gap-2.5 border-b border-[#f1f5fd] pb-4">
+                    <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                      <Lock className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#10233F]">أمان الحساب وكلمة المرور</h3>
+                      <p className="text-[11px] text-[#64748B]">تحديث كلمة مرور الدخول للوحة التحكم</p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleChangePassword} className="space-y-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        كلمة المرور الحالية <span className="text-red-500">*</span>
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          type={showCurrentPassword ? 'text' : 'password'}
+                          value={passwordForm.currentPassword}
+                          onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                          placeholder="••••••••"
+                          className="pl-9 pr-3 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                          dir="ltr"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                          className="absolute left-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                        >
+                          {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        كلمة المرور الجديدة <span className="text-red-500">*</span>
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          type={showNewPassword ? 'text' : 'password'}
+                          value={passwordForm.newPassword}
+                          onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                          placeholder="••••••••"
+                          className="pl-9 pr-3 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                          dir="ltr"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                          className="absolute left-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                        >
+                          {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-[#94A3B8]">على الأقل 8 أحرف وتتضمن أحرف وأرقام</p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#334155]">
+                        تأكيد كلمة المرور الجديدة <span className="text-red-500">*</span>
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          value={passwordForm.confirmPassword}
+                          onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                          placeholder="••••••••"
+                          className="pl-9 pr-3 text-xs h-10 border-[#cbd5e1] focus-visible:ring-[#00236f]"
+                          dir="ltr"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          className="absolute left-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                        >
+                          {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl text-[11px] text-amber-800 space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold">
+                        <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>إرشادات الأمان</span>
+                      </div>
+                      <p className="text-[10px] leading-relaxed">
+                        عند تغيير كلمة المرور، ستحتاج لاستخدام كلمة المرور الجديدة فوراً عند تسجيل الدخول القادم.
+                      </p>
+                    </div>
+
+                    <Button
+                      type="submit"
+                      disabled={isChangingPassword}
+                      className="w-full bg-[#10233F] hover:bg-[#0b182b] text-white text-xs font-semibold h-10 gap-2 rounded-xl shadow-xs cursor-pointer"
+                    >
+                      {isChangingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Key className="w-4 h-4" />}
+                      <span>تحديث كلمة المرور</span>
+                    </Button>
+                  </form>
+                </div>
+
+                {/* 4. Subscription & AI Quota Overview */}
+                <div className="bg-white rounded-2xl border border-[#D6E0EC] p-5 shadow-2xs space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#f1f5fd] pb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+                        <CreditCard className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-[#10233F]">بيانات الاشتراك والحصة</h4>
+                        <p className="text-[10px] text-[#64748B]">تفاصيل الخطة المفعلة للمكتب</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">
+                      مفعل
+                    </Badge>
+                  </div>
+
+                  <div className="space-y-3 text-xs">
+                    <div className="flex justify-between items-center py-1 border-b border-[#f8fafd]">
+                      <span className="text-[#64748B]">الباقة الحالية:</span>
+                      <span className="font-bold text-[#10233F]">{profileForm.plan_tier || 'الباقة المتقدمة'}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-[#f8fafd]">
+                      <span className="text-[#64748B]">تاريخ انتهاء الاشتراك:</span>
+                      <span className="font-semibold text-[#10233F]">{profileForm.subscription_end_date || 'غير محدد'}</span>
+                    </div>
+
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex justify-between text-[11px]">
+                        <span className="text-[#64748B] flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 text-blue-600" />
+                          حصة التحليل الذكي (AI):
+                        </span>
+                        <span className="font-bold text-[#10233F]">
+                          {profileForm.ai_usage_count} / {profileForm.ai_quota_limit}
+                        </span>
+                      </div>
+                      <div className="w-full bg-[#f1f5fd] h-2 rounded-full overflow-hidden">
+                        <div
+                          className="bg-[#00236f] h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.round((profileForm.ai_usage_count / (profileForm.ai_quota_limit || 1)) * 100)
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                      <p className="text-[10px] text-[#94a3b8]">
+                        نسبة الاستهلاك: {Math.min(100, Math.round((profileForm.ai_usage_count / (profileForm.ai_quota_limit || 1)) * 100))}% من رصيد الشهر
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {/* TAB 1: GOOGLE SHEETS SYNCHRONIZATION                                   */}
