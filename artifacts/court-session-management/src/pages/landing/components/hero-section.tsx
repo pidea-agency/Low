@@ -24,32 +24,32 @@ export function HeroSection({ data, onOpenConsultation }: HeroSectionProps) {
   const sessions = [
     {
       id: "1446/7821-ت",
-      client: "شركة الروابي التجارية",
-      lawyer: "أ. فيصل السعيد",
+      client: "موكل افتراضي 1",
+      lawyer: "محامٍ افتراضي 1",
       date: "اليوم 09:30 ص",
       status: "مؤكدة",
       statusClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
     },
     {
       id: "1446/3412-ع",
-      client: "ورثة عبد الرحمن آل تركي",
-      lawyer: "أ. ريم القحطاني",
+      client: "موكل افتراضي 2",
+      lawyer: "محامٍ افتراضي 2",
       date: "غداً 11:00 ص",
       status: "قيد المرافعة",
       statusClass: "bg-slate-100 text-slate-700 border-slate-200",
     },
     {
       id: "1446/9024-ع",
-      client: "مؤسسة المناهل الرقمية",
-      lawyer: "أ. خالد العتيبي",
+      client: "موكل افتراضي 3",
+      lawyer: "محامٍ افتراضي 3",
       date: "24 رجب 1446",
       status: "تقديم مذكرة",
       statusClass: "bg-amber-50 text-amber-800 border-amber-200",
     },
     {
       id: "1446/1150-ت",
-      client: "مجموعة الأفق القابضة",
-      lawyer: "أ. سارة الشمري",
+      client: "موكل افتراضي 4",
+      lawyer: "محامٍ افتراضي 4",
       date: "28 رجب 1446",
       status: "مؤكدة",
       statusClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -58,11 +58,11 @@ export function HeroSection({ data, onOpenConsultation }: HeroSectionProps) {
 
   const trustItems = [
     {
-      title: "تشفير كامل لبيانات القضايا والوكالات",
+      title: "إدارة بيانات القضايا والوكالات",
       icon: ShieldCheck,
     },
     {
-      title: "نسخ احتياطي يومي تلقائي",
+      title: "سجلات محفوظة في قاعدة البيانات",
       icon: DatabaseBackup,
     },
     {
@@ -70,7 +70,7 @@ export function HeroSection({ data, onOpenConsultation }: HeroSectionProps) {
       icon: UserCheck,
     },
     {
-      title: "مزامنة فورية مع Google Sheets",
+      title: "تصدير إلى Google Sheets",
       icon: FileSpreadsheet,
     },
   ];
@@ -142,7 +142,7 @@ export function HeroSection({ data, onOpenConsultation }: HeroSectionProps) {
                   <span className="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block" />
                 </div>
                 <span className="text-xs font-bold text-slate-800 hidden sm:inline">
-                  جدول الجلسات القضائية القادمة
+                  عرض توضيحي لجدول الجلسات
                 </span>
               </div>
 
@@ -150,12 +150,12 @@ export function HeroSection({ data, onOpenConsultation }: HeroSectionProps) {
               <div className="flex items-center gap-2">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>متزامن مع Google Sheets</span>
+                  <span>مثال لتكامل Google Sheets</span>
                 </div>
 
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>واتساب متصل</span>
+                  <span>مثال لتنبيهات واتساب</span>
                 </div>
               </div>
             </div>

@@ -404,7 +404,7 @@ router.get("/auth/activate/:token", activationRateLimiter, async (req, res) => {
       officeName: result.officeName || "مكتب المحاماة",
     });
   } catch (err: any) {
-    logger.error({ err, token: req.params.token }, "Error validating activation token");
+    logger.error("Error validating activation token");
     res.status(400).json({ error: err.message || "حدث خطأ أثناء التحقق من رابط التفعيل." });
   }
 });

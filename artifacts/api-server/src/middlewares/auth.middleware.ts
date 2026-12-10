@@ -162,8 +162,11 @@ export async function attachAuthUser(
     if (token) {
       const identifier = token.userId || token.username;
       // Look up identity, role and account status from trusted server store on EACH request
-      const trustedUser = await findUserByIdOrUsername(identifier);
-      if (trustedUser) {
+      const trustedUser = await findUserByIdOrUsername(identifier, {
+        fresh: true,
+        byId: Boolean(token.userId),
+      });
+      if (trustedUser?.status === "active") {
         // Verify session version (invalidated after password change or revocation)
         const currentVersion = getUserSessionVersion(trustedUser.id);
         const tokenVersion = token.sessionVersion ?? 1;

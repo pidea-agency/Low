@@ -4,7 +4,7 @@ import { attachAuthUser, requireAuth, requireActiveSubscription, blockSuperAdmin
 import { logger } from "../lib/logger";
 import * as postgresService from "../services/postgres.service";
 import type { PoaRecord } from "../services/postgres.service";
-import { canUserAccessRecord, validateOfficeLawyer } from "../utils/record-access";
+import { canUserAccessRecord, officeRelationshipsExist, validateOfficeLawyer } from "../utils/record-access";
 import { notifyLawyerAssignment } from "../services/assignment-notification.service";
 
 const CreatePoaSchema = z.object({
@@ -171,6 +171,10 @@ router.post("/poa", async (req, res) => {
 
   let clientId = body.clientId || body.client_id || null;
   const caseId = body.caseId || body.case_id || null;
+  if (!await officeRelationshipsExist(officeId, { caseId })) {
+    res.status(400).json({ error: "العميل أو القضية لا ينتمي إلى هذا المكتب." });
+    return;
+  }
   const clientName = (body.clientName || body.client_name || "").trim();
 
   if (!clientId && clientName) {
@@ -321,6 +325,10 @@ router.put("/poa/:rowId", async (req, res) => {
     }
 
     payload.clientId = targetClientId;
+    if (!await officeRelationshipsExist(officeId, { caseId: body.caseId ?? body.case_id })) {
+      res.status(400).json({ error: "العميل أو القضية لا ينتمي إلى هذا المكتب." });
+      return;
+    }
     payload.clientName = clientRecord.name;
     if (body.caseId !== undefined || body.case_id !== undefined) {
       payload.caseId = body.caseId !== undefined ? body.caseId : body.case_id;

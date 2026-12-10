@@ -5,13 +5,17 @@ import * as reminderService from "../services/reminder/reminder.service";
 import * as supabaseService from "../services/supabase.service";
 import { WhatsappReminderChannel } from "../services/reminder/channels/whatsappChannel";
 import * as settingsStore from "../config/settings-store";
-import { GoogleBindingMissingError } from "../services/googleSheets.service";
+import * as postgresService from "../services/postgres.service";
+import * as templates from "../services/notification-template.service";
 import * as hijriUtil from "../utils/hijri";
 import type { Session } from "@workspace/api-client-react";
 
 describe("Reminder Scheduler Tenant Isolation & Security", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(templates, "dispatchEventNotification").mockResolvedValue({
+      success: true, inAppCreated: true, whatsappSent: false, renderedTitle: "", renderedBody: "",
+    });
   });
 
   describe("1. listSessions Requires Office Context", () => {
@@ -30,7 +34,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
       const officeA: supabaseService.AppUser = {
         id: "office-a-uuid",
         username: "office_a",
-        role: "staff",
+        role: "admin",
         status: "active",
         phone: "+966501111111",
         has_google_service: true,
@@ -40,7 +44,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
       const officeB: supabaseService.AppUser = {
         id: "office-b-uuid",
         username: "office_b",
-        role: "staff",
+        role: "admin",
         status: "active",
         phone: "+966502222222",
         has_google_service: true,
@@ -86,7 +90,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
       });
 
       // Mock listSessions per office
-      const listSessionsSpy = vi.spyOn(sessionService, "listSessions").mockImplementation(async (arg1: any, arg2?: any) => {
+      const listSessionsSpy = vi.spyOn(postgresService, "listSessions").mockImplementation(async (arg1: any, arg2?: any) => {
         const targetOffice = typeof arg1 === "string" && !["Upcoming", "Today", "Finished", "Cancelled"].includes(arg1) ? arg1 : arg2;
         if (targetOffice === "office-a-uuid") return [sessionA];
         if (targetOffice === "office-b-uuid") return [sessionB];
@@ -142,11 +146,11 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
   });
 
   describe("3. Broken / Missing Binding Handling", () => {
-    it("skips office with missing or broken Google binding without stopping other offices", async () => {
+    it("processes a database session even when no Google binding exists", async () => {
       const officeBroken: supabaseService.AppUser = {
         id: "office-broken",
         username: "broken",
-        role: "staff",
+        role: "admin",
         status: "active",
         phone: "+966503333333",
         has_google_service: false,
@@ -156,7 +160,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
       const officeValid: supabaseService.AppUser = {
         id: "office-valid",
         username: "valid",
-        role: "staff",
+        role: "admin",
         status: "active",
         phone: "+966504444444",
         has_google_service: true,
@@ -165,29 +169,25 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
 
       vi.spyOn(supabaseService, "listSupabaseUsers").mockResolvedValue([officeBroken, officeValid]);
 
-      vi.spyOn(sessionService, "listSessions").mockImplementation(async (arg1: any, arg2?: any) => {
-        const targetOffice = typeof arg1 === "string" && !["Upcoming", "Today", "Finished", "Cancelled"].includes(arg1) ? arg1 : arg2;
-        if (targetOffice === "office-broken") {
-          throw new GoogleBindingMissingError("Binding missing for office-broken");
-        }
-        if (targetOffice === "office-valid") {
-          return [];
-        }
-        return [];
+      vi.spyOn(hijriUtil, "computeHearingDateTime").mockReturnValue(new Date(Date.now() + 12 * 60 * 60 * 1000));
+      vi.spyOn(postgresService, "listSessions").mockImplementation(async (officeId) => officeId === officeBroken.id ? [{
+        id: 303, caseNumber: "CASE-303", sessionDateHijri: "15/02/1446", sessionTime: "12:00",
+        status: "Upcoming", reminder24: false, reminder6: false, plaintiff: null, defendant: null,
+        court: null, courtCircuit: null, caseSubject: null, sessionType: null, notes: null, createdAt: "",
+        hearingAt: null,
+      }] : []);
+      vi.spyOn(sessionService, "markReminderSent").mockResolvedValue(undefined);
+      const notifySpy = vi.spyOn(reminderService, "notify").mockResolvedValue({
+        allSucceeded: true, whatsappSuccess: true,
       });
-
       const results = await reminderScheduler.runReminderSweep();
+      expect(results).toEqual(expect.arrayContaining([
+        expect.objectContaining({ officeId: officeBroken.id, sent: 1 }),
+        expect.objectContaining({ officeId: officeValid.id, failed: 0 }),
+      ]));
+      expect(notifySpy).toHaveBeenCalledTimes(1);
+      expect(templates.dispatchEventNotification).toHaveBeenCalledWith(expect.objectContaining({ inAppOnly: true }));
 
-      // officeBroken should be recorded as skipped/failed due to binding
-      const brokenResult = results.find((r) => r.officeId === "office-broken");
-      expect(brokenResult).toBeDefined();
-      expect(brokenResult?.sent).toBe(0);
-      expect(brokenResult?.reason).toMatch(/Google.*binding.*missing|incomplete/i);
-
-      // officeValid should still be processed
-      const validResult = results.find((r) => r.officeId === "office-valid");
-      expect(validResult).toBeDefined();
-      expect(validResult?.failed).toBe(0);
     });
   });
 
@@ -196,7 +196,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
       const officeNoPhone: supabaseService.AppUser = {
         id: "office-no-phone",
         username: "no_phone",
-        role: "staff",
+        role: "admin",
         status: "active",
         phone: null, // No phone registered
         has_google_service: true,
@@ -210,7 +210,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
 
       const in10h = new Date(Date.now() + 10 * 60 * 60 * 1000);
       vi.spyOn(hijriUtil, "computeHearingDateTime").mockReturnValue(in10h);
-      vi.spyOn(sessionService, "listSessions").mockResolvedValue([
+      vi.spyOn(postgresService, "listSessions").mockResolvedValue([
         {
           id: 303,
           caseNumber: "CASE-NO-PHONE",
@@ -242,7 +242,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
       const officeError: supabaseService.AppUser = {
         id: "office-err",
         username: "err_user",
-        role: "staff",
+        role: "admin",
         status: "active",
         phone: "+966505555555",
         has_google_service: true,
@@ -252,7 +252,7 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
       const officeOk: supabaseService.AppUser = {
         id: "office-ok",
         username: "ok_user",
-        role: "staff",
+        role: "admin",
         status: "active",
         phone: "+966506666666",
         has_google_service: true,
@@ -261,10 +261,10 @@ describe("Reminder Scheduler Tenant Isolation & Security", () => {
 
       vi.spyOn(supabaseService, "listSupabaseUsers").mockResolvedValue([officeError, officeOk]);
 
-      vi.spyOn(sessionService, "listSessions").mockImplementation(async (arg1: any, arg2?: any) => {
+      vi.spyOn(postgresService, "listSessions").mockImplementation(async (arg1: any, arg2?: any) => {
         const targetOffice = typeof arg1 === "string" && !["Upcoming", "Today", "Finished", "Cancelled"].includes(arg1) ? arg1 : arg2;
         if (targetOffice === "office-err") {
-          throw new Error("Network timeout contacting Google Sheets API");
+          throw new Error("Database read timed out");
         }
         return [];
       });

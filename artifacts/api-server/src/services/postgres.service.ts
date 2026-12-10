@@ -380,7 +380,7 @@ export function handleSupabaseFailure(operation: string, err?: any): void {
 
   const isConn = isDatabaseConnectionError(err);
   if (isConn) {
-    logger.error({ err, operation }, `Supabase connection failure (${operation})`);
+    logger.error({ operation }, "Supabase connection failure");
     if (!isInMemoryFallbackAllowed()) {
       throw new DatabaseUnavailableError(
         `قاعدة البيانات غير متصلة حالياً (${operation}): ${err?.message || "فشل الاتصال بـ Supabase"}`
@@ -392,12 +392,9 @@ export function handleSupabaseFailure(operation: string, err?: any): void {
       {
         operation,
         pgCode: err?.code,
-        pgMessage: err?.message,
-        pgDetails: err?.details,
-        pgHint: err?.hint,
         status: err?.status,
       },
-      `Supabase query error (${operation}): ${err?.message || "Postgres query failure"}`
+      "Supabase query error"
     );
     if (!isInMemoryFallbackAllowed()) {
       throw new DatabaseQueryError(operation, err);
@@ -418,7 +415,7 @@ export function handleDatabaseOrServerError(
     !(err instanceof DatabaseQueryError);
 
   if (isConn) {
-    logger.warn({ refId, err, defaultMsg }, `Database unavailable (503): ${err?.message || defaultMsg}`);
+    logger.warn({ refId }, "Database unavailable");
     res.status(503).json({
       error: "قاعدة البيانات غير متصلة حالياً",
       code: "DATABASE_UNAVAILABLE",
@@ -430,14 +427,11 @@ export function handleDatabaseOrServerError(
   logger.error(
     {
       refId,
-      err,
       pgCode: (err as any)?.code,
-      pgDetails: (err as any)?.details,
-      pgHint: (err as any)?.hint,
       operation: (err as any)?.operation,
       defaultMsg,
     },
-    `Internal database/server error (500): ${err?.message || defaultMsg}`
+    "Internal database/server error"
   );
 
   res.status(500).json({
@@ -3813,11 +3807,21 @@ export async function listCases(
   const client = getSupabaseClient();
   if (client) {
     try {
-      const { data, error } = await client
-        .from("cases")
-        .select("*")
-        .eq("office_id", officeId)
-        .order("created_at", { ascending: false });
+      let query = client.from("cases").select("*").eq("office_id", officeId);
+      if (filters?.status === "closed" || filters?.status === "postponed") {
+        query = query.eq("status", filters.status);
+      }
+      if (filters?.clientId && filters.clientId !== "all") {
+        query = query.eq("client_id", filters.clientId);
+      }
+      const fromTime = filters?.dateFrom ? Date.parse(filters.dateFrom) : NaN;
+      const toTime = filters?.dateTo ? Date.parse(filters.dateTo) + 86400000 : NaN;
+      if (Number.isFinite(fromTime)) query = query.gte("created_at", new Date(fromTime).toISOString());
+      if (Number.isFinite(toTime)) query = query.lte("created_at", new Date(toTime).toISOString());
+
+      const { data, error } = await query
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false });
 
       if (!error && data) {
         allCases = data.map(formatCase);

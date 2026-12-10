@@ -410,7 +410,10 @@ export default function TasksPage() {
         const err = await res.json().catch(() => ({}));
         toast({
           title: "فشل حفظ المهمة",
-          description: err.error || "تعذر حفظ المهمة في قاعدة البيانات.",
+          description: [
+            typeof err.error === "string" ? err.error : "تعذر حفظ المهمة في قاعدة البيانات.",
+            typeof err.refId === "string" ? err.refId : "",
+          ].filter(Boolean).join(" · "),
           variant: "destructive",
         });
       }

@@ -339,7 +339,10 @@ export default function JudgmentsPage() {
         const err = await res.json().catch(() => ({}));
         toast({
           title: "فشل حفظ الحكم القضائي",
-          description: err.error || "تعذر حفظ الحكم في قاعدة البيانات.",
+          description: [
+            typeof err.error === "string" ? err.error : "تعذر حفظ الحكم في قاعدة البيانات.",
+            typeof err.refId === "string" ? err.refId : "",
+          ].filter(Boolean).join(" · "),
           variant: "destructive",
         });
       }
@@ -864,8 +867,8 @@ export default function JudgmentsPage() {
           >
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">رقم القضية *</Label>
-                <Input
+                <Label htmlFor="judgment-caseNumber" className="font-bold text-[#44526d]">رقم القضية *</Label>
+                <Input id="judgment-caseNumber"
                   value={caseNumber}
                   onChange={(e) => setCaseNumber(e.target.value)}
                   placeholder="مثال: 4821/2026"
@@ -874,10 +877,10 @@ export default function JudgmentsPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">
+                <Label htmlFor="judgment-judgmentNumber" className="font-bold text-[#44526d]">
                   رقم الصك القضائي *
                 </Label>
-                <Input
+                <Input id="judgment-judgmentNumber"
                   value={judgmentNumber}
                   onChange={(e) => setJudgmentNumber(e.target.value)}
                   placeholder="مثال: 123123"
@@ -889,8 +892,8 @@ export default function JudgmentsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">المحكمة *</Label>
-                <Input
+                <Label htmlFor="judgment-court" className="font-bold text-[#44526d]">المحكمة *</Label>
+                <Input id="judgment-court"
                   value={court}
                   onChange={(e) => setCourt(e.target.value)}
                   placeholder="المحكمة التجارية بالرياض"
@@ -899,10 +902,10 @@ export default function JudgmentsPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">
+                <Label htmlFor="judgment-circuit" className="font-bold text-[#44526d]">
                   الدائرة القضائية
                 </Label>
-                <Input
+                <Input id="judgment-circuit"
                   value={circuit}
                   onChange={(e) => setCircuit(e.target.value)}
                   placeholder="الدائرة الحقوقية الثالثة"
@@ -913,10 +916,10 @@ export default function JudgmentsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">
+                <Label htmlFor="judgment-plaintiff" className="font-bold text-[#44526d]">
                   المدعي (الموكل)
                 </Label>
-                <Input
+                <Input id="judgment-plaintiff"
                   value={plaintiff}
                   onChange={(e) => setPlaintiff(e.target.value)}
                   placeholder="أحمد خالد العتيبي"
@@ -924,8 +927,8 @@ export default function JudgmentsPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">المدعى عليه</Label>
-                <Input
+                <Label htmlFor="judgment-defendant" className="font-bold text-[#44526d]">المدعى عليه</Label>
+                <Input id="judgment-defendant"
                   value={defendant}
                   onChange={(e) => setDefendant(e.target.value)}
                   placeholder="شركة الأفق للاستثمار"
@@ -936,10 +939,10 @@ export default function JudgmentsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">
+                <Label htmlFor="judgment-judgmentDateHijri" className="font-bold text-[#44526d]">
                   تاريخ الحكم (هجري)
                 </Label>
-                <Input
+                <Input id="judgment-judgmentDateHijri"
                   value={judgmentDateHijri}
                   onChange={(e) => setJudgmentDateHijri(e.target.value)}
                   placeholder="1446/05/18هـ"
@@ -964,10 +967,10 @@ export default function JudgmentsPage() {
             </div>
 
             <div className="space-y-1">
-              <Label className="font-bold text-[#44526d]">
+              <Label htmlFor="judgment-summary" className="font-bold text-[#44526d]">
                 منطوق الحكم وخلاصته *
               </Label>
-              <Textarea
+              <Textarea id="judgment-summary"
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="إلزام المدعى عليها بدفع المبالغ المستحقة وتحميل الأتعاب..."

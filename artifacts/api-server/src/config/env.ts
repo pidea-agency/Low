@@ -52,7 +52,7 @@ function parseDotEnvFile(): Record<string, string> {
               v = v.slice(1, -1);
             }
             parsed[k] = v;
-            if (process.env[k] === undefined || process.env[k] === "") {
+            if (process.env[k] === undefined) {
               process.env[k] = v;
             }
           }
@@ -88,18 +88,14 @@ function requireEnv(key: string, hint?: string): string {
 
 export const env = {
   get sessionSecret(): string {
-    const val = readEnv("SESSION_SECRET");
-    if (process.env.NODE_ENV === "production" && !process.env.VERCEL) {
-      if (!val || val === "court_session_secret_fallback_key") {
-        throw new MissingEnvVarError(
-          "SESSION_SECRET",
-          "A secure SESSION_SECRET environment variable must be set in production to sign and verify session tokens.",
-        );
-      }
+    const value = process.env.SESSION_SECRET?.trim();
+    if (process.env.NODE_ENV === "test" && !process.env.VERCEL) return value || "diwan-isolated-test-session-key";
+    if (!value || value.length < 32 || new Set(value).size < 12 ||
+        /fallback|your-random|change.?me|placeholder|example|password|session.?secret/i.test(value)) {
+      throw new MissingEnvVarError("SESSION_SECRET", "Generate a dedicated random key with at least 32 bytes of entropy.");
     }
-    return val ?? "court_session_secret_fallback_key";
+    return value;
   },
-
   // --- Google Sheets (Optional Export Store) ---
   get googleSpreadsheetId(): string {
     const stored = getSettings().googleSpreadsheetId;

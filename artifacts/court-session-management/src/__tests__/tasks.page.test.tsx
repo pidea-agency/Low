@@ -54,15 +54,15 @@ describe('TasksPage Save & Error Reference Handling', () => {
     renderWithClient(<TasksPage />);
 
     // Click "إضافة مهمة"
-    const addButton = await screen.findByRole('button', { name: /إضافة مهمة/i });
+    const addButton = await screen.findByRole('button', { name: /تكليف بمهمة إجرائية/i });
     fireEvent.click(addButton);
 
     // Fill form
-    const titleInput = await screen.findByPlaceholderText(/أدخل عنوان المهمة/i);
+    const titleInput = await screen.findByLabelText(/عنوان المهمة الإجرائية/i);
     fireEvent.change(titleInput, { target: { value: 'مهمة فحص الأخطاء' } });
 
     // Submit form
-    const saveButtons = screen.getAllByRole('button', { name: /إضافة المهمة/i });
+    const saveButtons = screen.getAllByRole('button', { name: /^إسناد المهمة$/i });
     // The modal submit button is the last one in the DOM
     fireEvent.click(saveButtons[saveButtons.length - 1]);
 
@@ -70,7 +70,7 @@ describe('TasksPage Save & Error Reference Handling', () => {
     await waitFor(() => {
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: 'خطأ في الحفظ',
+          title: 'فشل حفظ المهمة',
           description: expect.stringContaining('REF-TEST-ERR-1234'),
           variant: 'destructive',
         })
@@ -113,19 +113,19 @@ describe('TasksPage Save & Error Reference Handling', () => {
 
     renderWithClient(<TasksPage />);
 
-    const addButton = await screen.findByRole('button', { name: /إضافة مهمة/i });
+    const addButton = await screen.findByRole('button', { name: /تكليف بمهمة إجرائية/i });
     fireEvent.click(addButton);
 
-    const titleInput = await screen.findByPlaceholderText(/أدخل عنوان المهمة/i);
+    const titleInput = await screen.findByLabelText(/عنوان المهمة الإجرائية/i);
     fireEvent.change(titleInput, { target: { value: 'مهمة ناجحة جديدة' } });
 
-    const saveButtons = screen.getAllByRole('button', { name: /إضافة المهمة/i });
+    const saveButtons = screen.getAllByRole('button', { name: /^إسناد المهمة$/i });
     fireEvent.click(saveButtons[saveButtons.length - 1]);
 
     await waitFor(() => {
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: 'تم الحفظ في الشيت 📊',
+          title: 'تم الحفظ',
         })
       );
     });

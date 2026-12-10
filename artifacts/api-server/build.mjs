@@ -117,22 +117,17 @@ globalThis.__dirname = __bannerPath.dirname(globalThis.__filename);
     `,
     },
   });
-  // ── Vercel Serverless Function handler ─────────────────────────────────
-  // Produces a self-contained CJS bundle at <root>/api/index.js that Vercel
-  // discovers automatically as the /api/* serverless function.
-  const rootDir = path.resolve(artifactDir, "..", "..");
+  // The tracked Vercel entry points load this build output.
   const vercelHandlerSrc = path.resolve(artifactDir, "src", "vercelHandler.ts");
-  const vercelOutDir = path.resolve(rootDir, "api");
 
   await esbuild({
     entryPoints: [vercelHandlerSrc],
     platform: "node",
     bundle: true,
     format: "cjs",          // Vercel Node runtime requires CJS
-    outfile: path.resolve(vercelOutDir, "index.js"),
+    outfile: path.resolve(distDir, "vercel-handler.cjs"),
     logLevel: "info",
     define: {
-      "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV || "production"),
       "import.meta.url": "__bannerImportMetaUrl",
     },
     external: [
@@ -156,15 +151,7 @@ globalThis.__dirname = __bannerPath.dirname(__filename);
       `,
     },
   });
-  console.log("[build] Vercel handler written to api/index.js");
 
-  // Also write api/[...path].js for Vercel catch-all serverless function routing
-  const fsPromises = require("node:fs/promises");
-  await fsPromises.copyFile(
-    path.resolve(vercelOutDir, "index.js"),
-    path.resolve(vercelOutDir, "[...path].js"),
-  );
-  console.log("[build] Vercel catch-all handler written to api/[...path].js");
 }
 buildAll().catch((err) => {
   console.error(err);

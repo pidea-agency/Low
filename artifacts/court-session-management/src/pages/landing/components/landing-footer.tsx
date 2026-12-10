@@ -9,8 +9,8 @@ interface LandingFooterProps {
 export function LandingFooter({ data }: LandingFooterProps) {
   const office = data?.office;
   const brandName = office?.name || "ديوان";
-  const whatsappFormatted = office?.whatsappFormatted || "+970 56 760 3295";
-  const whatsappUrl = office?.whatsappUrl || "https://wa.me/970567603295";
+  const whatsappFormatted = office?.whatsappFormatted || "غير متاح حالياً";
+  const whatsappUrl = office?.whatsappUrl || undefined;
 
   return (
     <footer
@@ -44,7 +44,7 @@ export function LandingFooter({ data }: LandingFooterProps) {
             <div className="pt-1">
               <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-700 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                <span>عزل كامل لبيانات المكاتب • تشفير AES-256</span>
+                <span>صلاحيات وصول لفرق العمل</span>
               </span>
             </div>
           </div>
@@ -136,10 +136,10 @@ export function LandingFooter({ data }: LandingFooterProps) {
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-slate-500 shrink-0" />
                 <a
-                  href={`mailto:${office?.email || "support@diwan.sa"}`}
+                  href="mailto:support@diwan.sa"
                   className="hover:text-slate-900 text-slate-700"
                 >
-                  {office?.email || "support@diwan.sa"}
+                  support@diwan.sa
                 </a>
               </div>
               <div className="pt-1 text-[11px] text-slate-500">

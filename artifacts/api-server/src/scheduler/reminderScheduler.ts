@@ -1,7 +1,7 @@
 import cron from "node-cron";
 import { env } from "../config/env";
 import { logger } from "../lib/logger";
-import { listSessions, markReminderSent } from "../services/session.service";
+import { markReminderSent } from "../services/session.service";
 import { notify } from "../services/reminder/reminder.service";
 import { runPoaExpirySweep } from "../services/reminder/poa-expiry.service";
 import { runLicenseExpirySweep } from "../services/reminder/license-expiry.service";
@@ -10,8 +10,7 @@ import { runGoogleSheetsAutoExportSweep } from "../services/reminder/google-shee
 import { dispatchEventNotification } from "../services/notification-template.service";
 import { computeHearingDateTime } from "../utils/hijri";
 import { listSupabaseUsers, type AppUser } from "../services/supabase.service";
-import { GoogleBindingMissingError } from "../services/googleSheets.service";
-import type { Session } from "@workspace/api-client-react";
+import { listSessions } from "../services/postgres.service";
 import type { ReminderPayload } from "../services/reminder/reminder.types";
 
 const MS_PER_HOUR = 60 * 60 * 1000;
@@ -73,78 +72,25 @@ function formatRemainingTime(diffMs: number): string {
 /**
  * Runs reminder processing isolated per office tenant.
  * - Iterates over active offices
- * - Skips offices with missing/partial bindings without aborting others
  * - Skips offices without registered authorized recipient phone (never falls back to global numbers)
  * - Returns a per-office result summary
  */
 export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
   const results: OfficeReminderResult[] = [];
-  let offices: AppUser[] = [];
-  let allUsers: AppUser[] = [];
-
-  try {
-    const users = await listSupabaseUsers();
-    allUsers = users;
-    // Process active accounts (suspended offices do not receive automated reminders)
-    offices = users.filter((u) => u.status !== "suspended");
-  } catch (err: any) {
-    logger.error({ err }, "Failed to list offices for reminder sweep");
-    return results;
-  }
-
+  const allUsers = await listSupabaseUsers();
   const now = new Date();
+  const offices = allUsers.filter((user) =>
+    user.role === "admin" && user.status === "active" &&
+    (!user.subscription_end_date || new Date(user.subscription_end_date) > now),
+  );
 
   for (const office of offices) {
-    const officeId = office.id;
-    const recipientPhone = office.phone?.trim() || null;
-
-    const officeAdminUser =
-      (office.role === "admin" ? office : null) ||
-      allUsers.find((u) => u.role === "admin" && (u.id === officeId || u.admin_id === officeId)) ||
-      (office.admin_id ? allUsers.find((u) => u.id === office.admin_id) : null) ||
-      office;
-    const officeAdminId = officeAdminUser.id;
-
-    // Fast check: verify if office has sheets credentials configured
-    const hasBinding = Boolean(
-      (office.has_google_service || office.google_service_account_json) &&
-      office.google_spreadsheet_id
-    );
-
-    if (!hasBinding && !office.has_google_service && !office.google_spreadsheet_id) {
-      results.push({
-        officeId,
-        remindersFound: 0,
-        sent: 0,
-        skipped: 0,
-        failed: 0,
-        reason: "Google Sheets binding missing or incomplete",
-      });
-      continue;
-    }
-
+    const officeId = office.office_id || office.id;
+    const registeredPhone = office.phone?.trim() || "";
+    const normalizedPhone = registeredPhone.replace(/^\+/, "");
+    const recipientPhone = /^[1-9]\d{7,14}$/.test(normalizedPhone) ? registeredPhone : null;
     try {
-      let sessions: Session[] = [];
-      try {
-        sessions = await listSessions(officeId);
-      } catch (err: any) {
-        if (
-          err instanceof GoogleBindingMissingError ||
-          String(err?.message || "").toLowerCase().includes("binding")
-        ) {
-          results.push({
-            officeId,
-            remindersFound: 0,
-            sent: 0,
-            skipped: 0,
-            failed: 0,
-            reason: "Google Sheets binding missing or incomplete",
-          });
-          continue;
-        }
-        throw err;
-      }
-
+      const sessions = await listSessions(officeId);
       let remindersFound = 0;
       let sent = 0;
       let skipped = 0;
@@ -189,20 +135,18 @@ export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
             };
 
             const notifyResult = await notify(payload, officeId);
-            const recipients = new Set<string>();
-            if (officeAdminId) {
-              recipients.add(officeAdminId);
-            }
-            const assignedLawyerId =
-              (session as any).assignedLawyerId || (session as any).assigned_lawyer_id;
-            if (assignedLawyerId && typeof assignedLawyerId === "string" && assignedLawyerId.trim()) {
-              recipients.add(assignedLawyerId.trim());
-            }
+            const recipients = new Set([office.id]);
+            const assignedLawyerId = "assignedLawyerId" in session ? session.assignedLawyerId : null;
+            const assigned = allUsers.find((user) =>
+              user.id === assignedLawyerId && user.role === "staff" &&
+              user.status === "active" && (user.office_id || user.admin_id) === officeId,
+            );
+            if (assigned) recipients.add(assigned.id);
 
-            if (notifyResult && notifyResult.whatsappSuccess === false) {
+            if (!notifyResult?.whatsappSuccess) {
               failed++;
               logger.warn(
-                { sessionId: session.id, officeId, error: notifyResult.whatsappError },
+                { sessionId: session.id, officeId, error: notifyResult?.whatsappError },
                 "WhatsApp reminder delivery failed",
               );
               try {
@@ -211,10 +155,11 @@ export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
                     officeId,
                     eventType: "reminder_failed",
                     recipientUserId: recipientId,
+                    inAppOnly: true,
                     placeholderData: {
                       caseNumber: session.caseNumber || String(session.id),
                       sessionId: session.id,
-                      error: notifyResult.whatsappError || "تعذر إرسال التذكير عبر الواتساب",
+                      error: notifyResult?.whatsappError || "تعذر إرسال التذكير عبر الواتساب",
                       directLink: `${env.frontendUrl}/sessions/${session.id}`,
                     },
                     relatedRecordType: "session",
@@ -229,7 +174,7 @@ export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
                     officeId,
                     eventType: "session_upcoming_reminder",
                     recipientUserId: recipientId,
-                    recipientPhone,
+                    inAppOnly: true,
                     placeholderData: {
                       caseNumber: session.caseNumber || String(session.id),
                       sessionDate: session.sessionDateHijri || "",
@@ -274,20 +219,18 @@ export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
             };
 
             const notifyResult = await notify(payload, officeId);
-            const recipients = new Set<string>();
-            if (officeAdminId) {
-              recipients.add(officeAdminId);
-            }
-            const assignedLawyerId =
-              (session as any).assignedLawyerId || (session as any).assigned_lawyer_id;
-            if (assignedLawyerId && typeof assignedLawyerId === "string" && assignedLawyerId.trim()) {
-              recipients.add(assignedLawyerId.trim());
-            }
+            const recipients = new Set([office.id]);
+            const assignedLawyerId = "assignedLawyerId" in session ? session.assignedLawyerId : null;
+            const assigned = allUsers.find((user) =>
+              user.id === assignedLawyerId && user.role === "staff" &&
+              user.status === "active" && (user.office_id || user.admin_id) === officeId,
+            );
+            if (assigned) recipients.add(assigned.id);
 
-            if (notifyResult && notifyResult.whatsappSuccess === false) {
+            if (!notifyResult?.whatsappSuccess) {
               failed++;
               logger.warn(
-                { sessionId: session.id, officeId, error: notifyResult.whatsappError },
+                { sessionId: session.id, officeId, error: notifyResult?.whatsappError },
                 "WhatsApp reminder delivery failed",
               );
               try {
@@ -296,10 +239,11 @@ export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
                     officeId,
                     eventType: "reminder_failed",
                     recipientUserId: recipientId,
+                    inAppOnly: true,
                     placeholderData: {
                       caseNumber: session.caseNumber || String(session.id),
                       sessionId: session.id,
-                      error: notifyResult.whatsappError || "تعذر إرسال التذكير عبر الواتساب",
+                      error: notifyResult?.whatsappError || "تعذر إرسال التذكير عبر الواتساب",
                       directLink: `${env.frontendUrl}/sessions/${session.id}`,
                     },
                     relatedRecordType: "session",
@@ -314,7 +258,7 @@ export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
                     officeId,
                     eventType: "session_upcoming_reminder",
                     recipientUserId: recipientId,
-                    recipientPhone,
+                    inAppOnly: true,
                     placeholderData: {
                       caseNumber: session.caseNumber || String(session.id),
                       sessionDate: session.sessionDateHijri || "",
@@ -371,7 +315,7 @@ export async function runReminderSweep(): Promise<OfficeReminderResult[]> {
         sent: 0,
         skipped: 0,
         failed: 1,
-        reason: err?.message || "Unknown error",
+        reason: "Office reminder processing failed",
       });
     }
   }

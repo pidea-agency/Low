@@ -1,21 +1,17 @@
 import React, { useState } from 'react';
 import { Calendar, FileText, CheckCircle2, AlertCircle, ArrowUpRight, Scale, Shield, Users, Clock, Building2 } from 'lucide-react';
-import type { LandingData } from '../types';
 
 interface DashboardPreviewCardProps {
-  data: LandingData | null;
   onExplore: () => void;
 }
 
-export function DashboardPreviewCard({ data, onExplore }: DashboardPreviewCardProps) {
+export function DashboardPreviewCard({ onExplore }: DashboardPreviewCardProps) {
   const [activeTab, setActiveTab] = useState<'hearings' | 'cases' | 'tasks'>('hearings');
 
-  const todayCount = data?.preview?.todaySessionsCount ?? 0;
-  const casesCount = data?.stats?.totalCases ?? 21;
-  const tasksCount = data?.preview?.urgentTasksCount ?? 8;
-  const sessionsCount = data?.stats?.totalSessions ?? 106;
-
-  const featured = data?.preview?.featuredSessions?.[0];
+  const todayCount = "—";
+  const casesCount = "—";
+  const tasksCount = "—";
+  const sessionsCount = "—";
 
   return (
     <div className="w-full max-w-5xl mx-auto rounded-3xl bg-[#0b1329] p-3 sm:p-5 shadow-2xl border border-white/10 text-white relative overflow-hidden" dir="rtl">
@@ -38,7 +34,7 @@ export function DashboardPreviewCard({ data, onExplore }: DashboardPreviewCardPr
 
         <div className="flex items-center gap-2 bg-white/5 px-3 py-1 rounded-full border border-white/10">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-white/80 font-semibold text-[11px]">لوحة التحكم المؤسسية المتكاملة (Live)</span>
+          <span className="text-white/80 font-semibold text-[11px]">عرض توضيحي • الإحصاءات غير متاحة</span>
         </div>
 
         <button
@@ -157,7 +153,7 @@ export function DashboardPreviewCard({ data, onExplore }: DashboardPreviewCardPr
               <span>مجلس التمثيل القضائي • Diwan Chamber</span>
             </span>
             <span className="text-[11px] text-emerald-400 bg-emerald-500/20 px-2.5 py-0.5 rounded-full font-mono border border-emerald-500/30">
-              جلسة متزامنة نشطة
+              جلسة افتراضية
             </span>
           </div>
 
@@ -166,29 +162,29 @@ export function DashboardPreviewCard({ data, onExplore }: DashboardPreviewCardPr
             <div className="p-3.5 rounded-xl bg-black/40 backdrop-blur-md border border-white/15 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#C49A45] font-bold">
-                  {featured?.caseNumber || 'رقم القضية: 4821/2026'}
+                  {'مثال توضيحي'}
                 </span>
                 <span className="text-white/60 font-mono text-[11px]">
-                  {featured?.court || 'المحكمة التجارية بالرياض'}
+                  {'محكمة افتراضية'}
                 </span>
               </div>
               <h4 className="text-sm font-bold text-white">
-                {featured?.subject || 'دعوى تجارية كبرى ومطالبة استثمارية متوافقة مع الأنظمة'}
+                {'دعوى تجارية كبرى ومطالبة استثمارية متوافقة مع الأنظمة'}
               </h4>
               <div className="flex items-center justify-between text-[11px] text-white/70 pt-1 border-t border-white/10">
                 <span className="flex items-center gap-1">
                   <Clock className="w-3 h-3 text-white/50" />
-                  <span>الموعد: {featured?.time || '10:30 ص'}</span>
+                  <span>الموعد: {'10:30 ص'}</span>
                 </span>
                 <span className="text-emerald-400 font-medium">
-                  {featured?.circuit || 'الدائرة الحقوقية الثالثة'}
+                  {'دائرة افتراضية'}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs pt-1">
               <span className="text-white/60 text-[11px]">
-                نظام مشفر سحابياً وفق اشتراطات الأمن السيبراني بالمملكة
+                بيانات الجلسة في هذا العرض افتراضية
               </span>
               <button
                 onClick={onExplore}

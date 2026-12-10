@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { AnalyzeMessageBody } from "@workspace/api-zod";
-import { analyzeCourtMessage, AiExtractionError, InsufficientSessionDataError } from "../services/ai.service";
+import { analyzeCourtMessage, AiExtractionError, AiQuotaUnavailableError, InsufficientSessionDataError } from "../services/ai.service";
 import { logger } from "../lib/logger";
 import { attachAuthUser, requireAuth, requireActiveSubscription, blockSuperAdminFromOfficeData } from "../middlewares/auth.middleware";
 
@@ -34,12 +34,16 @@ router.post(
         res.status(422).json({ error: err.message, isInsufficientData: true });
         return;
       }
+      if (err instanceof AiQuotaUnavailableError) {
+        res.status(503).json({ error: "تعذر التحقق من رصيد التحليل.", code: "AI_QUOTA_UNAVAILABLE" });
+        return;
+      }
       if (err instanceof AiExtractionError) {
         res.status(403).json({ error: err.message, isQuotaExceeded: true });
         return;
       }
-      logger.error({ err }, "Unexpected error during AI extraction");
-      res.status(500).json({ error: err?.message || "فشل تحليل الرسالة بواسطة الذكاء الاصطناعي." });
+      logger.error("Unexpected error during AI extraction");
+      res.status(500).json({ error: "فشل تحليل الرسالة بواسطة الذكاء الاصطناعي." });
     }
   },
 );

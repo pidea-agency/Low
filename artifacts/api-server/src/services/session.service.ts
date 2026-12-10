@@ -1,3 +1,5 @@
+import type { SessionCookiePayload } from "../middlewares/auth.middleware";
+import { canUserAccessRecord } from "../utils/record-access";
 import type { Session, SessionInput, SessionUpdate, SessionStatus } from "@workspace/api-client-react";
 import * as postgresService from "./postgres.service";
 import { findUserByIdOrUsername, listOfficeMembers } from "./supabase.service";
@@ -449,8 +451,8 @@ export async function saveSessionReport(id: number, report: string, userIdOrOffi
 }
 
 export async function getDashboardStats(
-  userIdOrOfficeId?: string,
-  assignee?: string
+  officeId: string,
+  personalActor?: SessionCookiePayload
 ): Promise<{
   totalCases: number;
   todayHearings: number;
@@ -458,22 +460,14 @@ export async function getDashboardStats(
   finishedHearings: number;
   totalPoas: number;
 }> {
-  const officeId = await resolveOfficeId(userIdOrOfficeId);
-  const [allSessions, poas] = await Promise.all([
+  const [allSessions, allPoas, allCases] = await Promise.all([
     postgresService.listSessions(officeId),
     postgresService.listPoa(officeId),
+    postgresService.listCases(officeId),
   ]);
 
-  const sessions = assignee
-    ? allSessions.filter((s) => {
-        const text = `${s.notes || ""} ${s.plaintiff || ""}`.toLowerCase();
-        return text.includes(assignee.toLowerCase());
-      })
-    : allSessions;
-
-  const uniqueCases = new Set(
-    sessions.map((s) => s.caseNumber?.trim()).filter(Boolean),
-  );
+  const visible = (record: unknown) => !personalActor || canUserAccessRecord(record, personalActor);
+  const sessions = allSessions.filter(visible);
 
   let todayHearings = 0;
   let upcomingHearings = 0;
@@ -487,11 +481,11 @@ export async function getDashboardStats(
   }
 
   return {
-    totalCases: uniqueCases.size,
+    totalCases: allCases.filter(visible).length,
     todayHearings,
     upcomingHearings,
     finishedHearings,
-    totalPoas: poas.length,
+    totalPoas: allPoas.filter(visible).length,
   };
 }
 
@@ -511,12 +505,10 @@ export interface DashboardChartsData {
 }
 
 export async function getDashboardChartsData(
-  userIdOrOfficeId?: string,
-  assignee?: string,
+  officeId: string,
+  personalActor?: SessionCookiePayload,
   isAdmin: boolean = false
 ): Promise<DashboardChartsData> {
-  const officeId = await resolveOfficeId(userIdOrOfficeId);
-
   const [allSessions, allTasks, allJudgments, officeMembers] = await Promise.all([
     postgresService.listSessions(officeId),
     postgresService.listTasks(officeId),
@@ -524,21 +516,9 @@ export async function getDashboardChartsData(
     isAdmin ? listOfficeMembers(officeId).catch(() => []) : Promise.resolve([]),
   ]);
 
-  // Filter sessions by assignee if requested
-  const sessions = assignee
-    ? allSessions.filter((s) => {
-        const text = `${s.notes || ""} ${s.plaintiff || ""}`.toLowerCase();
-        return text.includes(assignee.toLowerCase());
-      })
-    : allSessions;
-
-  // Filter tasks by assignee if requested
-  const tasks = assignee
-    ? allTasks.filter((t) => {
-        const a = (t.assignee || "").toLowerCase();
-        return a.includes(assignee.toLowerCase());
-      })
-    : allTasks;
+  const visible = (record: unknown) => !personalActor || canUserAccessRecord(record, personalActor);
+  const sessions = allSessions.filter(visible);
+  const tasks = allTasks.filter(visible);
 
   // 1. Sessions Trend (6-month timeline: past 4 months, current month, next month)
   const now = new Date();
@@ -667,7 +647,7 @@ export async function getDashboardChartsData(
   let preliminaryCount = 0;
   let otherJudgments = 0;
 
-  for (const j of allJudgments) {
+  for (const j of allJudgments.filter(visible)) {
     const fav = String(j.isFavorable || "");
     if (fav === "نهائي" || fav.includes("نهائي") || fav.includes("قطعي")) {
       favorableCount++;

@@ -3,8 +3,6 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import DashboardPage from '../pages/dashboard';
-import DashboardAdminPage from '../pages/dashboard-admin';
-import DashboardStaffPage from '../pages/dashboard-staff';
 import * as apiClient from '@workspace/api-client-react';
 
 function renderWithClient(ui: React.ReactElement) {
@@ -59,7 +57,7 @@ describe('Dashboard Role-based Component Tests', () => {
     localStorage.clear();
   });
 
-  it('DashboardPage dynamically renders DashboardAdminPage for admin role', async () => {
+  it('Dashboard shows office-management links for an admin', async () => {
     (apiClient.useGetCurrentUser as any).mockReturnValue({
       data: {
         id: 'admin_1',
@@ -75,14 +73,13 @@ describe('Dashboard Role-based Component Tests', () => {
 
     renderWithClient(<DashboardPage />);
 
-    expect(await screen.findByTestId('admin-dashboard-page')).toBeTruthy();
-    expect(screen.getByText('لوحة الإدارة والمكتب')).toBeTruthy();
-    expect(screen.getByTestId('link-admin-users')).toBeTruthy();
-    expect(screen.getByTestId('link-admin-subscription')).toBeTruthy();
-    expect(screen.getByTestId('link-admin-settings')).toBeTruthy();
+    expect(await screen.findByText(/مرحباً بك مجدداً، المحامي العام/)).toBeTruthy();
+    for (const href of ['/users', '/subscription', '/settings']) {
+      expect(screen.getAllByRole('link').some((link) => link.getAttribute('href') === href)).toBe(true);
+    }
   });
 
-  it('DashboardPage dynamically renders DashboardStaffPage for staff role without admin controls', async () => {
+  it('Dashboard keeps legal tools and hides office management links for staff', async () => {
     (apiClient.useGetCurrentUser as any).mockReturnValue({
       data: {
         id: 'staff_1',
@@ -97,18 +94,13 @@ describe('Dashboard Role-based Component Tests', () => {
 
     renderWithClient(<DashboardPage />);
 
-    expect(await screen.findByTestId('staff-dashboard-page')).toBeTruthy();
-    expect(screen.getByText(/مرحباً بك، علي المحامي/)).toBeTruthy();
+    expect(await screen.findByText(/مرحباً بك مجدداً، علي المحامي/)).toBeTruthy();
 
     // Staff dashboard must NEVER expose admin links
-    expect(screen.queryByTestId('link-admin-users')).toBeNull();
-    expect(screen.queryByTestId('link-admin-subscription')).toBeNull();
-    expect(screen.queryByTestId('link-admin-settings')).toBeNull();
+    const destinations = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    for (const href of ['/users', '/subscription', '/settings']) expect(destinations).not.toContain(href);
 
     // Staff tools must be present
-    expect(screen.getByTestId('link-staff-chat')).toBeTruthy();
-    expect(screen.getByTestId('link-staff-sessions')).toBeTruthy();
-    expect(screen.getByTestId('link-staff-poa')).toBeTruthy();
-    expect(screen.getByTestId('link-staff-judgments')).toBeTruthy();
+    expect(destinations).toEqual(expect.arrayContaining(['/chat', '/sessions']));
   });
 });

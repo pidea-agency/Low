@@ -3,7 +3,7 @@ import app from "./app";
 
 /**
  * Vercel Serverless Function entrypoint.
- * Bundled into api/index.js and api/[...path].js by build.mjs.
+ * Loaded by the root Vercel handlers from the API build output.
  */
 export default function handler(req: any, res: any) {
   // When Vercel rewrites /api/xxx -> /api, it provides the original URL in x-matched-path or x-forwarded-uri

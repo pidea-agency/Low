@@ -106,7 +106,7 @@ export async function verifyRecordAccess(
   officeId: string,
   relatedRecordType: string,
   relatedRecordId: string,
-  authUser: SessionCookiePayload,
+  authUser?: SessionCookiePayload,
 ): Promise<{ allowed: boolean; status?: number; error?: string; record?: any }> {
   if (!authUser) {
     return { allowed: false, status: 401, error: "يجب تسجيل الدخول أولاً." };
@@ -192,3 +192,21 @@ export async function verifyRecordAccess(
 }
 
 
+
+/** Validate only supplied links. Null and empty form values represent no link. */
+export async function officeRelationshipsExist(
+  officeId: string,
+  links: { clientId?: unknown; caseId?: unknown },
+): Promise<boolean> {
+  const { clientId, caseId } = links;
+  const provided = (value: unknown) => value !== undefined && value !== null && value !== "";
+  if (provided(clientId) &&
+      (typeof clientId !== "string" || !await postgresService.getClientById(clientId, officeId))) {
+    return false;
+  }
+  if (provided(caseId) &&
+      (typeof caseId !== "string" || !await postgresService.getCaseById(caseId, officeId))) {
+    return false;
+  }
+  return true;
+}

@@ -109,7 +109,7 @@ describe('PowerOfAttorneyPage Component Tests (Direct API & Client Link)', () =>
 
     await waitFor(() => {
       expect(screen.getByText(/وكالات تحتاج إلى ربط بعملاء/i)).toBeDefined();
-      expect(screen.getByText(/غير مربوطة بعميل/i)).toBeDefined();
+      expect(screen.getByText('POA-UNLINKED-99')).toBeDefined();
     });
   });
 });

@@ -1,3 +1,4 @@
+import { checkAndIncrementOfficeAiUsage } from "./supabase.service";
 import { HfInference } from "@huggingface/inference";
 import { getSettings } from "../config/settings-store";
 import { logger } from "../lib/logger";
@@ -13,6 +14,8 @@ export class AiExtractionError extends Error {
     this.name = "AiExtractionError";
   }
 }
+
+export class AiQuotaUnavailableError extends Error {}
 
 export class InsufficientSessionDataError extends Error {
   constructor(message = "لا توجد بيانات جلسة كافية في النص المدخل. يرجى التأكد من إدخال نص إشعار جلسة قضائية صالح.") {
@@ -136,7 +139,6 @@ export async function analyzeCourtMessage(
 
   if (userId) {
     try {
-      const { checkAndIncrementOfficeAiUsage } = require("./supabase.service");
       const quotaRes = await checkAndIncrementOfficeAiUsage(userId);
       if (!quotaRes.allowed) {
         throw new AiExtractionError(
@@ -149,7 +151,8 @@ export async function analyzeCourtMessage(
       userPlanTier = quotaRes.plan_tier;
     } catch (err: any) {
       if (err instanceof AiExtractionError) throw err;
-      logger.warn({ err, userId }, "Could not check office AI quota, proceeding with analysis");
+      logger.warn("Could not check office AI quota");
+      throw new AiQuotaUnavailableError();
     }
   }
 
@@ -157,6 +160,8 @@ export async function analyzeCourtMessage(
   const settings = getSettings();
   const openAiKey = settings.aiApiKey || process.env.AI_API_KEY;
   const hfToken = settings.hfApiToken || process.env.HF_API_TOKEN;
+
+  if (!userId && (openAiKey || hfToken)) throw new AiQuotaUnavailableError();
 
   let raw: string | undefined;
 
@@ -168,6 +173,7 @@ export async function analyzeCourtMessage(
 
       const res = await fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
+        redirect: "error",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${openAiKey}`,
@@ -187,11 +193,10 @@ export async function analyzeCourtMessage(
         const json: any = await res.json();
         raw = json?.choices?.[0]?.message?.content;
       } else {
-        const errText = await res.text();
-        logger.warn({ errText, status: res.status }, "Admin AI API returned non-200, falling back");
+        logger.warn({ status: res.status }, "Admin AI API returned non-200, falling back");
       }
     } catch (err) {
-      logger.warn({ err }, "Admin OpenAI/OpenRouter extraction failed, checking fallbacks");
+      logger.warn("Admin OpenAI/OpenRouter extraction failed, checking fallbacks");
     }
   }
 

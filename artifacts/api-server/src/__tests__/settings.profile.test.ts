@@ -172,6 +172,7 @@ describe("Office Settings Profile & Password Management", () => {
       const { getSupabaseClient } = await import("../services/supabase.service");
       const bcrypt = (await import("bcryptjs")).default;
       const client = getSupabaseClient();
+      if (!client) throw new Error("Disposable Supabase test fixture is required");
       const hash = await bcrypt.hash("admin123", 10);
       await client.from("app_users").update({ password_hash: hash }).eq("username", "admin1");
 

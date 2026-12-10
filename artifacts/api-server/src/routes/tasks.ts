@@ -4,7 +4,7 @@ import { attachAuthUser, requireAuth, requireActiveSubscription, blockSuperAdmin
 import { logger } from "../lib/logger";
 import * as postgresService from "../services/postgres.service";
 import type { TaskRecord } from "../services/postgres.service";
-import { canUserAccessRecord, validateOfficeLawyer } from "../utils/record-access";
+import { canUserAccessRecord, officeRelationshipsExist, validateOfficeLawyer } from "../utils/record-access";
 import { notifyLawyerAssignment } from "../services/assignment-notification.service";
 
 export type { TaskRecord };
@@ -137,6 +137,10 @@ router.post("/tasks", async (req, res) => {
 
   const clientId = body.clientId || body.client_id || null;
   const caseId = body.caseId || body.case_id || null;
+  if (!await officeRelationshipsExist(officeId, { clientId, caseId })) {
+    res.status(400).json({ error: "العميل أو القضية لا ينتمي إلى هذا المكتب." });
+    return;
+  }
   let assignedLawyerId = body.assignedLawyerId || body.assigned_lawyer_id || null;
   let assignee = body.assignee?.trim() || "";
   const createdBy = req.authUser?.userId || null;
@@ -209,6 +213,10 @@ router.put("/tasks/:id", async (req, res) => {
     }
 
     const body = req.body as any;
+    if (!await officeRelationshipsExist(officeId, { clientId: body.clientId ?? body.client_id, caseId: body.caseId ?? body.case_id })) {
+      res.status(400).json({ error: "العميل أو القضية لا ينتمي إلى هذا المكتب." });
+      return;
+    }
     const payload: any = { ...body };
     if (body.clientId !== undefined || body.client_id !== undefined) {
       payload.clientId = body.clientId !== undefined ? body.clientId : body.client_id;

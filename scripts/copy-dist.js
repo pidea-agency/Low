@@ -1,34 +1,12 @@
-import fs from 'fs';
-import path from 'path';
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const candidates = [
-  'dist',
-  'artifacts/court-session-management/dist',
-  '../court-session-management/dist',
-  '../../artifacts/court-session-management/dist'
-];
+const source = fileURLToPath(new URL("../artifacts/court-session-management/dist/", import.meta.url));
+const target = fileURLToPath(new URL("../dist/", import.meta.url));
 
-let src = null;
-for (const cand of candidates) {
-  const resolved = path.resolve(cand);
-  if (fs.existsSync(resolved) && fs.existsSync(path.join(resolved, 'index.html'))) {
-    src = resolved;
-    break;
-  }
+if (!fs.existsSync(new URL("../artifacts/court-session-management/dist/index.html", import.meta.url))) {
+  throw new Error("Build the court-session-management frontend before copying dist.");
 }
 
-const targetDist = path.resolve('dist');
-
-if (src) {
-  if (src !== targetDist) {
-    fs.mkdirSync(targetDist, { recursive: true });
-    fs.cpSync(src, targetDist, { recursive: true });
-    console.log(`[copy-dist] Successfully copied build output from ${src} to ${targetDist}`);
-  } else {
-    console.log(`[copy-dist] Build output already at ${targetDist}`);
-  }
-} else {
-  console.error('[copy-dist] Error: Could not find build output index.html in candidates:', candidates);
-  process.exit(1);
-}
-
+fs.cpSync(source, target, { recursive: true });
+console.log("[copy-dist] Copied the current frontend build.");

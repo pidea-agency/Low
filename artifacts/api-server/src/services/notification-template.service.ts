@@ -744,6 +744,7 @@ export interface EventNotificationParams {
   eventType: NotificationEventType;
   recipientUserId: string;
   recipientPhone?: string | null;
+  inAppOnly?: boolean;
   placeholderData?: Record<string, string | number | null | undefined>;
   relatedRecordType?: string | null;
   relatedRecordId?: string | number | null;
@@ -806,7 +807,7 @@ export async function dispatchEventNotification(
     }
 
     // 2. WhatsApp Notification Dispatch
-    if (template.channels.whatsapp) {
+    if (template.channels.whatsapp && !params.inAppOnly) {
       let targetPhone = recipientPhone?.trim() || null;
 
       // If no explicit phone passed, lookup recipient's registered phone

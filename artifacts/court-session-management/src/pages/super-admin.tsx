@@ -1267,12 +1267,12 @@ export default function SuperAdminPage() {
   const resolvePlaceholders = (text: string, targetOffice?: OfficeAdmin): string => {
     const officeName = targetOffice?.office_name || targetOffice?.username || 'مكتب العدالة للمحاماة';
     const adminName = targetOffice?.display_name || targetOffice?.username || 'أ. عبد الرحمن السعدي';
-    const planName = targetOffice?.plan_slug || 'الباقة المتقدمة';
-    const expiryDate = targetOffice?.subscription_expires_at
-      ? new Date(targetOffice.subscription_expires_at).toISOString().slice(0, 10)
+    const planName = targetOffice?.plan?.name || targetOffice?.plan_tier || 'الباقة المتقدمة';
+    const expiryDate = targetOffice?.subscription_end_date
+      ? new Date(targetOffice.subscription_end_date).toISOString().slice(0, 10)
       : '2027-01-01';
-    const daysRemaining = targetOffice?.subscription_expires_at
-      ? Math.max(0, Math.ceil((new Date(targetOffice.subscription_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    const daysRemaining = targetOffice?.subscription_end_date
+      ? Math.max(0, Math.ceil((new Date(targetOffice.subscription_end_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
       : 28;
     const supportPhone = settingsForm.support_contact_phone || '+966500000000';
 
@@ -2956,7 +2956,7 @@ export default function SuperAdminPage() {
                                     {adm.plan?.name || (adm.plan_tier ? `باقة ${adm.plan_tier}` : 'افتراضية')}
                                   </td>
                                   <td className="p-3 font-mono text-[#757682]">
-                                    {sub.formattedDate || 'غير محدد'}
+                                    {adm.subscription_end_date || 'غير محدد'}
                                   </td>
                                   <td className="p-3 text-center">
                                     <span
@@ -6484,7 +6484,7 @@ export default function SuperAdminPage() {
                                   {admin.plan?.name || (admin.plan_tier ? `باقة ${admin.plan_tier}` : 'افتراضية')}
                                 </span>
                                 <span className="block text-[10px] text-[#757682] mt-0.5">
-                                  {sub.formattedDate ? `ينتهي: ${sub.formattedDate}` : 'غير محدد'}
+                                  {admin.subscription_end_date ? `ينتهي: ${admin.subscription_end_date}` : 'غير محدد'}
                                 </span>
                               </td>
                               <td className="p-3">
@@ -6504,7 +6504,7 @@ export default function SuperAdminPage() {
                               </td>
                               <td className="p-3 text-[#444651]">
                                 <div className="font-mono text-[11px]">
-                                  {admin.ai_quota_used || 0} / {admin.ai_quota_limit ?? 100}
+                                  {admin.ai_usage_count || 0} / {admin.ai_quota_limit ?? 100}
                                 </div>
                               </td>
                             </tr>

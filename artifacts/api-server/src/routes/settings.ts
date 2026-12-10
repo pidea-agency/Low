@@ -18,7 +18,33 @@ const GoogleBindSchema = z.object({
   serviceAccountJson: z.any().optional(),
 });
 
-const UpdateSettingsSchema = z.record(z.any());
+const UpdateSettingsSchema = z.object({
+  aiApiKey: z.string().optional(),
+  aiBaseUrl: z.string().optional(),
+  aiModel: z.string().optional(),
+  hfApiToken: z.string().optional(),
+  hfModel: z.string().optional(),
+  whatsappNumber: z.string().optional(),
+  whatsappApiUrl: z.string().optional(),
+  whatsappToken: z.string().optional(),
+  whatsappInstanceId: z.string().optional(),
+}).strict();
+
+const platformSettingsPaths = new Set([
+  "/", "/test-whatsapp-connection", "/disconnect-whatsapp", "/whatsapp-qr", "/test-whatsapp", "/whatsapp-logs",
+]);
+
+function isTrustedProviderUrl(value: string, defaults: string, configured?: string): boolean {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    const origins = [defaults, ...(configured ?? "").split(",")].map((item) => item.trim());
+    return url.protocol === "https:" && !url.username && !url.password && !url.search &&
+      !url.hash && origins.includes(url.origin);
+  } catch {
+    return false;
+  }
+}
 
 const TestWhatsappConnectionSchema = z.object({
   instanceId: z.string().optional(),
@@ -54,7 +80,7 @@ import {
   ensureSettingsLoaded,
   type AppSettings,
 } from "../config/settings-store";
-import { attachAuthUser, requireAdmin } from "../middlewares/auth.middleware";
+import { attachAuthUser, requireAdmin, requireSuperAdmin } from "../middlewares/auth.middleware";
 import { logger } from "../lib/logger";
 import { WhatsappReminderChannel } from "../services/reminder/channels/whatsappChannel";
 import {
@@ -115,7 +141,14 @@ export function extractSpreadsheetId(input: string): string {
 }
 
 // Strictly require Office Admin role on all settings routes
-router.use("/settings", attachAuthUser, requireAdmin);
+router.use("/settings", attachAuthUser, (req, res, next) => {
+  const route = req.path.replace(/\/+$/, "").toLowerCase() || "/";
+  if (platformSettingsPaths.has(route) && (route !== "/" || req.method === "PUT")) {
+    return requireSuperAdmin(req, res, next);
+  }
+  if (route === "/" && req.authUser?.role === "super_admin") return next();
+  return requireAdmin(req, res, next);
+});
 
 const UpdateProfileSchema = z.object({
   office_name: z.string().trim().min(2, "اسم المكتب يجب أن يتكون من حرفين على الأقل.").optional(),
@@ -644,10 +677,14 @@ function buildSettingsResponse(s: AppSettings) {
   };
 }
 
-router.get("/settings", async (_req, res) => {
+router.get("/settings", async (req, res) => {
   await refreshSettingsFromSupabase();
   const s = getSettings();
-  res.json(buildSettingsResponse(s));
+  if (req.authUser?.role !== "super_admin") {
+    res.json({ whatsappConnected: Boolean(s.whatsappConnected) });
+    return;
+  }
+  res.set("Cache-Control", "no-store").json(buildSettingsResponse(s));
 });
 
 router.put("/settings", async (req, res) => {
@@ -657,7 +694,12 @@ router.put("/settings", async (req, res) => {
     return;
   }
   try {
-    const patch = { ...req.body };
+    const patch = parseResult.data;
+    if ((patch.aiBaseUrl && !isTrustedProviderUrl(patch.aiBaseUrl, "https://openrouter.ai", process.env.TRUSTED_AI_ORIGINS)) ||
+        (patch.whatsappApiUrl && !isTrustedProviderUrl(patch.whatsappApiUrl, "https://api.green-api.com", process.env.TRUSTED_WHATSAPP_ORIGINS))) {
+      res.status(400).json({ error: "عنوان مزود الخدمة غير معتمد." });
+      return;
+    }
     if (patch.whatsappToken && (patch.whatsappToken.includes("•") || patch.whatsappToken.includes("*"))) {
       delete patch.whatsappToken;
     }
@@ -770,7 +812,11 @@ router.post("/settings/test-whatsapp-connection", async (req, res) => {
   const token = rawToken !== undefined ? (isMaskedToken ? (s.whatsappToken || "") : rawToken) : (s.whatsappToken || "");
   const rawApiUrl = String(req.body?.apiUrl || s.whatsappApiUrl || "https://api.green-api.com").trim();
 
-  if (!instanceId || !token) {
+  if (!isTrustedProviderUrl(rawApiUrl, "https://api.green-api.com", process.env.TRUSTED_WHATSAPP_ORIGINS)) {
+    res.status(400).json({ error: "عنوان مزود الخدمة غير معتمد." });
+    return;
+  }
+  if (!/^\d+$/.test(instanceId) || !/^[a-zA-Z0-9_-]+$/.test(token)) {
     res.status(400).json({
       success: false,
       connected: false,
@@ -787,6 +833,7 @@ router.post("/settings/test-whatsapp-connection", async (req, res) => {
     const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     const response = await fetch(targetUrl, {
+      redirect: "error",
       method: "GET",
       headers: {
         "Accept": "application/json",
@@ -815,7 +862,7 @@ router.post("/settings/test-whatsapp-connection", async (req, res) => {
       let connectedPhone: string | null = null;
       let deviceId: string | null = null;
       try {
-        const waRes = await fetch(`${base}/waInstance${instanceId}/getWaSettings/${token}`);
+        const waRes = await fetch(`${base}/waInstance${instanceId}/getWaSettings/${token}`, { redirect: "error" });
         if (waRes.ok) {
           const waData = (await waRes.json()) as Record<string, any>;
           if (waData?.phone) {
@@ -829,7 +876,7 @@ router.post("/settings/test-whatsapp-connection", async (req, res) => {
         logger.warn({ e }, "Failed to fetch getWaSettings from Green API");
       }
 
-      const phoneToSave = connectedPhone || s.whatsappNumber || "970567603295";
+      const phoneToSave = connectedPhone || s.whatsappNumber || "";
 
       // Always ensure the real connected phone is saved and synced
       await saveSettings({
@@ -878,14 +925,14 @@ router.post("/settings/test-whatsapp-connection", async (req, res) => {
       message,
     });
   } catch (err: any) {
-    logger.error({ err, targetUrl }, "WhatsApp test connection failed");
+    logger.warn("WhatsApp test connection failed");
     await saveSettings({
       whatsappConnected: false,
     }).catch(() => {});
     const isTimeout = err?.name === "AbortError" || err?.message?.includes("aborted");
     const msg = isTimeout
-      ? "انتهت مهلة الاتصال بمزود Green API (يرجى التحقق من صحة رابط الـ API والاتصال بالإنترنت)."
-      : (err?.message || "تعذر الاتصال بخادم مزود خدمة الواتساب.");
+      ? "انتهت مهلة الاتصال بمزود Green API."
+      : "تعذر الاتصال بخادم مزود خدمة الواتساب.";
     res.status(400).json({
       success: false,
       connected: false,
@@ -924,14 +971,18 @@ router.post("/settings/whatsapp-qr", async (req, res) => {
   const token = (!rawToken || isMaskedToken) ? (s.whatsappToken || "") : rawToken;
   const rawApiUrl = String(req.body?.apiUrl || s.whatsappApiUrl || "https://api.green-api.com").trim();
 
-  if (!instanceId || !token) {
+  if (!isTrustedProviderUrl(rawApiUrl, "https://api.green-api.com", process.env.TRUSTED_WHATSAPP_ORIGINS)) {
+    res.status(400).json({ error: "عنوان مزود الخدمة غير معتمد." });
+    return;
+  }
+  if (!/^\d+$/.test(instanceId) || !/^[a-zA-Z0-9_-]+$/.test(token)) {
     res.status(400).json({ error: "معرف النسخة ورمز المصادقة مطلوبان." });
     return;
   }
 
   const base = rawApiUrl.replace(/\/+$/, "");
   try {
-    const qrResponse = await fetch(`${base}/waInstance${instanceId}/qr/${token}`);
+    const qrResponse = await fetch(`${base}/waInstance${instanceId}/qr/${token}`, { redirect: "error" });
     if (!qrResponse.ok) {
       const err = (await qrResponse.json().catch(() => ({}))) as Record<string, any>;
       res.status(400).json({ error: err.message || "فشل جلب رمز QR من Green API." });
@@ -943,7 +994,7 @@ router.post("/settings/whatsapp-qr", async (req, res) => {
 
     if (data.type === "alreadyLogged") {
       try {
-        const waRes = await fetch(`${base}/waInstance${instanceId}/getWaSettings/${token}`);
+        const waRes = await fetch(`${base}/waInstance${instanceId}/getWaSettings/${token}`, { redirect: "error" });
         if (waRes.ok) {
           const waData = (await waRes.json()) as Record<string, any>;
           phone = waData?.phone ? String(waData.phone).replace(/\D/g, "") : null;
@@ -981,6 +1032,10 @@ router.post("/settings/test-whatsapp", async (req, res) => {
   }
 
   const rawApiUrl = String(req.body?.whatsappApiUrl ?? req.body?.apiUrl ?? s.whatsappApiUrl ?? "").trim();
+  if (!isTrustedProviderUrl(rawApiUrl, "https://api.green-api.com", process.env.TRUSTED_WHATSAPP_ORIGINS)) {
+    res.status(400).json({ error: "عنوان مزود الخدمة غير معتمد." });
+    return;
+  }
   const rawToken = String(req.body?.whatsappToken ?? req.body?.token ?? "").trim();
   const isMaskedToken = rawToken.includes("•") || rawToken.includes("*");
   const token = (!rawToken || isMaskedToken) ? (s.whatsappToken ?? "") : rawToken;
@@ -1202,6 +1257,7 @@ router.get("/settings/whatsapp-logs", async (req, res) => {
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     const response = await fetch(targetUrl, {
+      redirect: "error",
       method: "GET",
       headers: { Accept: "application/json" },
       signal: controller.signal,

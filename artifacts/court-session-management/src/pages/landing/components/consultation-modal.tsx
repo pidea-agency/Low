@@ -21,14 +21,20 @@ export function ConsultationModal({
   const [company, setCompany] = useState("");
   const [topic, setTopic] = useState(initialTopic || "باقة المكتب المتكامل (Growth)");
   const [notes, setNotes] = useState("");
+  const [handoffError, setHandoffError] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   if (!isOpen) return null;
 
-  const whatsappNumber = data?.office?.whatsappNumber || "970567603295";
+  const whatsappNumber = data?.office?.whatsappNumber ?? "";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setHandoffError("");
+    if (!/^[1-9]\d{7,14}$/.test(whatsappNumber)) {
+      setHandoffError("التواصل عبر واتساب غير متاح حالياً.");
+      return;
+    }
     // Build direct WhatsApp message
     const message = [
       `*طلب تجربة مجانية وعرض لنظام ديوان القانوني*`,
@@ -47,12 +53,19 @@ export function ConsultationModal({
 
     const cleanNum = whatsappNumber.replace(/[^\d]/g, "");
     const url = `https://wa.me/${cleanNum}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank");
+    const popup = window.open("", "_blank");
+    if (!popup) {
+      setHandoffError("تعذر فتح واتساب. اسمح بالنوافذ المنبثقة وحاول مرة أخرى.");
+      return;
+    }
+    popup.opener = null;
+    popup.location.replace(url);
     setIsSubmitted(true);
   };
 
   const handleResetAndClose = () => {
     setIsSubmitted(false);
+    setHandoffError("");
     setFullName("");
     setPhone("");
     setEmail("");
@@ -98,11 +111,10 @@ export function ConsultationModal({
               </div>
               <div className="space-y-1">
                 <h4 className="text-lg font-bold text-slate-900">
-                  تم استلام طلبك بنجاح!
+                  تم فتح واتساب
                 </h4>
                 <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
-                  تم فتح محادثة الواتساب مع المستشار، وسيقوم فريقنا بتجهيز بيئة عمل
-                  مكتبك فوراً وإرسال بيانات الدخول.
+                  راجع الرسالة في واتساب واضغط إرسال لإكمال الطلب.
                 </p>
               </div>
               <button
@@ -232,8 +244,9 @@ export function ConsultationModal({
               </div>
 
               <p className="text-[11px] text-slate-500 text-center pt-1">
-                🔒 بياناتك مشفرة ومحفوظة بسرية تامة ولا تتم مشاركتها مع أي طرف ثالث.
+                🔒 يُفتح واتساب لمراجعة الرسالة وإرسالها.
               </p>
+              {handoffError && <p role="alert" className="text-xs text-red-700">{handoffError}</p>}
             </form>
           )}
         </div>

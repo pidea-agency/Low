@@ -3,12 +3,6 @@ import { google } from "googleapis";
 import { z } from "zod";
 import { validatePassword } from "@workspace/api-zod";
 
-const SetupFirstSuperAdminSchema = z.object({
-  username: z.string().trim().min(1, "اسم المستخدم مطلوب."),
-  password: z.string().min(1, "كلمة المرور مطلوبة."),
-  email: z.string().optional(),
-  display_name: z.string().optional(),
-});
 
 const UpdatePlatformSettingsSchema = z.record(z.any());
 
@@ -90,7 +84,6 @@ import {
   resetAdminAiUsage,
   listUnlinkedMembers,
   linkMemberToAdmin,
-  setupFirstSuperAdmin,
   listSubscriptionPlans,
   createSubscriptionPlan,
   updateSubscriptionPlan,
@@ -118,34 +111,9 @@ import { WhatsappReminderChannel } from "../services/reminder/channels/whatsappC
 
 const router: IRouter = Router();
 
-/**
- * POST /api/super-admin/setup-first
- * Allows seeding the initial super admin account once, only if no super admin exists in the system.
- */
-router.post("/super-admin/setup-first", async (req, res) => {
-  try {
-    const parseResult = SetupFirstSuperAdminSchema.safeParse(req.body);
-    if (!parseResult.success) {
-      const errorMsg = parseResult.error.errors[0]?.message || "اسم المستخدم وكلمة المرور مطلوبان.";
-      res.status(400).json({ error: errorMsg });
-      return;
-    }
-    const { username, password, email, display_name } = req.body;
-    if (!username || !password) {
-      res.status(400).json({ error: "اسم المستخدم وكلمة المرور مطلوبان." });
-      return;
-    }
-    const admin = await setupFirstSuperAdmin({
-      username,
-      password,
-      email,
-      display_name,
-    });
-    res.status(201).json(admin);
-  } catch (err: any) {
-    logger.error({ err }, "Failed in setupFirstSuperAdmin");
-    res.status(400).json({ error: err.message || "فشل إعداد حساب المشرف الأول." });
-  }
+// Initial administrator creation is restricted to the operator CLI.
+router.post("/super-admin/setup-first", (_req, res) => {
+  res.status(404).json({ error: "Not found" });
 });
 
 // Protect all following routes with Super Admin middleware
@@ -1218,17 +1186,17 @@ router.post("/super-admin/messages/send", async (req, res) => {
       }
     } else if (targetType === 'active') {
       targetAdmins = allAdmins.filter(
-        (a) => a.status !== 'suspended' && (!a.subscription_expires_at || new Date(a.subscription_expires_at) > new Date())
+        (a) => a.status !== 'suspended' && (!a.subscription_end_date || new Date(a.subscription_end_date) > new Date())
       );
     } else if (targetType === 'expiring') {
       targetAdmins = allAdmins.filter((a) => {
-        if (!a.subscription_expires_at) return false;
-        const diffDays = Math.ceil((new Date(a.subscription_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+        if (!a.subscription_end_date) return false;
+        const diffDays = Math.ceil((new Date(a.subscription_end_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
         return diffDays >= 0 && diffDays <= 14;
       });
     } else if (targetType === 'expired') {
       targetAdmins = allAdmins.filter(
-        (a) => a.status === 'suspended' || (a.subscription_expires_at && new Date(a.subscription_expires_at) < new Date())
+        (a) => a.status === 'suspended' || (a.subscription_end_date && new Date(a.subscription_end_date) < new Date())
       );
     }
 
@@ -1237,12 +1205,12 @@ router.post("/super-admin/messages/send", async (req, res) => {
     for (const admin of targetAdmins) {
       const officeName = admin.office_name || admin.username || "مكتب المحاماة";
       const adminName = admin.display_name || admin.username || "الأستاذ المحامي";
-      const planName = admin.plan_slug || "الأساسية";
-      const expiryDate = admin.subscription_expires_at
-        ? new Date(admin.subscription_expires_at).toISOString().slice(0, 10)
+      const planName = admin.plan_tier || "الأساسية";
+      const expiryDate = admin.subscription_end_date
+        ? new Date(admin.subscription_end_date).toISOString().slice(0, 10)
         : "غير محدد";
-      const daysRemaining = admin.subscription_expires_at
-        ? Math.max(0, Math.ceil((new Date(admin.subscription_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      const daysRemaining = admin.subscription_end_date
+        ? Math.max(0, Math.ceil((new Date(admin.subscription_end_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
         : 30;
 
       // Replace dynamic placeholders
@@ -1630,7 +1598,7 @@ router.post("/super-admin/green-api/send-test", async (req, res) => {
     if (sendRes.success) {
       res.json({
         success: true,
-        messageId: sendRes.messageId,
+        messageId: sendRes.idMessage,
         message: "تم إرسال الرسالة بنجاح عبر بوابة Green API المخصصة للسوبر أدمن ✓",
       });
     } else {
@@ -1756,12 +1724,10 @@ router.post("/super-admin/google-sheets/settings", async (req, res) => {
 
     await saveSettings(patch);
 
-    const user = (req as any).user;
     await recordAuditLog({
       action: "google_sheets_settings_updated",
-      entity_type: "settings",
-      user_id: user?.id,
-      username: user?.username,
+      actor_id: req.authUser!.userId!,
+      actor_username: req.authUser!.username,
       details: { spreadsheetId, sheetName, isDedicated: true },
     });
 
@@ -1810,7 +1776,7 @@ router.post("/super-admin/google-sheets/test", async (req, res) => {
       url: `https://docs.google.com/spreadsheets/d/${spreadsheetId}`,
     });
   } catch (err: any) {
-    logger.error({ err }, "Super admin Google Sheets test failed");
+    logger.error("Super admin Google Sheets test failed");
     const rawMsg = String(err?.message || err || "");
     const status = Number(err?.status || err?.code || 0);
 
@@ -1820,14 +1786,7 @@ router.post("/super-admin/google-sheets/test", async (req, res) => {
       rawMsg.includes("caller does not have permission") ||
       rawMsg.includes("PERMISSION_DENIED")
     ) {
-      let clientEmail = (env.googleServiceAccountJson as any)?.client_email || "حساب الخدمة";
-      if (s.superAdminGoogleServiceAccountJson) {
-        try {
-          const parsed = JSON.parse(s.superAdminGoogleServiceAccountJson);
-          if (parsed.client_email) clientEmail = parsed.client_email;
-        } catch {}
-      }
-      errorArabic = `لا تملك الصلاحية للوصول إلى هذا الجدول. يرجى فتح الجدول في Google Sheets والنقر على مشاركة (Share) وإضافة بريد الخدمة التالي بصلاحية محرر (Editor):\n${clientEmail}`;
+      errorArabic = `لا تملك الصلاحية للوصول إلى هذا الجدول. يرجى فتح الجدول في Google Sheets والنقر على مشاركة (Share) وإضافة بريد الخدمة التالي بصلاحية محرر (Editor):`;
     } else if (status === 404 || rawMsg.includes("not found")) {
       errorArabic = "لم يتم العثور على جدول البيانات. تأكد من صحة معرف الجدول (Spreadsheet ID).";
     } else if (rawMsg.includes("JSON") || rawMsg.includes("حساب الخدمة")) {
@@ -1837,7 +1796,6 @@ router.post("/super-admin/google-sheets/test", async (req, res) => {
     res.status(400).json({
       success: false,
       error: errorArabic,
-      details: rawMsg,
     });
   }
 });
@@ -1939,7 +1897,7 @@ router.post("/super-admin/google-sheets/sync", async (req, res) => {
 
     // 4. Construct all rows
     const rows = admins.map((admin: any) => {
-      const expiry = admin.subscription_end_date || admin.subscription_expires_at || null;
+      const expiry = admin.subscription_end_date || null;
       let daysRemainingStr = "غير محدد";
       if (expiry) {
         const expDate = new Date(expiry);
@@ -2011,12 +1969,10 @@ router.post("/super-admin/google-sheets/sync", async (req, res) => {
       superAdminGoogleLastSyncAt: nowIso,
     });
 
-    const user = (req as any).user;
     await recordAuditLog({
       action: "google_sheets_synced",
-      entity_type: "google_sheets",
-      user_id: user?.id,
-      username: user?.username,
+      actor_id: req.authUser!.userId!,
+      actor_username: req.authUser!.username,
       details: {
         spreadsheetId,
         sheetName: targetSheetName,
@@ -2033,7 +1989,7 @@ router.post("/super-admin/google-sheets/sync", async (req, res) => {
       sheetUrl: `https://docs.google.com/spreadsheets/d/${spreadsheetId}`,
     });
   } catch (err: any) {
-    logger.error({ err }, "Super admin Google Sheets sync failed");
+    logger.error("Super admin Google Sheets sync failed");
     const rawMsg = String(err?.message || err || "");
     const status = Number(err?.status || err?.code || 0);
 
@@ -2043,14 +1999,7 @@ router.post("/super-admin/google-sheets/sync", async (req, res) => {
       rawMsg.includes("caller does not have permission") ||
       rawMsg.includes("PERMISSION_DENIED")
     ) {
-      let clientEmail = (env.googleServiceAccountJson as any)?.client_email || "حساب الخدمة";
-      if (s.superAdminGoogleServiceAccountJson) {
-        try {
-          const parsed = JSON.parse(s.superAdminGoogleServiceAccountJson);
-          if (parsed.client_email) clientEmail = parsed.client_email;
-        } catch {}
-      }
-      errorArabic = `لا تملك الصلاحية للكتابة في هذا الجدول. يرجى التأكد من مشاركة الجدول مع البريد:\n${clientEmail}\nبصلاحية محرر (Editor).`;
+      errorArabic = `لا تملك الصلاحية للكتابة في هذا الجدول. يرجى التأكد من مشاركة الجدول مع البريد:\nبصلاحية محرر (Editor).`;
     } else if (status === 404 || rawMsg.includes("not found")) {
       errorArabic = "لم يتم العثور على جدول البيانات. تأكد من صحة معرف الجدول (Spreadsheet ID).";
     }
@@ -2058,7 +2007,6 @@ router.post("/super-admin/google-sheets/sync", async (req, res) => {
     res.status(400).json({
       success: false,
       error: errorArabic,
-      details: rawMsg,
     });
   }
 });

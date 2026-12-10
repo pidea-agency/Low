@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Router, type IRouter } from "express";
 import {
   CreateSessionBody,
@@ -22,7 +23,7 @@ import { logger } from "../lib/logger";
 import { attachAuthUser, requireAuth, requireActiveSubscription, blockSuperAdminFromOfficeData } from "../middlewares/auth.middleware";
 import { WhatsappReminderChannel } from "../services/reminder/channels/whatsappChannel";
 import { computeHearingDateTime } from "../utils/hijri";
-import { canUserAccessRecord, validateOfficeLawyer } from "../utils/record-access";
+import { canUserAccessRecord, officeRelationshipsExist, validateOfficeLawyer } from "../utils/record-access";
 import * as postgresService from "../services/postgres.service";
 import { notifyLawyerAssignment } from "../services/assignment-notification.service";
 import type { Response } from "express";
@@ -174,16 +175,11 @@ router.get("/sessions", async (req, res) => {
       return;
     }
     let sessions = await listSessions(parseResult.data.status, officeId);
-    if (req.authUser?.role === "staff") {
-      sessions = sessions.filter((s) => canUserAccessRecord(s, req.authUser));
-    }
-    if (req.query.scope === "personal") {
-      const username = (req.authUser?.username || "").toLowerCase();
-      const displayName = ((req.authUser as any)?.displayName || "").toLowerCase();
-      sessions = sessions.filter((s) => {
-        const text = `${s.notes || ""} ${s.plaintiff || ""}`.toLowerCase();
-        return (username && text.includes(username)) || (displayName && text.includes(displayName));
-      });
+    if (req.authUser?.role === "staff" || req.query.scope === "personal") {
+      const actor = req.authUser;
+      sessions = actor?.userId
+        ? sessions.filter((session) => canUserAccessRecord(session, { ...actor, role: "staff" }))
+        : [];
     }
     const parsedList = ListSessionsResponse.parse(sessions);
     const reportStatusSet = await postgresService.getSessionReportStatusMap(officeId);
@@ -227,6 +223,10 @@ router.post("/sessions", attachAuthUser, requireAuth, async (req, res) => {
     const officeId = getOfficeId(req);
     const body = req.body || {};
     const clientId = body.clientId || body.client_id || null;
+    if (!await officeRelationshipsExist(officeId, { clientId })) {
+      res.status(400).json({ error: "العميل أو القضية لا ينتمي إلى هذا المكتب." });
+      return;
+    }
     let assignedLawyerId = body.assignedLawyerId || body.assigned_lawyer_id || null;
     const clientRole = body.clientRole || body.client_role || null;
     const createdBy = req.authUser?.userId || null;
@@ -348,6 +348,10 @@ router.patch("/sessions/:id", attachAuthUser, requireAuth, async (req, res) => {
 
     const body = req.body || {};
     const extraPayload: any = {};
+    if (!await officeRelationshipsExist(officeId, { clientId: body.clientId ?? body.client_id })) {
+      res.status(400).json({ error: "العميل أو القضية لا ينتمي إلى هذا المكتب." });
+      return;
+    }
     if (body.clientId !== undefined || body.client_id !== undefined) {
       extraPayload.clientId = body.clientId !== undefined ? body.clientId : body.client_id;
     }
@@ -532,7 +536,7 @@ router.post("/sessions/:id/send-whatsapp", attachAuthUser, requireAuth, async (r
       return;
     }
     const session = await getSessionById(id, officeId);
-    if (!session) {
+    if (!session || !canUserAccessRecord(session, req.authUser)) {
       res.status(404).json({ error: "الجلسة غير موجودة." });
       return;
     }
@@ -548,59 +552,35 @@ router.post("/sessions/:id/send-whatsapp", attachAuthUser, requireAuth, async (r
       return;
     }
 
-    const { listSupabaseUsers, getPlatformSettings } = await import("../services/supabase.service");
-    const users = await listSupabaseUsers().catch(() => []);
-    const officeUser = users.find((u) => u.id === officeId || u.username === officeId || u.id === req.authUser?.userId);
-
-    // 1. Resolve Client phone
-    let clientPhone: string | null = null;
-    const sessionAny = session as any;
-    const clientId = sessionAny.clientId || sessionAny.client_id;
-    if (clientId) {
-      try {
-        const client = await postgresService.getClientById(clientId, officeId);
-        if (client?.phone?.trim()) {
-          clientPhone = client.phone.trim();
-        }
-      } catch {}
+    const { findUserByIdOrUsername } = await import("../services/supabase.service");
+    const clientId = "clientId" in session && typeof session.clientId === "string" ? session.clientId : null;
+    const lawyerId = "assignedLawyerId" in session && typeof session.assignedLawyerId === "string" ? session.assignedLawyerId : null;
+    const client = clientId ? await postgresService.getClientById(clientId, officeId) : null;
+    const lawyer = lawyerId ? await findUserByIdOrUsername(lawyerId) : null;
+    const lawyerOfficeId = lawyer?.office_id || (lawyer?.role === "admin" ? lawyer.id : lawyer?.admin_id);
+    const normalizePhone = (value: string | null | undefined) => {
+      const digits = value?.trim().replace(/^\+/, "").replace(/[ ()-]/g, "") ?? "";
+      return /^[1-9]\d{7,14}$/.test(digits) ? digits : "";
+    };
+    const clientPhone = normalizePhone(client?.phone);
+    const lawyerPhone = lawyer?.status === "active" && lawyerOfficeId === officeId
+      ? normalizePhone(lawyer.phone)
+      : "";
+    const recipientField = z.object({ recipientPhone: z.string().optional() }).safeParse(req.body ?? {});
+    if (!recipientField.success) {
+      res.status(400).json({ error: "رقم المستلم غير صالح." });
+      return;
     }
-
-    // 2. Resolve Assigned Lawyer phone
-    let lawyerPhone: string | null = null;
-    const assignedLawyerId = sessionAny.assignedLawyerId || sessionAny.assigned_lawyer_id;
-    if (assignedLawyerId) {
-      const lawyer = users.find((u) => u.id === assignedLawyerId);
-      if (lawyer?.phone?.trim()) {
-        lawyerPhone = lawyer.phone.trim();
-      }
+    const requested = recipientField.data.recipientPhone;
+    const requestedPhone = normalizePhone(requested);
+    if (requested !== undefined && (!requestedPhone || ![clientPhone, lawyerPhone].includes(requestedPhone))) {
+      res.status(403).json({ error: "رقم المستلم غير معتمد لهذه الجلسة." });
+      return;
     }
-    if (!lawyerPhone && officeUser?.phone?.trim()) {
-      lawyerPhone = officeUser.phone.trim();
-    }
-
-    // Fallback: check platform settings or direct input
-    const directPhone = (req.body as any)?.recipientPhone?.trim();
-    if (directPhone) {
-      if (!clientPhone) clientPhone = directPhone;
-      else if (!lawyerPhone) lawyerPhone = directPhone;
-    }
-
-    if (!clientPhone && !lawyerPhone) {
-      try {
-        const settings = await getPlatformSettings();
-        if ((settings as any)?.whatsapp_default_phone?.trim()) {
-          lawyerPhone = (settings as any).whatsapp_default_phone.trim();
-        }
-      } catch {}
-    }
-
-    const recipients: Array<{ phone: string; label: string }> = [];
-    if (clientPhone) {
-      recipients.push({ phone: clientPhone, label: "الموكل" });
-    }
-    if (lawyerPhone && lawyerPhone !== clientPhone) {
-      recipients.push({ phone: lawyerPhone, label: "المحامي المكلف" });
-    }
+    const recipients = [
+      { phone: clientPhone, label: "الموكل" },
+      { phone: lawyerPhone === clientPhone ? "" : lawyerPhone, label: "المحامي المكلف" },
+    ].filter(({ phone }) => phone && (!requestedPhone || phone === requestedPhone));
 
     if (recipients.length === 0) {
       res.status(400).json({
@@ -662,9 +642,8 @@ router.post("/sessions/:id/send-whatsapp", attachAuthUser, requireAuth, async (r
 
     res.json({ message: summaryText, recipients: sentLabels });
   } catch (err: any) {
-    logger.error({ err, id }, "Failed to send instant WhatsApp reminder");
-    const errMsg = err?.message || "فشل إرسال تذكير الواتساب.";
-    res.status(400).json({ error: errMsg });
+    logger.error("Failed to send instant WhatsApp reminder");
+    res.status(502).json({ error: "فشل إرسال تذكير الواتساب." });
   }
 });
 

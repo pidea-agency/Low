@@ -65,7 +65,7 @@ describe('PowerOfAttorneyPage Save Lifecycle & Validation', () => {
     render(<PowerOfAttorneyPage />);
 
     // Open modal
-    const addButton = await screen.findByRole('button', { name: /إضافة وكالة جديدة/i });
+    const addButton = (await screen.findAllByRole('button', { name: /إضافة وكالة جديدة/i }))[0];
     fireEvent.click(addButton);
 
     // Enter POA number only (no client picked)
@@ -73,7 +73,8 @@ describe('PowerOfAttorneyPage Save Lifecycle & Validation', () => {
     fireEvent.change(poaNumberInput, { target: { value: 'QA-POA-123' } });
 
     // Submit
-    const saveButton = screen.getByTestId('button-save-poa');
+    fireEvent.change(screen.getByLabelText(/تاريخ الانتهاء/i), { target: { value: '1450/01/15' } });
+    const saveButton = screen.getByRole('button', { name: 'حفظ الوكالة' });
     fireEvent.click(saveButton);
 
     // Toast validation error
@@ -113,7 +114,7 @@ describe('PowerOfAttorneyPage Save Lifecycle & Validation', () => {
     render(<PowerOfAttorneyPage />);
 
     // Open modal
-    const addButton = await screen.findByRole('button', { name: /إضافة وكالة جديدة/i });
+    const addButton = (await screen.findAllByRole('button', { name: /إضافة وكالة جديدة/i }))[0];
     fireEvent.click(addButton);
 
     // Pick client
@@ -125,13 +126,14 @@ describe('PowerOfAttorneyPage Save Lifecycle & Validation', () => {
     fireEvent.change(poaNumberInput, { target: { value: 'QA-POA-ERROR' } });
 
     // Submit
-    const saveButton = screen.getByTestId('button-save-poa');
+    fireEvent.change(screen.getByLabelText(/تاريخ الانتهاء/i), { target: { value: '1450/01/15' } });
+    const saveButton = screen.getByRole('button', { name: 'حفظ الوكالة' });
     fireEvent.click(saveButton);
 
     await waitFor(() => {
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: 'خطأ في حفظ الوكالة',
+          title: 'فشل حفظ الوكالة',
           description: expect.stringContaining('REF-ERR-789'),
         })
       );

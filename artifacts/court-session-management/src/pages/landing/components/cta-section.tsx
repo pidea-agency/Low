@@ -8,7 +8,7 @@ interface CtaSectionProps {
 }
 
 export function CtaSection({ data, onOpenConsultation }: CtaSectionProps) {
-  const whatsappUrl = data?.office?.whatsappUrl || "https://wa.me/970567603295";
+  const whatsappUrl = data?.office?.whatsappUrl || undefined;
 
   return (
     <section id="contact" dir="rtl" className="py-20 bg-slate-50 border-b border-slate-200">
@@ -42,7 +42,7 @@ export function CtaSection({ data, onOpenConsultation }: CtaSectionProps) {
                 <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
               </button>
 
-              <a
+              {whatsappUrl ? <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
@@ -50,7 +50,7 @@ export function CtaSection({ data, onOpenConsultation }: CtaSectionProps) {
               >
                 <MessageCircle className="w-4 h-4 text-emerald-400" />
                 <span>محادثة فورية مع المستشار</span>
-              </a>
+              </a> : <span className="text-xs text-slate-400">واتساب غير متاح حالياً</span>}
             </div>
 
             <div className="pt-4 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-400">

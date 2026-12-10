@@ -1,0 +1,11 @@
+# Critical security containment
+
+**Hold launch and public access to any new environment.** Source revalidation confirms S01–S03. The current deployed state and historical exposure remain unknown. These steps require authorized deployment and security owners. No deployment changes were made during the audit.
+
+| Finding | Immediate containment for authorized owners | Release gate |
+|---|---|---|
+| S01 — public legal-record disclosure | Disable the public data response on every deployed ingress and route alias or deploy a safe static response. Check cache configuration and invalidate affected cached responses. Preserve restricted access logs before further remediation. | Public route returns only a documented allowlist and approved synthetic examples or aggregates. No identifiable legal fields reach marketing UI or response. |
+| S02 — production signing fallback | Verify secret presence and provenance using redacted deployment metadata. If a fallback could have been used, disable affected ingress as needed, configure and rotate the signing key, and invalidate existing sessions across workers. Keep settings-encryption material available under a separately managed key to avoid provider outages. | Both production entry points reject missing/unsafe signing configuration. New sessions work and old sessions are rejected. |
+| S03 — open platform bootstrap | Disable public bootstrap on both API mounts. Verify protected platform administrators against the authorized inventory and provision through an authenticated operator workflow only. | No public initialization route remains effective. Controlled bootstrap works against a clean environment, with concurrency and restore tests. |
+
+Review the confirmed office-settings access gap S10 and unauthorized dispatch path S11 before restoring office-facing writes. If already deployed, the incident owner should scope affected revisions, time range, access, provider activity, log retention and reporting obligations without copying case contents into the audit. Do not fall back to releases that restore the critical behavior. Use a safe static landing and restricted access during rollback. Confirm ingress, CDN, origin and serverless routing with synthetic fixtures before reopening.

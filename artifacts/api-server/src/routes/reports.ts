@@ -7,12 +7,14 @@ import {
   requireActiveSubscription,
   blockSuperAdminFromOfficeData,
 } from "../middlewares/auth.middleware";
-import { getSessionReport, saveSessionReport } from "../services/session.service";
+import { getSessionById, getSessionReport, saveSessionReport } from "../services/session.service";
 import { isGoogleSheetsConfigured } from "../config/env";
 import { GoogleSheetsError } from "../services/googleSheets.service";
 import { logger } from "../lib/logger";
 import * as postgresService from "../services/postgres.service";
 import { listOfficeMembers } from "../services/supabase.service";
+
+import { canUserAccessRecord } from "../utils/record-access";
 
 const UpdateSessionReportSchema = z.union([
   z.string(),
@@ -29,12 +31,17 @@ const router: IRouter = Router();
 /** GET /api/sessions/:id/report — fetch the saved report (null if none) */
 router.get("/sessions/:id/report", attachAuthUser, requireAuth, blockSuperAdminFromOfficeData, requireActiveSubscription, async (req, res) => {
   const id = Number(req.params.id);
-  if (isNaN(id)) {
+  if (!Number.isInteger(id)) {
     res.status(400).json({ error: "Invalid session id." });
     return;
   }
   try {
     const officeId = req.authUser?.officeId || req.authUser?.userId;
+    const parent = await getSessionById(id, officeId);
+    if (!parent || !canUserAccessRecord(parent, req.authUser)) {
+      res.status(404).json({ error: "Session not found." });
+      return;
+    }
     const report = await getSessionReport(id, officeId);
     if (!report) {
       // Return 200 with null instead of 404 so the frontend can show an empty form
@@ -59,7 +66,7 @@ router.get("/sessions/:id/report", attachAuthUser, requireAuth, blockSuperAdminF
 /** PUT /api/sessions/:id/report — create or update the report */
 router.put("/sessions/:id/report", attachAuthUser, requireAuth, blockSuperAdminFromOfficeData, requireActiveSubscription, async (req, res) => {
   const id = Number(req.params.id);
-  if (isNaN(id)) {
+  if (!Number.isInteger(id)) {
     res.status(400).json({ error: "Invalid session id." });
     return;
   }
@@ -69,9 +76,13 @@ router.put("/sessions/:id/report", attachAuthUser, requireAuth, blockSuperAdminF
     return;
   }
   try {
-    logger.info({ id, body: req.body }, "Saving session report...");
     const officeId = req.authUser?.officeId || req.authUser?.userId;
-    const reportText = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+    const parent = await getSessionById(id, officeId);
+    if (!parent || !canUserAccessRecord(parent, req.authUser)) {
+      res.status(404).json({ error: "Session not found." });
+      return;
+    }
+    const reportText = typeof parseResult.data === "string" ? parseResult.data : JSON.stringify(parseResult.data);
     const updated = await saveSessionReport(id, reportText, officeId);
     if (!updated) {
       res.status(404).json({ error: "Session not found." });

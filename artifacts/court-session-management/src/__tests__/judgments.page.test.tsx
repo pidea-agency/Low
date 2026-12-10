@@ -61,21 +61,21 @@ describe('JudgmentsPage Save Lifecycle & State Tests', () => {
     const judgmentNumberInput = screen.getByLabelText(/رقم الصك/i) as HTMLInputElement;
     fireEvent.change(judgmentNumberInput, { target: { value: '443012948' } });
 
-    const courtInput = screen.getByLabelText(/المحكمة المختصة/i) as HTMLInputElement;
+    const courtInput = screen.getByLabelText(/^المحكمة/i) as HTMLInputElement;
     fireEvent.change(courtInput, { target: { value: 'المحكمة العامة بالرياض' } });
 
-    const summaryInput = screen.getByLabelText(/ملخص الحكم/i) as HTMLTextAreaElement;
+    const summaryInput = screen.getByLabelText(/منطوق الحكم وخلاصته/i) as HTMLTextAreaElement;
     fireEvent.change(summaryInput, { target: { value: 'تفاصيل حكم المحكمة التجريبي' } });
 
     // Submit form
-    const saveButton = screen.getByTestId('button-save-judgment');
+    const saveButton = screen.getByRole('button', { name: 'حفظ صك الحكم' });
     fireEvent.click(saveButton);
 
     // Verify error is shown with reference ID
     await waitFor(() => {
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: 'خطأ',
+          title: 'فشل حفظ الحكم القضائي',
           description: expect.stringContaining('REF-JUDG-FAIL-999'),
           variant: 'destructive',
         })
@@ -137,14 +137,16 @@ describe('JudgmentsPage Save Lifecycle & State Tests', () => {
     const judgmentNumberInput = screen.getByLabelText(/رقم الصك/i);
     fireEvent.change(judgmentNumberInput, { target: { value: '443012948' } });
 
-    const saveButton = screen.getByTestId('button-save-judgment');
+    fireEvent.change(screen.getByLabelText(/^المحكمة/i), { target: { value: 'المحكمة العامة بالرياض' } });
+    fireEvent.change(screen.getByLabelText(/منطوق الحكم وخلاصته/i), { target: { value: createdRecord.summary } });
+    const saveButton = screen.getByRole('button', { name: 'حفظ صك الحكم' });
     fireEvent.click(saveButton);
 
     await waitFor(() => {
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: 'نجاح',
-          description: 'تم إضافة الحكم بنجاح.',
+          title: 'تم تسجيل الحكم القضائي بنجاح',
+          description: 'تم توثيق صك الحكم رقم 443012948.',
         })
       );
     });

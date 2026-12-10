@@ -5,9 +5,9 @@ const IV_LENGTH = 12; // Standard 96-bit IV for GCM
 const AUTH_TAG_LENGTH = 16; // Standard 128-bit auth tag
 
 function getEncryptionKey(): Buffer {
-  const secret = process.env.SETTINGS_ENCRYPTION_KEY?.trim() || process.env.SESSION_SECRET?.trim();
+  const secret = process.env.SETTINGS_ENCRYPTION_KEY?.trim();
   if (!secret) {
-    throw new Error("SETTINGS_ENCRYPTION_KEY or SESSION_SECRET environment variable is required and cannot be empty.");
+    throw new Error("SETTINGS_ENCRYPTION_KEY environment variable is required and cannot be empty.");
   }
   return crypto.createHash("sha256").update(secret).digest();
 }
@@ -49,13 +49,13 @@ export function decryptSecret(cipherText: string): string {
   const authTag = Buffer.from(parts[3], "hex");
   const encrypted = parts[4];
 
-  // Try primary key first, and fall back to SESSION_SECRET if encrypted under previous key
+  // An operator can temporarily provide a dedicated legacy decryption key during migration.
   const secretsToTry: string[] = [];
   if (process.env.SETTINGS_ENCRYPTION_KEY?.trim()) {
     secretsToTry.push(process.env.SETTINGS_ENCRYPTION_KEY.trim());
   }
-  if (process.env.SESSION_SECRET?.trim() && !secretsToTry.includes(process.env.SESSION_SECRET.trim())) {
-    secretsToTry.push(process.env.SESSION_SECRET.trim());
+  if (process.env.SETTINGS_LEGACY_DECRYPTION_KEY?.trim() && !secretsToTry.includes(process.env.SETTINGS_LEGACY_DECRYPTION_KEY.trim())) {
+    secretsToTry.push(process.env.SETTINGS_LEGACY_DECRYPTION_KEY.trim());
   }
 
   let lastError: any = null;

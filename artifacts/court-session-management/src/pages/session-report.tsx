@@ -59,6 +59,15 @@ const PRINT_STYLE = `
   letter-spacing: normal !important;
 }
 
+@media screen {
+  #report-print-area input:focus-visible,
+  #report-print-area textarea:focus-visible,
+  #report-print-area select:focus-visible {
+    outline: 2px solid #00236f !important;
+    outline-offset: 2px;
+  }
+}
+
 #report-print-area input::placeholder,
 #report-print-area textarea::placeholder {
   color: #94a3b8 !important;
@@ -141,6 +150,10 @@ const emptyForm = (): EditableReportForm => ({
 export default function SessionReportPage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
+  return <SessionReportEditor key={id} id={id} />;
+}
+
+function SessionReportEditor({ id }: { id: number }) {
   const { toast } = useToast();
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -148,6 +161,7 @@ export default function SessionReportPage() {
   const { data: existingReport, isLoading: reportLoading } = useGetSessionReport(id);
 
   const [form, setForm] = useState<EditableReportForm>(emptyForm());
+  const [hasEdits, setHasEdits] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
@@ -178,15 +192,7 @@ export default function SessionReportPage() {
   };
 
   useEffect(() => {
-    const localKey = `session_report_draft_${id}`;
-    const savedLocal = localStorage.getItem(localKey);
-    if (savedLocal) {
-      try {
-        const parsed = JSON.parse(savedLocal);
-        setForm((prev) => ({ ...prev, ...parsed }));
-        return;
-      } catch (e) {}
-    }
+    if (hasEdits) return;
 
     if (existingReport || session) {
       setForm({
@@ -210,15 +216,11 @@ export default function SessionReportPage() {
         caseNumber: session?.caseNumber || '',
       });
     }
-  }, [existingReport, session, id]);
+  }, [existingReport, session, id, hasEdits]);
 
   const handleChange = (field: keyof EditableReportForm, value: string) => {
-    setForm((prev) => {
-      const updated = { ...prev, [field]: value };
-      const localKey = `session_report_draft_${id}`;
-      localStorage.setItem(localKey, JSON.stringify(updated));
-      return updated;
-    });
+    setHasEdits(true);
+    setForm((previous) => ({ ...previous, [field]: value }));
   };
 
   // Render input helper
@@ -381,6 +383,11 @@ export default function SessionReportPage() {
       <style>{PRINT_STYLE}</style>
       <div className="p-6 lg:p-8 space-y-5 max-w-4xl mx-auto">
 
+        {hasEdits && (
+          <p role="status" className="print-hidden text-sm text-amber-800">
+            التعديلات مؤقتة في هذه الصفحة. يمكنك تصديرها إلى PDF.
+          </p>
+        )}
         {/* ── Actions Toolbar Header ── */}
         <div
           className="print-hidden"

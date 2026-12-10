@@ -194,7 +194,7 @@ export function PracticeAreasSection({ data, onSelectArea }: PracticeAreasSectio
                 </Button>
 
                 <a
-                  href={data?.office?.whatsappUrl || 'https://wa.me/970567603295'}
+                  href={data?.office?.whatsappUrl || undefined}
                   target="_blank"
                   rel="noreferrer"
                   className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#EFF4FF] border border-[#CFDFFC] text-[#00236f] text-xs font-bold transition-colors cursor-pointer"

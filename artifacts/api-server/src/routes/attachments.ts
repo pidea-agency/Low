@@ -398,13 +398,19 @@ router.delete("/attachments/:id", async (req, res) => {
     return;
   }
 
-  // Remove from storage
-  await storageService.deleteFile(attachment.filePath);
+  const parent = await verifyRecordAccess(
+    officeId, attachment.relatedRecordType, attachment.relatedRecordId, req.authUser,
+  );
+  if (!parent.allowed) {
+    res.status(parent.status ?? 403).json({ error: parent.error });
+    return;
+  }
 
-  // Remove row from DB
-  await postgresService.deleteAttachment(id, officeId);
-
-  res.json({ success: true, message: "تم حذف المرفق بنجاح." });
+  // Retain evidence until an approved retention and recoverable deletion flow exists.
+  res.status(409).json({
+    code: "ATTACHMENT_RETENTION_REQUIRED",
+    error: "لا يمكن حذف المرفق نهائياً قبل اعتماد سياسة الاحتفاظ.",
+  });
 });
 
 export default router;

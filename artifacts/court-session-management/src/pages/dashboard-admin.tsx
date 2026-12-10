@@ -104,28 +104,28 @@ function formatArabicTime(
     }
     return timeStr;
   }
-  if (!hearingAt) return "10:30 ص";
+  if (!hearingAt) return "—";
   try {
     const d = new Date(hearingAt);
-    if (isNaN(d.getTime())) return "10:30 ص";
+    if (isNaN(d.getTime())) return "—";
     const h = d.getHours();
     const m = d.getMinutes();
     const period = h >= 12 ? "م" : "ص";
     const formattedH = h % 12 === 0 ? 12 : h % 12;
     return `${String(formattedH).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
   } catch {
-    return "10:30 ص";
+    return "—";
   }
 }
 
 export default function DashboardAdminPage() {
-  const { data: statsData } = useGetDashboardStats();
+  const { data: statsData, isError: statsUnavailable } = useGetDashboardStats();
   const { data: currentUser } = useGetCurrentUser();
   const { data: allSessions = [] } = useListSessions();
 
   const user = currentUser as any;
   const userDisplayName =
-    user?.displayName || user?.name || user?.username || "أ. عبدالله المنصوري";
+    user?.displayName || user?.username || "المستخدم";
 
   // Calendar State
   const now = useMemo(() => new Date(), []);
@@ -166,7 +166,7 @@ export default function DashboardAdminPage() {
   >("today");
 
   // Fetch Cases Statistics for live Case Status Donut breakdown
-  const { data: caseStats } = useQuery<{
+  const { data: caseStats, isError: caseStatsUnavailable } = useQuery<{
     total: number;
     open: number;
     closed: number;
@@ -175,7 +175,7 @@ export default function DashboardAdminPage() {
     queryKey: ["/api/cases/stats"],
     queryFn: async () => {
       const res = await fetch("/api/cases/stats", { credentials: "include" });
-      if (!res.ok) return null;
+      if (!res.ok) throw new Error("تعذر تحميل بيانات القضايا.");
       return res.json();
     },
   });
@@ -193,6 +193,7 @@ export default function DashboardAdminPage() {
     }>;
   }>({
     queryKey: ["/api/workload"],
+    enabled: user?.role === "admin",
     queryFn: async () => {
       const res = await fetch("/api/workload", { credentials: "include" });
       if (!res.ok) return { members: [] };
@@ -206,6 +207,7 @@ export default function DashboardAdminPage() {
   const [urgentTasks, setUrgentTasks] = useState<OfficeTask[]>([]);
 
   useEffect(() => {
+    if (user?.role !== "admin") return;
     let isMounted = true;
     fetch("/api/users", { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
@@ -224,7 +226,7 @@ export default function DashboardAdminPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [user?.role]);
 
   useEffect(() => {
     let isMounted = true;
@@ -253,7 +255,9 @@ export default function DashboardAdminPage() {
   }, [allSessions]);
 
   const todayCount = statsData?.todayHearings ?? todaySessions.length;
-  const weekCount = statsData?.upcomingHearings ?? allSessions.length;
+  const weekCount = statsData?.upcomingHearings ?? allSessions.filter((session) =>
+    deriveEffectiveStatus(session.status, session.hearingAt) === "Upcoming",
+  ).length;
   const reportCount = useMemo(() => {
     return (allSessions || []).filter(
       (s: Session) => !s.notes && s.status === "Finished",
@@ -287,6 +291,8 @@ export default function DashboardAdminPage() {
       return due.toDateString() === now.toDateString();
     }).length;
   }, [urgentTasks, now]);
+
+  const canManageOffice = user?.role === "admin";
 
   // AI Quota real calculation
   const aiUsageCount = user?.ai_usage_count || 0;
@@ -423,6 +429,9 @@ export default function DashboardAdminPage() {
       className="w-full min-h-screen bg-[#f8f9ff] text-[#0b1c30] p-4 sm:p-6 lg:p-8 space-y-6"
       dir="rtl"
     >
+      {(statsUnavailable || caseStatsUnavailable) && (
+        <p role="status" className="text-sm text-amber-800">بعض إحصاءات لوحة التحكم غير متاحة حالياً.</p>
+      )}
    {/* ── 1. Executive Welcome & Quick Action Bar ── */}
 <div className="bg-white rounded-xl shadow-sm p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border border-[#e5eeff]">
   {/* Welcome Info */}
@@ -809,11 +818,11 @@ export default function DashboardAdminPage() {
                 </div>
               </div>
 
-              <Link href="/users">
+              {canManageOffice && (<Link href="/users">
                 <button className="px-3 py-1.5 rounded-lg bg-[#eff4ff] hover:bg-[#dce9ff] text-[#00236f] text-xs font-semibold cursor-pointer border border-[#dce9ff]/60 transition-colors">
                   إعادة توزيع المهام
                 </button>
-              </Link>
+              </Link>)}
             </div>
 
             {/* Table Container */}
@@ -1193,13 +1202,13 @@ export default function DashboardAdminPage() {
                     ربط Google Sheets
                   </span>
                   <span className="text-[10px] text-[#757682]">
-                    آخر مزامنة قبل 5 دقائق
+                    حالة المزامنة غير متاحة
                   </span>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00236f]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#00236f]"></span>
-                متصل
+                غير متحقق
               </span>
             </div>
 
@@ -1214,13 +1223,13 @@ export default function DashboardAdminPage() {
                     إشعارات الواتساب للموكلين
                   </span>
                   <span className="text-[10px] text-[#757682]">
-                    تسليم 98% بنجاح
+                    تذكيرات الجلسات والمهام
                   </span>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9b4500]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#fd8a42]"></span>
-                فعال
+                غير متحقق
               </span>
             </div>
           </div>
@@ -1229,6 +1238,7 @@ export default function DashboardAdminPage() {
 
       {/* ── 4. Quick Shortcuts & System Services Ribbon ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+        {canManageOffice && (<>
         {/* Service 1: Team Members */}
         <Link href="/users">
           <div className="bg-white p-4 rounded-xl shadow-sm hover:shadow transition-shadow flex items-center gap-3 group border border-[#e5eeff] cursor-pointer">
@@ -1280,6 +1290,7 @@ export default function DashboardAdminPage() {
           </div>
         </Link>
 
+        </>)}
         {/* Service 4: Legal AI Analysis */}
         <Link href="/chat">
           <div className="bg-white p-4 rounded-xl shadow-sm hover:shadow transition-shadow flex items-center gap-3 group border border-[#e5eeff] cursor-pointer">

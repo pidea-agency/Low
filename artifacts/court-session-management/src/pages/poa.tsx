@@ -284,6 +284,8 @@ export default function PowerOfAttorneyPage() {
       if (activeTab === 'expiring' && !item.isExpiringSoon && item.status !== 'expiring') return false;
       if (activeTab === 'revoked' && item.status !== 'expired' && item.status !== 'revoked') return false;
 
+      if (bindingFilter === 'unlinked' && item.clientId) return false;
+
       // Search
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -304,7 +306,7 @@ export default function PowerOfAttorneyPage() {
 
       return true;
     });
-  }, [allPoas, activeTab, searchQuery, poaTypeFilter, lawyerFilter]);
+  }, [allPoas, activeTab, searchQuery, poaTypeFilter, lawyerFilter, bindingFilter]);
 
   // Open Create Dialog
   const handleOpenCreate = () => {
@@ -343,6 +345,10 @@ export default function PowerOfAttorneyPage() {
     e.preventDefault();
     if (!poaNumber.trim()) {
       toast({ title: 'يرجى إدخال رقم الوكالة', variant: 'destructive' });
+      return;
+    }
+    if (!clientId && !editingRecord) {
+      toast({ title: 'تنبيه', description: 'يرجى اختيار العميل المرتبط بالوكالة', variant: 'destructive' });
       return;
     }
     setIsSaving(true);
@@ -384,7 +390,10 @@ export default function PowerOfAttorneyPage() {
         const err = await res.json().catch(() => ({}));
         toast({
           title: 'فشل حفظ الوكالة',
-          description: err.error || 'تعذر حفظ بيانات الوكالة في قاعدة البيانات.',
+          description: [
+            typeof err.error === "string" ? err.error : "تعذر حفظ بيانات الوكالة في قاعدة البيانات.",
+            typeof err.refId === "string" ? err.refId : "",
+          ].filter(Boolean).join(" · "),
           variant: 'destructive',
         });
       }
@@ -710,6 +719,7 @@ export default function PowerOfAttorneyPage() {
               </select>
 
               <select
+                aria-label="حالة ربط الوكالة"
                 value={bindingFilter}
                 onChange={(e) => setBindingFilter(e.target.value)}
                 className="h-8 text-xs bg-[#f8faff] border border-[#dce7f6] rounded-md px-2 text-[#33425b] focus:outline-none cursor-pointer"
@@ -721,6 +731,11 @@ export default function PowerOfAttorneyPage() {
           </div>
         </div>
 
+        {isAdmin && allPoas.some((poa) => !poa.clientId) && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <button type="button" onClick={() => setBindingFilter('unlinked')}>وكالات تحتاج إلى ربط بعملاء</button>
+          </div>
+        )}
         {/* ── POAs Cards List (Full Width) ── */}
         <div className="space-y-3.5">
           {filteredPoas.length === 0 ? (
@@ -1015,8 +1030,9 @@ export default function PowerOfAttorneyPage() {
           <form onSubmit={handleSavePoa} className="space-y-3 py-2 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">رقم الوكالة *</Label>
+                <Label htmlFor="poa-number" className="font-bold text-[#44526d]">رقم الوكالة *</Label>
                 <Input
+                  id="poa-number"
                   value={poaNumber}
                   onChange={(e) => setPoaNumber(e.target.value)}
                   placeholder="مثال: QA-20261102"
@@ -1089,8 +1105,9 @@ export default function PowerOfAttorneyPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="font-bold text-[#44526d]">تاريخ الانتهاء (هجري) *</Label>
+                <Label htmlFor="poa-expiry" className="font-bold text-[#44526d]">تاريخ الانتهاء (هجري) *</Label>
                 <Input
+                  id="poa-expiry"
                   value={expiryDateHijri}
                   onChange={(e) => setExpiryDateHijri(e.target.value)}
                   placeholder="1448/01/15"

@@ -5,7 +5,7 @@ import crypto from "crypto";
 const CronSweepSchema = z.object({
   officeId: z.string().optional(),
 });
-import { env, isGoogleSheetsConfigured } from "../config/env";
+import { env } from "../config/env";
 import { logger } from "../lib/logger";
 import { runReminderSweep } from "../scheduler/reminderScheduler";
 import { runPoaExpirySweep } from "../services/reminder/poa-expiry.service";
@@ -54,14 +54,6 @@ router.get("/cron/reminders", async (req, res) => {
   if (!provided || !safeCompare(provided, secret.trim())) {
     logger.warn({ ip: req.ip }, "Cron reminder endpoint: unauthorized request rejected");
     res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-
-  // --- Guard: sheets not configured yet ---
-  if (!isGoogleSheetsConfigured()) {
-    res
-      .status(503)
-      .json({ ok: false, message: "Google Sheets is not configured yet." });
     return;
   }
 

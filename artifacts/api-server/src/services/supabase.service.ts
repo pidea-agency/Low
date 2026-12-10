@@ -776,12 +776,16 @@ export async function verifySupabaseUser(
  * Look up user identity and role from the server's trusted source (Supabase or local store).
  * Used by auth middleware to resolve identity and role on each request, never trusting cookie payload.
  */
-export async function findUserByIdOrUsername(identifier: string): Promise<AppUser | null> {
+export async function findUserByIdOrUsername(
+  identifier: string,
+  options?: { fresh?: boolean; byId?: boolean },
+): Promise<AppUser | null> {
   if (!identifier) return null;
   const clean = identifier.trim().toLowerCase();
 
   // Check short-lived cache (max 2 seconds)
-  const cached = userAuthCache.get(clean);
+  const cacheKey = options?.byId ? `id:${clean}` : clean;
+  const cached = options?.fresh ? undefined : userAuthCache.get(cacheKey);
   if (cached && Date.now() - cached.cachedAt < USER_CACHE_TTL_MS) {
     return cached.user;
   }
@@ -800,7 +804,9 @@ export async function findUserByIdOrUsername(identifier: string): Promise<AppUse
       .from(tableName)
       .select("id, username, email, phone, role, admin_id, office_name, display_name, status, subscription_end_date, subscription_notes, plan_tier, billing_cycle, ai_quota_limit, ai_usage_count, google_spreadsheet_id, google_sheet_name, created_at");
 
-    if (isUuid) {
+    if (options?.byId) {
+      query = query.eq("id", identifier);
+    } else if (isUuid) {
       query = query.or(`id.eq.${identifier},username.ilike.${clean}`);
     } else {
       query = query.ilike("username", clean);
@@ -814,7 +820,7 @@ export async function findUserByIdOrUsername(identifier: string): Promise<AppUse
     }
 
     if (!data || data.length === 0) {
-      userAuthCache.set(clean, { user: null, cachedAt: Date.now() });
+      userAuthCache.set(cacheKey, { user: null, cachedAt: Date.now() });
       return null;
     }
 
@@ -843,7 +849,7 @@ export async function findUserByIdOrUsername(identifier: string): Promise<AppUse
       created_at: u.created_at,
     };
     const result = formatUser({ ...u, ...rawResult });
-    userAuthCache.set(clean, { user: result, cachedAt: Date.now() });
+    userAuthCache.set(cacheKey, { user: result, cachedAt: Date.now() });
     return result;
   } catch (err: any) {
     if (err instanceof AccountSourceUnavailableError) throw err;
@@ -992,7 +998,8 @@ export async function checkAndIncrementOfficeAiUsage(userId: string): Promise<{
   const nextLock = new Promise<void>((resolve) => {
     releaseLock = resolve;
   });
-  officeAiLocks.set(targetAdminId, currentLock.then(() => nextLock));
+  const queuedLock = currentLock.then(() => nextLock);
+  officeAiLocks.set(targetAdminId, queuedLock);
 
   await currentLock;
 
@@ -1075,7 +1082,7 @@ export async function checkAndIncrementOfficeAiUsage(userId: string): Promise<{
       };
     }
 
-    // 3. Atomically increment office-wide usage AND member usage if staff
+    // Reserve within this process only. Separate writes are not a shared transaction.
     const newUsage = currentUsage + 1;
     await updateSupabaseUser(admin.id, { ai_usage_count: newUsage });
 
@@ -1103,7 +1110,7 @@ export async function checkAndIncrementOfficeAiUsage(userId: string): Promise<{
     };
   } finally {
     releaseLock();
-    if (officeAiLocks.get(targetAdminId) === nextLock) {
+    if (officeAiLocks.get(targetAdminId) === queuedLock) {
       officeAiLocks.delete(targetAdminId);
     }
   }
@@ -1992,9 +1999,15 @@ export async function setupFirstSuperAdmin(input: {
   email?: string;
   display_name?: string;
 }): Promise<AppUser> {
-  const allUsers = await listSupabaseUsers();
-  const hasSuper = allUsers.some((u) => u.role === "super_admin");
-  if (hasSuper) {
+  const supabase = getSupabaseClient();
+  if (!supabase) throw new DatabaseUnavailableError("Database is unavailable.");
+  const { data, error } = await supabase.from(env.supabaseTableName)
+    .select("id")
+    .eq("role", "super_admin")
+    .neq("username", "__platform_settings__")
+    .limit(1);
+  if (error || !data) throw new DatabaseUnavailableError("Administrator state could not be verified.");
+  if (data.length > 0) {
     throw new Error("تم إعداد حساب مشرف المنصة مسبقاً. لا يمكن إنشاء حساب إضافي عبر هذا المسار.");
   }
 

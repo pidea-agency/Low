@@ -428,11 +428,11 @@ export default function OfficeSettingsPage() {
   } | null>(null);
 
   // WhatsApp Gateway state
-  const [whatsappNumber, setWhatsappNumber] = useState('970567603295');
-  const [whatsappApiUrl, setWhatsappApiUrl] = useState('https://7107.api.greenapi.com');
-  const [whatsappToken, setWhatsappToken] = useState('••••••••••••••••••••••••••••••••');
-  const [whatsappTokenIsSet, setWhatsappTokenIsSet] = useState(true);
-  const [whatsappInstanceId, setWhatsappInstanceId] = useState('710722798002');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [whatsappApiUrl, setWhatsappApiUrl] = useState('');
+  const [whatsappToken, setWhatsappToken] = useState('');
+  const [whatsappTokenIsSet, setWhatsappTokenIsSet] = useState(false);
+  const [whatsappInstanceId, setWhatsappInstanceId] = useState('');
   const [showWhatsappToken, setShowWhatsappToken] = useState(false);
   const [isSavingWhatsapp, setIsSavingWhatsapp] = useState(false);
   const [isTestingWhatsapp, setIsTestingWhatsapp] = useState(false);
@@ -463,7 +463,7 @@ export default function OfficeSettingsPage() {
   const [webhookStatus, setWebhookStatus] = useState<string>('200 OK');
 
   // Quick test sending in sandbox
-  const [sandboxPhone, setSandboxPhone] = useState('970567603295');
+  const [sandboxPhone, setSandboxPhone] = useState('');
   const [sandboxMessage, setSandboxMessage] = useState(
     'مكتب المنصوري للمحاماة والاستشارات القانونية\nالسلام عليكم أ. عبدالله، هذه رسالة اختبار آلية لتأكيد نجاح ربط بوابة Green API مع النظام القضائي للمكتب بنجاح.'
   );
@@ -2441,7 +2441,12 @@ export default function OfficeSettingsPage() {
       {/* ══════════════════════════════════════════════════════════════════════ */}
       {/* TAB 2: GREEN API WHATSAPP GATEWAY (Matching Image 1)                   */}
       {/* ══════════════════════════════════════════════════════════════════════ */}
-      {activeTab === 'whatsapp' && (
+      {activeTab === 'whatsapp' && currentUser?.role !== 'super_admin' && (
+        <p className="text-sm text-[#64748B]">
+          يدير مشرف المنصة بوابة واتساب المشتركة. يمكنك ضبط قوالب وإشعارات مكتبك من إعدادات الإشعارات.
+        </p>
+      )}
+      {activeTab === 'whatsapp' && currentUser?.role === 'super_admin' && (
         <div className="space-y-6">
           {/* ── Compact Status Card: Connected State (Matching Google Sheets Wizard Connected Card) ── */}
           {isWhatsappConnected && !showWhatsappSetup && (
