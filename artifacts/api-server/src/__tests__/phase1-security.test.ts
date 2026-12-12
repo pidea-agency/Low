@@ -9,6 +9,7 @@ vi.hoisted(() => {
 const mocks = vi.hoisted(() => ({
   quota: vi.fn(),
   account: vi.fn(),
+  listAccounts: vi.fn(),
   client: vi.fn(),
   getSession: vi.fn(),
   getClient: vi.fn(),
@@ -30,6 +31,7 @@ vi.mock("../services/supabase.service", async (original) => ({
   ...await original<typeof import("../services/supabase.service")>(),
   checkAndIncrementOfficeAiUsage: mocks.quota,
   findUserByIdOrUsername: mocks.account,
+  listSupabaseUsers: mocks.listAccounts,
   getSupabaseClient: mocks.client,
 }));
 vi.mock("../services/session.service", async (original) => ({
@@ -239,6 +241,7 @@ describe("Phase 1 security controls", () => {
 
 describe("Phase 2 operational and attachment controls", () => {
   it("checks live identity by signed account ID on every request", async () => {
+    mocks.listAccounts.mockResolvedValue([staff, admin]);
     const headers = authenticate();
     expect((await send("GET", "/api/auth/me", headers)).status).toBe(200);
     mocks.account.mockResolvedValue({ ...staff, status: "suspended" });
